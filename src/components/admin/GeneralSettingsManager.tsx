@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import {
   Building2,
@@ -59,6 +59,43 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
   const [libUrl, setLibUrl] = useState(library?.portalUrl || '');
   const [libResources, setLibResources] = useState((library?.eResources || []).join(', '));
   const [libNotices, setLibNotices] = useState((library?.notices || []).join('\n'));
+
+  // Sync state when context data loads from Firestore
+  useEffect(() => {
+    if (siteConfig) {
+      setAboutP1(siteConfig.aboutP1 || '');
+      setAboutP2(siteConfig.aboutP2 || '');
+      setUniName(siteConfig.universityName || 'Nagaland University (A Central University)');
+      setUniUrl(siteConfig.universityUrl || 'https://nagalanduniversity.ac.in');
+      setUniGenesisUrl(siteConfig.universityGenesisUrl || 'https://nagalanduniversity.ac.in/genesis');
+      setSyllabusUrl(siteConfig.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus');
+      setEmail(siteConfig.contactEmail || 'mdrc@nagalanduniversity.ac.in');
+      setPhone(siteConfig.contactPhone || '+91 (369) 2268271');
+      setLocation(siteConfig.campusLocation || 'Lumami, Zunheboto District, Nagaland — 798627');
+      setFooterText(siteConfig.footerText || '© 2026 Multi-Disciplinary Research Centre (MDRC), Nagaland University.');
+    }
+  }, [siteConfig]);
+
+  useEffect(() => {
+    if (paymentPortal) {
+      setSbiUrl(paymentPortal.sbiCollectUrl || '');
+      setAccountName(paymentPortal.accountName || '');
+      setAccountNumber(paymentPortal.accountNumber || '');
+      setIfsc(paymentPortal.ifscCode || '');
+      setBankBranch(paymentPortal.bankBranch || '');
+      setPayInstructions(paymentPortal.instructions || '');
+    }
+  }, [paymentPortal]);
+
+  useEffect(() => {
+    if (library) {
+      setLibTitle(library.title || '');
+      setLibOverview(library.overview || '');
+      setLibUrl(library.portalUrl || '');
+      setLibResources((library.eResources || []).join(', '));
+      setLibNotices((library.notices || []).join('\n'));
+    }
+  }, [library]);
 
   // Section Toggles
   const currentSections = siteConfig.sections || {

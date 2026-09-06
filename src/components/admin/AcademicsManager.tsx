@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { SyllabusDocument, AcademicCalendarItem } from '../../types';
+import { uploadFileToStorage } from '../../lib/storageHelper';
 import {
   BookOpen,
   Calendar,
@@ -103,20 +104,22 @@ export const AcademicsManager: React.FC<AcademicsManagerProps> = ({ showNotifica
     setSylFileUrl('');
   };
 
-  const handleSyllabusFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSyllabusFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
     setSylFileName(file.name);
 
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        setSylFileUrl(evt.target.result as string);
-        showNotification(`Attached ${file.name}`);
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+    try {
+      showNotification(`Uploading syllabus file...`);
+      const res = await uploadFileToStorage(file, 'syllabus', `syl_${Date.now()}_${file.name}`);
+      setSylFileUrl(res.url);
+      showNotification(`Uploaded & attached ${file.name}`);
+    } catch (err) {
+      console.error('Syllabus upload error:', err);
+      showNotification(`Upload error. Check network connection.`);
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // Calendar save

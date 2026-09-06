@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import { FacultyMember } from '../../types';
 import { uploadFileToStorage } from '../../lib/storageHelper';
@@ -41,6 +41,19 @@ export const FacultyCoordinatorManager: React.FC<FacultyCoordinatorManagerProps>
   const [coordContact, setCoordContact] = useState(coordinator.contact || '');
   const [coordIntro, setCoordIntro] = useState(coordinator.shortIntro);
   const [coordPhoto, setCoordPhoto] = useState(coordinator.photoUrl || '');
+
+  // Synchronize coordinator form fields with context data
+  useEffect(() => {
+    if (coordinator) {
+      setCoordName(coordinator.name || '');
+      setCoordDesig(coordinator.designation || '');
+      setCoordDept(coordinator.department || '');
+      setCoordEmail(coordinator.email || '');
+      setCoordContact(coordinator.contact || '');
+      setCoordIntro(coordinator.shortIntro || '');
+      setCoordPhoto(coordinator.photoUrl || '');
+    }
+  }, [coordinator]);
 
   // Faculty state
   const [isAddFacultyOpen, setIsAddFacultyOpen] = useState(false);
