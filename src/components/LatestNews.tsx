@@ -16,12 +16,37 @@ export const LatestNews: React.FC = () => {
   const [activeModalItem, setActiveModalItem] = useState<NewsItem | null>(null);
 
   // Serial-wise display, newest news at top
+  // Only published items (or items without draft status)
   // Pinned items prioritized, then newest
-  const sortedNews = [...newsItems].sort((a, b) => {
-    if (a.isPinned && !b.isPinned) return -1;
-    if (!a.isPinned && b.isPinned) return 1;
-    return 0; // maintain newest-first order as stored in array
-  });
+  const sortedNews = [...newsItems]
+    .filter(item => item.status !== 'draft')
+    .sort((a, b) => {
+      if (a.isPinned && !b.isPinned) return -1;
+      if (!a.isPinned && b.isPinned) return 1;
+      return 0; // maintain newest-first order as stored in array
+    });
+
+  const handleDownloadAttachment = (name: string, url?: string) => {
+    if (url && (url.startsWith('data:') || url.startsWith('http') || url.startsWith('blob:'))) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name || 'MDRC_Notice_Document.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      // Create a fallback text/pdf download blob
+      const blob = new Blob([`Official Notice Document: ${name}\nMulti-Disciplinary Research Centre (MDRC), Nagaland University.\n\nDate: ${new Date().toLocaleDateString()}`], { type: 'text/plain;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = name || 'MDRC_Official_Notice.txt';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
+    }
+  };
 
   return (
     <section 
@@ -173,14 +198,35 @@ export const LatestNews: React.FC = () => {
             </div>
 
             {/* Document or Link Actions */}
-            {(activeModalItem.attachmentName || activeModalItem.externalLink) && (
-              <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-wrap items-center gap-3">
-                {activeModalItem.attachmentName && (
+            {((activeModalItem.attachments && activeModalItem.attachments.length > 0) || activeModalItem.attachmentName || activeModalItem.externalLink) && (
+              <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-3">
+                {/* Multiple Attachments */}
+                {activeModalItem.attachments && activeModalItem.attachments.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                      Attached Documents ({activeModalItem.attachments.length}):
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {activeModalItem.attachments.map((att) => (
+                        <button
+                          key={att.id}
+                          onClick={() => handleDownloadAttachment(att.name, att.url)}
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-emerald-600/20 hover:border-emerald-500/40 border border-white/10 text-xs font-semibold text-slate-200 hover:text-emerald-300 transition-colors cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>{att.name}</span>
+                          <span className="text-[10px] text-slate-400">({att.size})</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Legacy single attachment fallback */}
+                {(!activeModalItem.attachments || activeModalItem.attachments.length === 0) && activeModalItem.attachmentName && (
                   <button
-                    onClick={() => {
-                      alert(`Downloading official document: ${activeModalItem.attachmentName}`);
-                    }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-slate-200 transition-colors"
+                    onClick={() => handleDownloadAttachment(activeModalItem.attachmentName || 'Notice_Doc.pdf', activeModalItem.attachmentUrl)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-emerald-600/20 hover:border-emerald-500/40 border border-white/10 text-xs font-semibold text-slate-200 hover:text-emerald-300 transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-400" />
                     <span>{activeModalItem.attachmentName}</span>
@@ -188,15 +234,17 @@ export const LatestNews: React.FC = () => {
                 )}
 
                 {activeModalItem.externalLink && (
-                  <a
-                    href={activeModalItem.externalLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-xs font-semibold text-blue-300 transition-colors"
-                  >
-                    <span>View Official Portal</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  <div className="pt-1">
+                    <a
+                      href={activeModalItem.externalLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-xs font-semibold text-blue-300 transition-colors"
+                    >
+                      <span>View Official Portal</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
                 )}
               </div>
             )}

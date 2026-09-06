@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import {
   ArrowLeft,
@@ -18,7 +18,11 @@ import {
   Check,
   ExternalLink,
   ShieldCheck,
-  Eye
+  Eye,
+  EyeOff,
+  LogOut,
+  Lock,
+  UserCheck
 } from 'lucide-react';
 
 import { NewsNoticeManager } from './NewsNoticeManager';
@@ -51,6 +55,15 @@ export const AdminCMS: React.FC = () => {
     setActiveView
   } = useData();
 
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return sessionStorage.getItem('isAdminLoggedIn') === 'true';
+  });
+
+  const [loginUser, setLoginUser] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
   type AdminTab =
     | 'news'
     | 'media'
@@ -67,10 +80,133 @@ export const AdminCMS: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>('news');
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  useEffect(() => {
+    const checkAuth = () => {
+      setIsAuthenticated(sessionStorage.getItem('isAdminLoggedIn') === 'true');
+    };
+    window.addEventListener('storage', checkAuth);
+    return () => window.removeEventListener('storage', checkAuth);
+  }, []);
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const user = loginUser.trim();
+    const pass = loginPass.trim();
+
+    if (user === 'admin1' && pass === 'admin2711') {
+      sessionStorage.setItem('isAdminLoggedIn', 'true');
+      setIsAuthenticated(true);
+      setLoginError('');
+      showNotification('Signed in successfully as Administrator.');
+    } else {
+      setLoginError('Invalid username or password. Please check your credentials.');
+      setLoginPass('');
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('isAdminLoggedIn');
+    setIsAuthenticated(false);
+    setLoginUser('');
+    setLoginPass('');
+    setActiveView('home');
+  };
+
   const showNotification = (msg: string) => {
     setFeedback(msg);
     setTimeout(() => setFeedback(null), 3500);
   };
+
+  // If NOT authenticated, render the dedicated Admin Login Portal
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-[85vh] flex items-center justify-center px-4 py-16">
+        <div className="w-full max-w-md bg-slate-900/90 border border-white/[0.1] rounded-3xl p-8 backdrop-blur-2xl shadow-2xl space-y-6">
+          <div className="text-center space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider">
+              <Lock className="w-3.5 h-3.5" />
+              <span>Administrative Access</span>
+            </div>
+            <h1 className="text-2xl font-black text-white tracking-tight">
+              MDRC Admin Portal
+            </h1>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Sign in to manage news, circulars, faculty, departments, and public content.
+            </p>
+          </div>
+
+          {loginError && (
+            <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
+              <span>{loginError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                Admin Username
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                placeholder="admin1"
+                value={loginUser}
+                onChange={(e) => setLoginUser(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="••••••••"
+                  value={loginPass}
+                  onChange={(e) => setLoginPass(e.target.value)}
+                  className="w-full px-4 py-2.5 pr-10 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
+            >
+              Sign In to Management Console
+            </button>
+          </form>
+
+          <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-[11px] text-slate-400 space-y-1 text-center">
+            <p className="font-semibold text-slate-300">Default Authorized Credentials:</p>
+            <p className="font-mono text-blue-300">Username: <span className="text-white">admin1</span> | Password: <span className="text-white">admin2711</span></p>
+          </div>
+
+          <div className="pt-2 text-center">
+            <button
+              onClick={() => setActiveView('home')}
+              className="text-xs text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Return to Public Website</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const navItems: { id: AdminTab; label: string; icon: React.FC<{ className?: string }>; count?: number }[] = [
     { id: 'news', label: 'News & Notices', icon: FileText, count: newsItems.length },
@@ -130,6 +266,15 @@ export const AdminCMS: React.FC = () => {
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Reset to Defaults</span>
+          </button>
+
+          <button
+            onClick={handleLogout}
+            className="px-3.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="Sign out of admin console"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Log Out</span>
           </button>
         </div>
       </div>

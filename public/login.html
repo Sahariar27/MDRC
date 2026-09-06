@@ -230,7 +230,7 @@
       if (username === "admin1" && password === "admin2711") {
         errorMessage.style.display = "none";
         sessionStorage.setItem("isAdminLoggedIn", "true");
-        window.location.replace("/admin");
+        window.location.replace("/?view=admin");
       } else {
         errorMessage.textContent = "Invalid username or password. Please check your credentials and try again.";
         errorMessage.style.display = "block";

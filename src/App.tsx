@@ -29,13 +29,12 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     const handleUrlRoute = () => {
       const path = window.location.pathname;
-      if (path === '/admin' || path === '/admin/' || path.startsWith('/admin')) {
-        const loggedIn = sessionStorage.getItem("isAdminLoggedIn") === "true";
-        if (loggedIn) {
-          setActiveView('admin');
-        } else {
-          window.location.href = '/admin/login';
-        }
+      const searchParams = new URLSearchParams(window.location.search);
+      const viewParam = searchParams.get('view');
+      const hash = window.location.hash;
+
+      if (viewParam === 'admin' || path === '/admin' || path === '/admin/' || path.startsWith('/admin') || hash === '#admin') {
+        setActiveView('admin');
       }
     };
     handleUrlRoute();
