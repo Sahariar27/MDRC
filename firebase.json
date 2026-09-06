@@ -9,12 +9,8 @@
     ],
     "rewrites": [
       {
-        "source": "/admin",
-        "destination": "/admin.html"
-      },
-      {
-        "source": "/admin/login",
-        "destination": "/login.html"
+        "source": "**",
+        "destination": "/index.html"
       }
     ]
   }
