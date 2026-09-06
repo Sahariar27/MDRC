@@ -153,7 +153,7 @@ export const AdminCMS: React.FC = () => {
                 type="text"
                 required
                 autoFocus
-                placeholder="admin1"
+                placeholder="Enter username"
                 value={loginUser}
                 onChange={(e) => setLoginUser(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
@@ -168,7 +168,7 @@ export const AdminCMS: React.FC = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••"
+                  placeholder="Enter password"
                   value={loginPass}
                   onChange={(e) => setLoginPass(e.target.value)}
                   className="w-full px-4 py-2.5 pr-10 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
@@ -190,11 +190,6 @@ export const AdminCMS: React.FC = () => {
               Sign In to Management Console
             </button>
           </form>
-
-          <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-[11px] text-slate-400 space-y-1 text-center">
-            <p className="font-semibold text-slate-300">Default Authorized Credentials:</p>
-            <p className="font-mono text-blue-300">Username: <span className="text-white">admin1</span> | Password: <span className="text-white">admin2711</span></p>
-          </div>
 
           <div className="pt-2 text-center">
             <button
