@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Disciplinary Research Centre (MDRC) | Nagaland University</title>
+  <meta name="description" content="Official platform for the Multi-Disciplinary Research Centre (MDRC), Nagaland University. Promoting interdisciplinary research, academic excellence, and regional development." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #07090e;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+    header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(13, 17, 26, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-mark {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.6rem;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .brand-text p {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    nav a:hover {
+      color: #ffffff;
+    }
+    main {
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+      width: 100%;
+    }
+    .hero {
+      text-align: center;
+      padding: 3rem 0 4.5rem;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+    }
+    .hero-desc {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: #94a3b8;
+      max-width: 720px;
+      margin: 0 auto 2.5rem;
+      font-weight: 400;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .section {
+      padding: 3.5rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+    .section-desc {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      max-width: 650px;
+      margin-bottom: 2rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: rgba(13, 17, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1rem;
+      padding: 1.75rem;
+    }
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+    .card p {
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+    .contact-card {
+      background: rgba(13, 17, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1rem;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+    .contact-item h4 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #60a5fa;
+      margin-bottom: 0.35rem;
+    }
+    .contact-item p {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: #05070b;
+      padding: 2.5rem 1.5rem;
+      color: #64748b;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    footer p {
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header with clean navigation, NO login or admin buttons -->
+  <header>
+    <div class="header-content">
+      <a href="#home" class="brand">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+          <h1>MDRC</h1>
+          <p>Nagaland University</p>
+        </div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+      <div class="pill">Nagaland University • Lumami Campus</div>
+      <h2 class="hero-title">Multi-Disciplinary Research Centre</h2>
+      <p class="hero-desc">
+        Advancing cutting-edge multidisciplinary inquiry, collaborative scientific exploration, and higher education excellence at Nagaland University.
+      </p>
+      <div class="hero-actions">
+        <a href="#about" class="btn btn-primary">Discover MDRC</a>
+        <a href="#contact" class="btn btn-outline">Get in Touch</a>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section">
+      <h3 class="section-title">About the Centre</h3>
+      <p class="section-desc">
+        The Multi-Disciplinary Research Centre at Nagaland University serves as an academic nexus uniting scientists, scholars, and technologists across departments.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Interdisciplinary Focus</h3>
+          <p>
+            Bridging foundational sciences, humanities, computational disciplines, and indigenous knowledge systems to address regional and global challenges.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Advanced Infrastructure</h3>
+          <p>
+            Central instrumentation facilities, high-throughput computational laboratories, and specialized analytical suites accessible to faculty and scholars.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Regional Development</h3>
+          <p>
+            Conducting actionable research dedicated to Eastern Himalayan biodiversity, sustainable forestry, biotechnology, and cultural preservation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research Areas Section -->
+    <section id="research" class="section">
+      <h3 class="section-title">Research Priorities</h3>
+      <p class="section-desc">
+        Core research thrusts fostering collaboration across university departments and national institutes.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Bio-resources & Natural Products</h3>
+          <p>Phytochemical analysis, ethnopharmacology, and conservation of Eastern Himalayan bio-resources.</p>
+        </div>
+        <div class="card">
+          <h3>Computational & Applied Sciences</h3>
+          <p>Data modeling, spatial GIS mapping, machine intelligence, and materials chemistry.</p>
+        </div>
+        <div class="card">
+          <h3>Social Ecology & Policy</h3>
+          <p>Socio-economic studies, sustainable development frameworks, and community participatory research.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+      <h3 class="section-title">Contact & Location</h3>
+      <p class="section-desc">
+        Reach out to our administrative team or visit the MDRC facility at Lumami Campus.
+      </p>
+
+      <div class="contact-card">
+        <div class="contact-item">
+          <h4>Campus Location</h4>
+          <p>Lumami, Zunheboto District<br />Nagaland, India — 798627</p>
+        </div>
+        <div class="contact-item">
+          <h4>Official Inquiries</h4>
+          <p>mdrc@nagalanduniversity.ac.in<br />registrar@nagalanduniversity.ac.in</p>
+        </div>
+        <div class="contact-item">
+          <h4>Office Hours</h4>
+          <p>Monday – Friday<br />09:00 AM – 05:00 PM IST</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>© Multi-Disciplinary Research Centre (MDRC), Nagaland University. All rights reserved.</p>
+    <p>Established under Nagaland University Act, 1989 (Central University).</p>
+  </footer>
+</body>
+</html>

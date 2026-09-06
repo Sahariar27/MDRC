@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal Login — MDRC Nagaland University</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #07090e;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background-image: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.08), transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.05), transparent 50%);
+    }
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(13, 17, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.25rem;
+      padding: 2.25rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+    .header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+    .header p {
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.75rem;
+      color: #ffffff;
+      font-size: 0.925rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .form-control:focus {
+      border-color: #3b82f6;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .form-control::placeholder {
+      color: #64748b;
+    }
+    .error-alert {
+      display: none;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      font-size: 0.825rem;
+      line-height: 1.4;
+      margin-bottom: 1.25rem;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .submit-btn:hover {
+      background: #1d4ed8;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+    .card-footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 1.25rem;
+    }
+    .card-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: color 0.2s;
+    }
+    .card-footer a:hover {
+      color: #ffffff;
+    }
+    .demo-hint {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+  <script>
+    // If already logged in, redirect directly to admin dashboard
+    if (sessionStorage.getItem("isAdminLoggedIn") === "true") {
+      window.location.replace("/admin");
+    }
+  </script>
+</head>
+<body>
+  <div class="login-container" id="admin-login-card">
+    <div class="header">
+      <div class="badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        Restricted Access
+      </div>
+      <h1>Admin Portal</h1>
+      <p>Sign in to manage MDRC platform resources</p>
+    </div>
+
+    <!-- Error Message Alert -->
+    <div class="error-alert" id="login-error-message" role="alert"></div>
+
+    <!-- Login Form -->
+    <form id="admin-login-form" onsubmit="handleAdminLogin(event)" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input 
+          type="text" 
+          id="username" 
+          name="username" 
+          class="form-control" 
+          placeholder="Enter username" 
+          autocomplete="username"
+          required 
+          autofocus
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          class="form-control" 
+          placeholder="Enter password" 
+          autocomplete="current-password"
+          required 
+        />
+      </div>
+
+      <button type="submit" id="login-submit-btn" class="submit-btn">
+        Sign In to Portal
+      </button>
+    </form>
+
+    <div class="demo-hint">
+      Authorized personnel only • All attempts logged
+    </div>
+
+    <div class="card-footer">
+      <a href="/" id="return-home-link">← Return to Public Website</a>
+    </div>
+  </div>
+
+  <script>
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      const errorMessage = document.getElementById("login-error-message");
+      
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      
+      // Mockup credential check: Username: admin1, Password: admin2711
+      if (username === "admin1" && password === "admin2711") {
+        errorMessage.style.display = "none";
+        sessionStorage.setItem("isAdminLoggedIn", "true");
+        window.location.replace("/admin");
+      } else {
+        errorMessage.textContent = "Invalid username or password. Please check your credentials and try again.";
+        errorMessage.style.display = "block";
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    }
+  </script>
+</body>
+</html>

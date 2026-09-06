@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <script>
+    // Blocking JavaScript guard at the absolute top of the <head> tag
+    if (sessionStorage.getItem("isAdminLoggedIn") !== "true") {
+      window.location.replace("/admin/login");
+    }
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — MDRC Nagaland University</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #07090e;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-navbar {
+      background: rgba(13, 17, 26, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-logo {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.5rem;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .indicator {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .logout-btn {
+      padding: 0.5rem 1rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ffffff;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .main-layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+      flex: 1;
+    }
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+    .page-desc {
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: rgba(13, 17, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .stat-note {
+      font-size: 0.75rem;
+      color: #10b981;
+      margin-top: 0.25rem;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1rem;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+    .module-card {
+      background: rgba(13, 17, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      transition: all 0.2s ease;
+    }
+    .module-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+    .module-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #60a5fa;
+      margin-bottom: 0.5rem;
+    }
+    .module-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+    .module-desc {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 1.25rem;
+    }
+    .module-action-btn {
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .module-action-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .footer-bar {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 1.25rem 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+    .action-notice {
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="admin-navbar">
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div>
+        <h1 class="brand-title">MDRC Admin Portal</h1>
+        <p class="brand-subtitle">Nagaland University • Restricted Management Console</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="user-pill">
+        <span class="indicator"></span>
+        <span>admin1 (Active)</span>
+      </div>
+      <button id="admin-logout-btn" class="logout-btn" onclick="handleAdminLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Log Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Admin Dashboard Content -->
+  <main class="main-layout">
+    <div class="page-header">
+      <h2 class="page-title">Operational Overview</h2>
+      <p class="page-desc">Centralized controls for institutional content, gateway URLs, and notices.</p>
+    </div>
+
+    <div id="status-toast" class="action-notice"></div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Security Status</div>
+        <div class="stat-value">Active</div>
+        <div class="stat-note">Session Guard Enforced</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Slider Images</div>
+        <div class="stat-value">5 / 5</div>
+        <div class="stat-note">IMG 01 — IMG 05 Loaded</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Published Notices</div>
+        <div class="stat-value">5 Active</div>
+        <div class="stat-note">01 — 05 Serialized</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Payment Gateway</div>
+        <div class="stat-value">SBI Collect</div>
+        <div class="stat-note">Nagaland University Active</div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Control Modules</h3>
+
+    <!-- Modules Grid -->
+    <div class="modules-grid">
+      <div class="module-card">
+        <span class="module-badge">Visual Identity</span>
+        <h4 class="module-title">Image Slider Management</h4>
+        <p class="module-desc">Configure the 5 prominent hero images, titles, and descriptive subtitles displayed on the main page.</p>
+        <button class="module-action-btn" onclick="showToast('Slider image configuration panel loaded')">Edit Slider Images</button>
+      </div>
+
+      <div class="module-card">
+        <span class="module-badge">Academic Dispatches</span>
+        <h4 class="module-title">Latest News & Notices</h4>
+        <p class="module-desc">Publish and update serialized dispatches (01, 02, 03) including date, category tags, and download attachments.</p>
+        <button class="module-action-btn" onclick="showToast('Notice editor opened')">Manage Notices</button>
+      </div>
+
+      <div class="module-card">
+        <span class="module-badge">Personnel</span>
+        <h4 class="module-title">Faculty & Coordinator</h4>
+        <p class="module-desc">Update faculty profiles, research specializations, room details, and Coordinator's official dispatches.</p>
+        <button class="module-action-btn" onclick="showToast('Faculty directory editor opened')">Manage Faculty</button>
+      </div>
+
+      <div class="module-card">
+        <span class="module-badge">Financial Gateway</span>
+        <h4 class="module-title">Payment Portal Settings</h4>
+        <p class="module-desc">Update the university's official State Bank Collect link, payment category directions, and verification helpline.</p>
+        <button class="module-action-btn" onclick="showToast('Payment gateway configuration loaded')">Configure Portal</button>
+      </div>
+
+      <div class="module-card">
+        <span class="module-badge">Student Support</span>
+        <h4 class="module-title">Grievance Redressal Logs</h4>
+        <p class="module-desc">Review submitted confidential student feedback, issue reference code updates, and track redressal resolutions.</p>
+        <button class="module-action-btn" onclick="showToast('Grievance logs loaded')">Review Submissions</button>
+      </div>
+
+      <div class="module-card">
+        <span class="module-badge">Academics</span>
+        <h4 class="module-title">Curriculum & Syllabi</h4>
+        <p class="module-desc">Upload syllabus PDFs for 8 semesters (NEP FYUGP), credit frameworks, and course outlines.</p>
+        <button class="module-action-btn" onclick="showToast('Curriculum management panel loaded')">Update Syllabi</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-bar">
+    Multi-Disciplinary Research Centre • Nagaland University, Lumami • Admin Console
+  </footer>
+
+  <script>
+    // Log Out functionality: clear sessionStorage and redirect back to home page
+    function handleAdminLogout() {
+      sessionStorage.removeItem("isAdminLoggedIn");
+      window.location.replace("/");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("status-toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
