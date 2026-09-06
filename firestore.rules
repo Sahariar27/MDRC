@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow public read for all website content
+    // Allow write for public submissions (grievances) and content updates
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

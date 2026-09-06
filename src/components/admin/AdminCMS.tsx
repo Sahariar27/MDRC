@@ -52,7 +52,9 @@ export const AdminCMS: React.FC = () => {
     galleryItems,
     grievances,
     resetAllToDefault,
-    setActiveView
+    setActiveView,
+    isFirebaseConnected,
+    syncStatus
   } = useData();
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -243,8 +245,13 @@ export const AdminCMS: React.FC = () => {
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                 Administrative Console
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
-                Live Synced
+              <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 ${
+                isFirebaseConnected 
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
+                  : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${isFirebaseConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+                <span>{syncStatus}</span>
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
