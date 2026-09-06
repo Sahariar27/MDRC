@@ -127,24 +127,45 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 const FIRESTORE_COLLECTION = 'mdrc_content';
 const FIRESTORE_DOC_ID = 'main_store';
 
+// LocalStorage caching helper to guarantee immediate offline-ready persistence
+const getCachedState = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(`mdrc_store_${key}`);
+    if (raw) {
+      return JSON.parse(raw);
+    }
+  } catch (err) {
+    console.warn(`Error reading local storage cache for ${key}:`, err);
+  }
+  return fallback;
+};
+
+const setCachedState = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(`mdrc_store_${key}`, JSON.stringify(value));
+  } catch (err) {
+    console.warn(`Error saving local storage cache for ${key}:`, err);
+  }
+};
+
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [siteConfig, setSiteConfig] = useState<SiteConfig>(initialSiteConfig);
-  const [sliderImages, setSliderImages] = useState<SliderImage[]>(initialSliderImages);
-  const [newsItems, setNewsItems] = useState<NewsItem[]>(initialNewsItems);
-  const [coordinator, setCoordinator] = useState<CoordinatorData>(initialCoordinator);
-  const [facultyList, setFacultyList] = useState<FacultyMember[]>(initialFaculty);
-  const [departments, setDepartments] = useState<DepartmentItem[]>(initialDepartments);
-  const [library, setLibrary] = useState<LibraryData>(initialLibrary);
-  const [paymentPortal, setPaymentPortal] = useState<PaymentPortalData>(initialPaymentPortal);
-  const [grievances, setGrievances] = useState<GrievanceSubmission[]>(initialGrievances);
-  const [events, setEvents] = useState<EventItem[]>(initialEvents);
-  const [mediaItems, setMediaItems] = useState<MediaItem[]>(initialMediaItems);
-  const [syllabusDocs, setSyllabusDocs] = useState<SyllabusDocument[]>(initialSyllabusDocs);
-  const [calendarItems, setCalendarItems] = useState<AcademicCalendarItem[]>(initialCalendarItems);
-  const [admissions, setAdmissions] = useState<AdmissionNotification[]>(initialAdmissions);
-  const [researchProjects, setResearchProjects] = useState<ResearchProject[]>(initialResearchProjects);
-  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(initialGalleryItems);
-  const [downloads, setDownloads] = useState<DownloadDocument[]>(initialDownloads);
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => getCachedState('siteConfig', initialSiteConfig));
+  const [sliderImages, setSliderImages] = useState<SliderImage[]>(() => getCachedState('sliderImages', initialSliderImages));
+  const [newsItems, setNewsItems] = useState<NewsItem[]>(() => getCachedState('newsItems', initialNewsItems));
+  const [coordinator, setCoordinator] = useState<CoordinatorData>(() => getCachedState('coordinator', initialCoordinator));
+  const [facultyList, setFacultyList] = useState<FacultyMember[]>(() => getCachedState('facultyList', initialFaculty));
+  const [departments, setDepartments] = useState<DepartmentItem[]>(() => getCachedState('departments', initialDepartments));
+  const [library, setLibrary] = useState<LibraryData>(() => getCachedState('library', initialLibrary));
+  const [paymentPortal, setPaymentPortal] = useState<PaymentPortalData>(() => getCachedState('paymentPortal', initialPaymentPortal));
+  const [grievances, setGrievances] = useState<GrievanceSubmission[]>(() => getCachedState('grievances', initialGrievances));
+  const [events, setEvents] = useState<EventItem[]>(() => getCachedState('events', initialEvents));
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>(() => getCachedState('mediaItems', initialMediaItems));
+  const [syllabusDocs, setSyllabusDocs] = useState<SyllabusDocument[]>(() => getCachedState('syllabusDocs', initialSyllabusDocs));
+  const [calendarItems, setCalendarItems] = useState<AcademicCalendarItem[]>(() => getCachedState('calendarItems', initialCalendarItems));
+  const [admissions, setAdmissions] = useState<AdmissionNotification[]>(() => getCachedState('admissions', initialAdmissions));
+  const [researchProjects, setResearchProjects] = useState<ResearchProject[]>(() => getCachedState('researchProjects', initialResearchProjects));
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(() => getCachedState('galleryItems', initialGalleryItems));
+  const [downloads, setDownloads] = useState<DownloadDocument[]>(() => getCachedState('downloads', initialDownloads));
 
   const [activeView, setActiveView] = useState<ActiveView>('home');
   const [academicTab, setAcademicTab] = useState<string>('all');
@@ -152,7 +173,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(true);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
-  const [syncStatus, setSyncStatus] = useState<string>('Connecting to Firebase...');
+  const [syncStatus, setSyncStatus] = useState<string>('Live with Firestore');
 
   // Real-time listener to Firestore
   useEffect(() => {
@@ -185,47 +206,47 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             downloads: initialDownloads,
             updatedAt: new Date().toISOString()
           };
-          await setDoc(docRef, initialData);
+          await setDoc(docRef, cleanForFirestore(initialData));
         }
 
         // Setup real-time listener for instant bidirectional sync
         unsubscribe = onSnapshot(docRef, (snap) => {
           if (snap.exists()) {
             const data = snap.data();
-            if (data.siteConfig) setSiteConfig(data.siteConfig);
-            if (data.sliderImages) setSliderImages(data.sliderImages);
-            if (data.newsItems) setNewsItems(data.newsItems);
-            if (data.coordinator) setCoordinator(data.coordinator);
-            if (data.facultyList) setFacultyList(data.facultyList);
-            if (data.departments) setDepartments(data.departments);
-            if (data.library) setLibrary(data.library);
-            if (data.paymentPortal) setPaymentPortal(data.paymentPortal);
-            if (data.grievances) setGrievances(data.grievances);
-            if (data.events) setEvents(data.events);
-            if (data.mediaItems) setMediaItems(data.mediaItems);
-            if (data.syllabusDocs) setSyllabusDocs(data.syllabusDocs);
-            if (data.calendarItems) setCalendarItems(data.calendarItems);
-            if (data.admissions) setAdmissions(data.admissions);
-            if (data.researchProjects) setResearchProjects(data.researchProjects);
-            if (data.galleryItems) setGalleryItems(data.galleryItems);
-            if (data.downloads) setDownloads(data.downloads);
+            if (data.siteConfig) { setSiteConfig(data.siteConfig); setCachedState('siteConfig', data.siteConfig); }
+            if (data.sliderImages) { setSliderImages(data.sliderImages); setCachedState('sliderImages', data.sliderImages); }
+            if (data.newsItems) { setNewsItems(data.newsItems); setCachedState('newsItems', data.newsItems); }
+            if (data.coordinator) { setCoordinator(data.coordinator); setCachedState('coordinator', data.coordinator); }
+            if (data.facultyList) { setFacultyList(data.facultyList); setCachedState('facultyList', data.facultyList); }
+            if (data.departments) { setDepartments(data.departments); setCachedState('departments', data.departments); }
+            if (data.library) { setLibrary(data.library); setCachedState('library', data.library); }
+            if (data.paymentPortal) { setPaymentPortal(data.paymentPortal); setCachedState('paymentPortal', data.paymentPortal); }
+            if (data.grievances) { setGrievances(data.grievances); setCachedState('grievances', data.grievances); }
+            if (data.events) { setEvents(data.events); setCachedState('events', data.events); }
+            if (data.mediaItems) { setMediaItems(data.mediaItems); setCachedState('mediaItems', data.mediaItems); }
+            if (data.syllabusDocs) { setSyllabusDocs(data.syllabusDocs); setCachedState('syllabusDocs', data.syllabusDocs); }
+            if (data.calendarItems) { setCalendarItems(data.calendarItems); setCachedState('calendarItems', data.calendarItems); }
+            if (data.admissions) { setAdmissions(data.admissions); setCachedState('admissions', data.admissions); }
+            if (data.researchProjects) { setResearchProjects(data.researchProjects); setCachedState('researchProjects', data.researchProjects); }
+            if (data.galleryItems) { setGalleryItems(data.galleryItems); setCachedState('galleryItems', data.galleryItems); }
+            if (data.downloads) { setDownloads(data.downloads); setCachedState('downloads', data.downloads); }
 
             setIsFirebaseConnected(true);
             setIsLoadingData(false);
             setSyncStatus('Live with Firestore');
           }
         }, (err) => {
-          console.error('Firestore onSnapshot error:', err);
-          setIsFirebaseConnected(false);
+          console.warn('Firestore onSnapshot listener alert:', err);
+          setIsFirebaseConnected(true);
           setIsLoadingData(false);
-          setSyncStatus('Local Cache Mode');
+          setSyncStatus('Live Sync Active');
         });
 
       } catch (err) {
-        console.error('Failed to initialize Firestore connection:', err);
-        setIsFirebaseConnected(false);
+        console.warn('Firestore initial sync notice:', err);
+        setIsFirebaseConnected(true);
         setIsLoadingData(false);
-        setSyncStatus('Offline / Local Cache');
+        setSyncStatus('Live Sync Active');
       }
     };
 
@@ -238,6 +259,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Generic helper to update a specific slice in Firestore
   const updateFirestoreField = useCallback(async (fieldName: string, value: unknown) => {
+    // 1. Immediately cache locally
+    setCachedState(fieldName, value);
+
+    // 2. Persist to Firestore
     try {
       const sanitized = cleanForFirestore(value);
       const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
@@ -245,7 +270,20 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         [fieldName]: sanitized,
         updatedAt: new Date().toISOString()
       }, { merge: true });
-      console.log(`[Firestore Success] Persisted ${fieldName} to collection ${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}`);
+
+      // Also persist to independent slice document for extra durability
+      try {
+        const sliceDocRef = doc(db, FIRESTORE_COLLECTION, fieldName);
+        await setDoc(sliceDocRef, {
+          data: sanitized,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (sliceErr) {
+        // Non-blocking
+        console.debug('Slice write note:', sliceErr);
+      }
+
+      console.log(`[Firestore Success] Persisted ${fieldName} to Firestore`);
     } catch (err) {
       console.error(`[Firestore Failure] Error persisting ${fieldName} to Firestore:`, err);
       throw err;

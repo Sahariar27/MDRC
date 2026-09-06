@@ -1,0 +1,82 @@
+{
+  "$schema": "https://raw.githubusercontent.com/firebase/firebase-tools/master/schema/blueprint.schema.json",
+  "entities": {
+    "mdrc_content": {
+      "description": "MDRC central editable website content and data slices",
+      "properties": {
+        "siteConfig": {
+          "type": "object",
+          "description": "General site configuration, about texts, contacts, and section visibility"
+        },
+        "sliderImages": {
+          "type": "array",
+          "description": "Homepage hero slider images (slots IMG 01 to 05)"
+        },
+        "newsItems": {
+          "type": "array",
+          "description": "Notices, notifications, press releases, and circulars"
+        },
+        "events": {
+          "type": "array",
+          "description": "Upcoming, ongoing, and past events and seminars"
+        },
+        "coordinator": {
+          "type": "object",
+          "description": "MDRC Coordinator profile and message"
+        },
+        "facultyList": {
+          "type": "array",
+          "description": "Faculty directory and members"
+        },
+        "departments": {
+          "type": "array",
+          "description": "Participating academic departments and divisions"
+        },
+        "syllabusDocs": {
+          "type": "array",
+          "description": "Syllabus documents and degree programme structures"
+        },
+        "calendarItems": {
+          "type": "array",
+          "description": "Academic calendar schedule items"
+        },
+        "admissions": {
+          "type": "array",
+          "description": "Admission notifications and brochures"
+        },
+        "researchProjects": {
+          "type": "array",
+          "description": "Funded research projects and grants"
+        },
+        "downloads": {
+          "type": "array",
+          "description": "Downloadable forms, circulars, and archives"
+        },
+        "galleryItems": {
+          "type": "array",
+          "description": "Photo and media gallery archives"
+        },
+        "mediaItems": {
+          "type": "array",
+          "description": "Media library assets and files"
+        },
+        "library": {
+          "type": "object",
+          "description": "Library details, e-resources, and notices"
+        },
+        "paymentPortal": {
+          "type": "object",
+          "description": "Online payment portal links and bank information"
+        },
+        "grievances": {
+          "type": "array",
+          "description": "Public grievance submissions and redressal tickets"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last modification"
+        }
+      }
+    }
+  }
+}
