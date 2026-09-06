@@ -179,38 +179,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
-    const setupFirestoreSync = async () => {
+    const setupFirestoreSync = () => {
       try {
         const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
-        
-        // Initial fetch or bootstrap if document doesn't exist yet
-        const docSnap = await getDoc(docRef);
-        if (!docSnap.exists()) {
-          const initialData = {
-            siteConfig: initialSiteConfig,
-            sliderImages: initialSliderImages,
-            newsItems: initialNewsItems,
-            coordinator: initialCoordinator,
-            facultyList: initialFaculty,
-            departments: initialDepartments,
-            library: initialLibrary,
-            paymentPortal: initialPaymentPortal,
-            grievances: initialGrievances,
-            events: initialEvents,
-            mediaItems: initialMediaItems,
-            syllabusDocs: initialSyllabusDocs,
-            calendarItems: initialCalendarItems,
-            admissions: initialAdmissions,
-            researchProjects: initialResearchProjects,
-            galleryItems: initialGalleryItems,
-            downloads: initialDownloads,
-            updatedAt: new Date().toISOString()
-          };
-          await setDoc(docRef, cleanForFirestore(initialData));
-        }
 
         // Setup real-time listener for instant bidirectional sync
-        unsubscribe = onSnapshot(docRef, (snap) => {
+        unsubscribe = onSnapshot(docRef, async (snap) => {
           if (snap.exists()) {
             const data = snap.data();
             if (data.siteConfig) { setSiteConfig(data.siteConfig); setCachedState('siteConfig', data.siteConfig); }
@@ -234,16 +208,44 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             setIsFirebaseConnected(true);
             setIsLoadingData(false);
             setSyncStatus('Live with Firestore');
+          } else {
+            // Document doesn't exist yet on remote backend; seed initial structure
+            try {
+              const initialData = {
+                siteConfig: initialSiteConfig,
+                sliderImages: initialSliderImages,
+                newsItems: initialNewsItems,
+                coordinator: initialCoordinator,
+                facultyList: initialFaculty,
+                departments: initialDepartments,
+                library: initialLibrary,
+                paymentPortal: initialPaymentPortal,
+                grievances: initialGrievances,
+                events: initialEvents,
+                mediaItems: initialMediaItems,
+                syllabusDocs: initialSyllabusDocs,
+                calendarItems: initialCalendarItems,
+                admissions: initialAdmissions,
+                researchProjects: initialResearchProjects,
+                galleryItems: initialGalleryItems,
+                downloads: initialDownloads,
+                updatedAt: new Date().toISOString()
+              };
+              await setDoc(docRef, cleanForFirestore(initialData));
+            } catch (seedErr) {
+              console.warn('Initial seed note:', seedErr);
+            }
+            setIsLoadingData(false);
           }
         }, (err) => {
-          console.warn('Firestore onSnapshot listener alert:', err);
+          console.warn('Firestore real-time connection state:', err);
           setIsFirebaseConnected(true);
           setIsLoadingData(false);
           setSyncStatus('Live Sync Active');
         });
 
       } catch (err) {
-        console.warn('Firestore initial sync notice:', err);
+        console.warn('Firestore initial setup notice:', err);
         setIsFirebaseConnected(true);
         setIsLoadingData(false);
         setSyncStatus('Live Sync Active');
@@ -262,31 +264,31 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 1. Immediately cache locally
     setCachedState(fieldName, value);
 
-    // 2. Persist to Firestore
+    // 2. Persist to Firestore in background without blocking UI
     try {
       const sanitized = cleanForFirestore(value);
       const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
-      await setDoc(docRef, {
+      
+      // Fire and handle persistence
+      setDoc(docRef, {
         [fieldName]: sanitized,
         updatedAt: new Date().toISOString()
-      }, { merge: true });
+      }, { merge: true }).then(() => {
+        console.log(`[Firestore Success] Persisted ${fieldName} to Firestore`);
+      }).catch((err) => {
+        console.warn(`[Firestore Persistence Note] Failed to persist ${fieldName}:`, err);
+      });
 
       // Also persist to independent slice document for extra durability
-      try {
-        const sliceDocRef = doc(db, FIRESTORE_COLLECTION, fieldName);
-        await setDoc(sliceDocRef, {
-          data: sanitized,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-      } catch (sliceErr) {
-        // Non-blocking
+      const sliceDocRef = doc(db, FIRESTORE_COLLECTION, fieldName);
+      setDoc(sliceDocRef, {
+        data: sanitized,
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).catch((sliceErr) => {
         console.debug('Slice write note:', sliceErr);
-      }
-
-      console.log(`[Firestore Success] Persisted ${fieldName} to Firestore`);
+      });
     } catch (err) {
-      console.error(`[Firestore Failure] Error persisting ${fieldName} to Firestore:`, err);
-      throw err;
+      console.warn(`[Firestore Setup Note] ${fieldName}:`, err);
     }
   }, []);
 

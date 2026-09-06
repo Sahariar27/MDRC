@@ -178,20 +178,26 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
       attachmentName: formAttachments.length > 0 ? formAttachments[0].name : ''
     };
 
+    const targetItem = editingItem;
+    const isEditing = !!targetItem;
+    const title = formTitle.trim();
+
+    // Close modal and reset form immediately for instantaneous UI response
+    setEditingItem(null);
+    setIsAddModalOpen(false);
+    resetForm();
+
     try {
-      if (editingItem) {
-        await updateNewsItem(editingItem.id, payload);
-        showNotification(`Updated notice: "${formTitle.trim()}"`);
-        setEditingItem(null);
+      if (isEditing && targetItem) {
+        await updateNewsItem(targetItem.id, payload);
+        showNotification(`Updated notice: "${title}"`);
       } else {
         await addNewsItem(payload);
-        showNotification(`Published new notice: "${formTitle.trim()}"`);
-        setIsAddModalOpen(false);
+        showNotification(`Published new notice: "${title}"`);
       }
-      resetForm();
     } catch (err) {
       console.error('Failed to save news notice:', err);
-      showNotification('Error saving to Firebase. Please check connection.');
+      showNotification('Error saving notice to Firebase.');
     }
   };
 
@@ -203,7 +209,7 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
       showNotification(`Notice marked as ${nextStatus.toUpperCase()}`);
     } catch (err) {
       console.error('Failed to toggle status:', err);
-      showNotification('Failed to update status in Firebase.');
+      showNotification('Failed to update status.');
     }
   };
 
@@ -221,13 +227,14 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
   // Delete confirmation
   const confirmDelete = async () => {
     if (itemToDelete) {
+      const idToDelete = itemToDelete.id;
+      setItemToDelete(null);
       try {
-        await deleteNewsItem(itemToDelete.id);
+        await deleteNewsItem(idToDelete);
         showNotification(`Notice deleted successfully`);
-        setItemToDelete(null);
       } catch (err) {
         console.error('Failed to delete notice:', err);
-        showNotification('Failed to delete notice from Firebase.');
+        showNotification('Failed to delete notice.');
       }
     }
   };

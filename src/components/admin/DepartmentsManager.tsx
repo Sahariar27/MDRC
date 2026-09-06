@@ -49,31 +49,32 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({ showNoti
     if (!code.trim() || !name.trim()) return;
 
     const disciplines = disciplinesStr.split(',').map(d => d.trim()).filter(Boolean);
+    const targetDept = editingDept;
+    const isEditing = !!targetDept;
+    const deptName = name.trim();
+    const payload = {
+      code: code.trim(),
+      name: name.trim(),
+      overview: overview.trim(),
+      disciplines
+    };
+
+    // Reset and dismiss immediately
+    setEditingDept(null);
+    setIsAddOpen(false);
+    resetForm();
 
     try {
-      if (editingDept) {
-        await updateDepartment(editingDept.id, {
-          code: code.trim(),
-          name: name.trim(),
-          overview: overview.trim(),
-          disciplines
-        });
-        showNotification(`Updated department: ${name}`);
-        setEditingDept(null);
+      if (isEditing && targetDept) {
+        await updateDepartment(targetDept.id, payload);
+        showNotification(`Updated department: ${deptName}`);
       } else {
-        await addDepartment({
-          code: code.trim(),
-          name: name.trim(),
-          overview: overview.trim(),
-          disciplines
-        });
-        showNotification(`Added new department: ${name}`);
-        setIsAddOpen(false);
+        await addDepartment(payload);
+        showNotification(`Added new department: ${deptName}`);
       }
-      resetForm();
     } catch (err) {
       console.error('Failed to save department:', err);
-      showNotification('Failed to save department to Firebase.');
+      showNotification('Failed to save department.');
     }
   };
 
@@ -297,13 +298,15 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({ showNoti
               </button>
               <button
                 onClick={async () => {
+                  const target = itemToDelete;
+                  setItemToDelete(null);
+                  if (!target) return;
                   try {
-                    await deleteDepartment(itemToDelete.id);
-                    showNotification(`Deleted ${itemToDelete.name}`);
-                    setItemToDelete(null);
+                    await deleteDepartment(target.id);
+                    showNotification(`Deleted ${target.name}`);
                   } catch (err) {
                     console.error('Failed to delete department:', err);
-                    showNotification('Failed to delete department from Firebase.');
+                    showNotification('Failed to delete department.');
                   }
                 }}
                 className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"

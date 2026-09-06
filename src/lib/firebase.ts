@@ -23,12 +23,17 @@ const databaseId =
     ? config.firestoreDatabaseId
     : undefined;
 
-// Initialize Firestore with ignoreUndefinedProperties enabled so any optional/undefined values don't fail writes
+// Initialize Firestore with ignoreUndefinedProperties and auto-detect long polling enabled for robust iframe/proxy connectivity
 let firestoreDb;
+const firestoreSettings = {
+  ignoreUndefinedProperties: true,
+  experimentalAutoDetectLongPolling: true,
+};
+
 try {
   firestoreDb = databaseId 
-    ? initializeFirestore(app, { ignoreUndefinedProperties: true }, databaseId)
-    : initializeFirestore(app, { ignoreUndefinedProperties: true });
+    ? initializeFirestore(app, firestoreSettings, databaseId)
+    : initializeFirestore(app, firestoreSettings);
 } catch {
   try {
     firestoreDb = databaseId ? getFirestore(app, databaseId) : getFirestore(app);

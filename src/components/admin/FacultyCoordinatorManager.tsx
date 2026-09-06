@@ -135,26 +135,31 @@ export const FacultyCoordinatorManager: React.FC<FacultyCoordinatorManagerProps>
       photoUrl: facPhoto.trim()
     };
 
+    const targetFaculty = editingFaculty;
+    const isEditing = !!targetFaculty;
+    const name = facName.trim();
+
+    // Reset and dismiss immediately
+    setEditingFaculty(null);
+    setIsAddFacultyOpen(false);
+    setFacName('');
+    setFacDesig('Assistant Professor');
+    setFacEmail('');
+    setFacContact('');
+    setFacSpec('');
+    setFacPhoto('');
+
     try {
-      if (editingFaculty) {
-        await updateFaculty(editingFaculty.id, payload);
-        showNotification(`Updated faculty member: ${facName}`);
-        setEditingFaculty(null);
+      if (isEditing && targetFaculty) {
+        await updateFaculty(targetFaculty.id, payload);
+        showNotification(`Updated faculty member: ${name}`);
       } else {
         await addFaculty(payload);
-        showNotification(`Added faculty member: ${facName}`);
-        setIsAddFacultyOpen(false);
+        showNotification(`Added faculty member: ${name}`);
       }
-
-      setFacName('');
-      setFacDesig('Assistant Professor');
-      setFacEmail('');
-      setFacContact('');
-      setFacSpec('');
-      setFacPhoto('');
     } catch (err) {
       console.error('Failed to save faculty:', err);
-      showNotification('Failed to save faculty to Firebase.');
+      showNotification('Failed to save faculty.');
     }
   };
 
@@ -588,13 +593,15 @@ export const FacultyCoordinatorManager: React.FC<FacultyCoordinatorManagerProps>
               </button>
               <button
                 onClick={async () => {
+                  const target = itemToDelete;
+                  setItemToDelete(null);
+                  if (!target) return;
                   try {
-                    await deleteFaculty(itemToDelete.id);
-                    showNotification(`Removed ${itemToDelete.name}`);
-                    setItemToDelete(null);
+                    await deleteFaculty(target.id);
+                    showNotification(`Removed ${target.name}`);
                   } catch (err) {
                     console.error('Failed to delete faculty:', err);
-                    showNotification('Failed to remove faculty from Firebase.');
+                    showNotification('Failed to remove faculty.');
                   }
                 }}
                 className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"

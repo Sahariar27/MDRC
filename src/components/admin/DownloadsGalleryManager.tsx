@@ -69,23 +69,28 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
       date: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     };
 
+    const targetDl = editingDl;
+    const isEditing = !!targetDl;
+    const title = dlTitle.trim();
+
+    // Reset and dismiss immediately
+    setEditingDl(null);
+    setIsAddDlOpen(false);
+    setDlTitle('');
+    setDlFileName('');
+    setDlUrl('');
+
     try {
-      if (editingDl) {
-        await updateDownload(editingDl.id, payload);
-        showNotification(`Updated download: ${dlTitle}`);
-        setEditingDl(null);
+      if (isEditing && targetDl) {
+        await updateDownload(targetDl.id, payload);
+        showNotification(`Updated download: ${title}`);
       } else {
         await addDownload(payload);
-        showNotification(`Added download item: ${dlTitle}`);
-        setIsAddDlOpen(false);
+        showNotification(`Added download item: ${title}`);
       }
-
-      setDlTitle('');
-      setDlFileName('');
-      setDlUrl('');
     } catch (err) {
       console.error('Failed to save download:', err);
-      showNotification('Failed to save download document to Firebase.');
+      showNotification('Failed to save download document.');
     }
   };
 
@@ -122,23 +127,28 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
       date: galDate.trim()
     };
 
+    const targetGal = editingGal;
+    const isEditing = !!targetGal;
+    const title = galTitle.trim();
+
+    // Reset and dismiss immediately
+    setEditingGal(null);
+    setIsAddGalOpen(false);
+    setGalTitle('');
+    setGalCaption('');
+    setGalUrl('');
+
     try {
-      if (editingGal) {
-        await updateGalleryItem(editingGal.id, payload);
-        showNotification(`Updated gallery photo: ${galTitle}`);
-        setEditingGal(null);
+      if (isEditing && targetGal) {
+        await updateGalleryItem(targetGal.id, payload);
+        showNotification(`Updated gallery photo: ${title}`);
       } else {
         await addGalleryItem(payload);
-        showNotification(`Added photo to gallery: ${galTitle}`);
-        setIsAddGalOpen(false);
+        showNotification(`Added photo to gallery: ${title}`);
       }
-
-      setGalTitle('');
-      setGalCaption('');
-      setGalUrl('');
     } catch (err) {
       console.error('Failed to save gallery item:', err);
-      showNotification('Failed to save gallery item to Firebase.');
+      showNotification('Failed to save gallery item.');
     }
   };
 
@@ -160,18 +170,20 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
 
   const confirmDelete = async () => {
     if (!itemToDelete) return;
+    const target = { ...itemToDelete };
+    setItemToDelete(null);
+
     try {
-      if (itemToDelete.type === 'download') {
-        await deleteDownload(itemToDelete.id);
-        showNotification(`Deleted download: ${itemToDelete.name}`);
+      if (target.type === 'download') {
+        await deleteDownload(target.id);
+        showNotification(`Deleted download: ${target.name}`);
       } else {
-        await deleteGalleryItem(itemToDelete.id);
-        showNotification(`Deleted gallery item: ${itemToDelete.name}`);
+        await deleteGalleryItem(target.id);
+        showNotification(`Deleted gallery item: ${target.name}`);
       }
-      setItemToDelete(null);
     } catch (err) {
       console.error('Failed to delete item:', err);
-      showNotification('Failed to delete item from Firebase.');
+      showNotification('Failed to delete item.');
     }
   };
 

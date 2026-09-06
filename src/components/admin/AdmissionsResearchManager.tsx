@@ -76,26 +76,31 @@ export const AdmissionsResearchManager: React.FC<AdmissionsResearchManagerProps>
       prospectusName: admProspectus.trim()
     };
 
+    const targetAdm = editingAdm;
+    const isEditing = !!targetAdm;
+    const title = admTitle.trim();
+
+    // Close modal and reset form immediately
+    setEditingAdm(null);
+    setIsAddAdmOpen(false);
+    setAdmTitle('');
+    setAdmEligibility('');
+    setAdmDeadline('');
+    setAdmStatus('open');
+    setAdmLink('');
+    setAdmProspectus('');
+
     try {
-      if (editingAdm) {
-        await updateAdmission(editingAdm.id, payload);
-        showNotification(`Updated admission notice: ${admTitle}`);
-        setEditingAdm(null);
+      if (isEditing && targetAdm) {
+        await updateAdmission(targetAdm.id, payload);
+        showNotification(`Updated admission notice: ${title}`);
       } else {
         await addAdmission(payload);
-        showNotification(`Added admission notice: ${admTitle}`);
-        setIsAddAdmOpen(false);
+        showNotification(`Added admission notice: ${title}`);
       }
-
-      setAdmTitle('');
-      setAdmEligibility('');
-      setAdmDeadline('');
-      setAdmStatus('open');
-      setAdmLink('');
-      setAdmProspectus('');
     } catch (err) {
       console.error('Failed to save admission:', err);
-      showNotification('Failed to save admission notice to Firebase.');
+      showNotification('Failed to save admission notice.');
     }
   };
 
@@ -114,43 +119,50 @@ export const AdmissionsResearchManager: React.FC<AdmissionsResearchManagerProps>
       status: resStatus
     };
 
+    const targetRes = editingRes;
+    const isEditing = !!targetRes;
+    const title = resTitle.trim();
+
+    // Close modal and reset form immediately
+    setEditingRes(null);
+    setIsAddResOpen(false);
+    setResTitle('');
+    setResInvestigator('');
+    setResAgency('DST-SERB / University Seed Grant');
+    setResGrant('₹ 35,00,000');
+    setResDuration('2025–2028');
+    setResStatus('Ongoing');
+
     try {
-      if (editingRes) {
-        await updateResearchProject(editingRes.id, payload);
-        showNotification(`Updated research project: ${resTitle}`);
-        setEditingRes(null);
+      if (isEditing && targetRes) {
+        await updateResearchProject(targetRes.id, payload);
+        showNotification(`Updated research project: ${title}`);
       } else {
         await addResearchProject(payload);
-        showNotification(`Added research project: ${resTitle}`);
-        setIsAddResOpen(false);
+        showNotification(`Added research project: ${title}`);
       }
-
-      setResTitle('');
-      setResInvestigator('');
-      setResAgency('DST-SERB / University Seed Grant');
-      setResGrant('₹ 35,00,000');
-      setResDuration('2025–2028');
-      setResStatus('Ongoing');
     } catch (err) {
       console.error('Failed to save research project:', err);
-      showNotification('Failed to save research project to Firebase.');
+      showNotification('Failed to save research project.');
     }
   };
 
   const confirmDelete = async () => {
     if (!itemToDelete) return;
+    const target = { ...itemToDelete };
+    setItemToDelete(null);
+
     try {
-      if (itemToDelete.type === 'admission') {
-        await deleteAdmission(itemToDelete.id);
-        showNotification(`Deleted admission: ${itemToDelete.name}`);
+      if (target.type === 'admission') {
+        await deleteAdmission(target.id);
+        showNotification(`Deleted admission: ${target.name}`);
       } else {
-        await deleteResearchProject(itemToDelete.id);
-        showNotification(`Deleted project: ${itemToDelete.name}`);
+        await deleteResearchProject(target.id);
+        showNotification(`Deleted project: ${target.name}`);
       }
-      setItemToDelete(null);
     } catch (err) {
       console.error('Failed to delete item:', err);
-      showNotification('Failed to delete item from Firebase.');
+      showNotification('Failed to delete item.');
     }
   };
 

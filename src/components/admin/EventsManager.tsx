@@ -89,20 +89,26 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ showNotification }
       status
     };
 
+    const targetItem = editingItem;
+    const isEditing = !!targetItem;
+    const eventTitle = title.trim();
+
+    // Reset and dismiss immediately
+    setEditingItem(null);
+    setIsAddModalOpen(false);
+    resetForm();
+
     try {
-      if (editingItem) {
-        await updateEvent(editingItem.id, payload);
-        showNotification(`Updated event: ${title}`);
-        setEditingItem(null);
+      if (isEditing && targetItem) {
+        await updateEvent(targetItem.id, payload);
+        showNotification(`Updated event: ${eventTitle}`);
       } else {
         await addEvent(payload);
-        showNotification(`Added new event: ${title}`);
-        setIsAddModalOpen(false);
+        showNotification(`Added new event: ${eventTitle}`);
       }
-      resetForm();
     } catch (err) {
       console.error('Failed to save event:', err);
-      showNotification('Failed to save event to Firebase.');
+      showNotification('Failed to save event.');
     }
   };
 
@@ -453,13 +459,15 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ showNotification }
               </button>
               <button
                 onClick={async () => {
+                  const target = itemToDelete;
+                  setItemToDelete(null);
+                  if (!target) return;
                   try {
-                    await deleteEvent(itemToDelete.id);
-                    showNotification(`Deleted ${itemToDelete.title}`);
-                    setItemToDelete(null);
+                    await deleteEvent(target.id);
+                    showNotification(`Deleted ${target.title}`);
                   } catch (err) {
                     console.error('Failed to delete event:', err);
-                    showNotification('Failed to delete event from Firebase.');
+                    showNotification('Failed to delete event.');
                   }
                 }}
                 className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"
