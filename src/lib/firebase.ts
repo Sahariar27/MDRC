@@ -15,11 +15,10 @@ const firebaseConfig = {
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// In standard Firebase projects (including mdrc-5af1a), the default database is (default).
+// In Firebase projects with custom provisioned database ID
 const databaseId = 
   config.firestoreDatabaseId && 
-  config.firestoreDatabaseId !== '(default)' && 
-  !config.firestoreDatabaseId.startsWith('ai-studio-')
+  config.firestoreDatabaseId !== '(default)'
     ? config.firestoreDatabaseId
     : undefined;
 
