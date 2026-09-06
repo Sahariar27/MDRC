@@ -350,5 +350,22 @@
     <p>© Multi-Disciplinary Research Centre (MDRC), Nagaland University. All rights reserved.</p>
     <p>Established under Nagaland University Act, 1989 (Central University).</p>
   </footer>
+
+  <!-- Firebase Integration -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6HL4RBJenMl4FaoKFEni8DXXpkTB1lm4",
+      authDomain: "mdrc-98359.firebaseapp.com",
+      projectId: "mdrc-98359",
+      storageBucket: "mdrc-98359.firebasestorage.app",
+      messagingSenderId: "386929581368",
+      appId: "1:386929581368:web:1fb035c14f3e18d32e35cd"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    window.firebaseApp = app;
+  </script>
 </body>
 </html>
