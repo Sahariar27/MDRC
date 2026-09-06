@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
+import { FacultyMember, Department, SiteConfig } from '../../types';
 import { 
   ArrowLeft, 
   SlidersHorizontal, 
@@ -20,8 +21,248 @@ import {
   ShieldCheck,
   Layers,
   Lock,
-  Unlock
+  Unlock,
+  Phone,
+  Mail,
+  Building2,
+  Edit2,
+  ToggleLeft,
+  ToggleRight,
+  Eye
 } from 'lucide-react';
+
+const FacultyRowItem: React.FC<{
+  faculty: FacultyMember;
+  departments: Department[];
+  onUpdate: (id: string, updates: Partial<FacultyMember>) => void;
+  onDelete: (id: string) => void;
+  showNotification: (msg: string) => void;
+}> = ({ faculty, departments, onUpdate, onDelete, showNotification }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    name: faculty.name,
+    designation: faculty.designation,
+    department: faculty.department,
+    email: faculty.email,
+    contact: faculty.contact || '',
+    specialisation: faculty.specialisation,
+    photoUrl: faculty.photoUrl || '',
+    category: faculty.category || 'Core Science'
+  });
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        if (uploadEvent.target?.result) {
+          const photoDataUrl = uploadEvent.target.result as string;
+          setFormData(prev => ({ ...prev, photoUrl: photoDataUrl }));
+          onUpdate(faculty.id, { photoUrl: photoDataUrl });
+          showNotification(`Photo updated for ${faculty.name}`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdate(faculty.id, formData);
+    setIsEditing(false);
+    showNotification(`Saved changes for ${formData.name}`);
+  };
+
+  if (isEditing) {
+    return (
+      <form onSubmit={handleSave} className="p-5 rounded-2xl bg-slate-900/90 border border-blue-500/40 space-y-4 shadow-xl">
+        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+          <h4 className="text-sm font-bold text-white flex items-center gap-2">
+            <Edit2 className="w-4 h-4 text-blue-400" />
+            Editing: {faculty.name}
+          </h4>
+          <button
+            type="button"
+            onClick={() => setIsEditing(false)}
+            className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-white/5"
+          >
+            Cancel
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Full Name *</label>
+            <input
+              type="text"
+              required
+              value={formData.name}
+              onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Designation</label>
+            <input
+              type="text"
+              value={formData.designation}
+              onChange={e => setFormData(prev => ({ ...prev, designation: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Department *</label>
+            <select
+              value={formData.department}
+              onChange={e => setFormData(prev => ({ ...prev, department: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white mb-1.5"
+            >
+              <option value="Department of Botany">Department of Botany</option>
+              <option value="Department of Chemistry">Department of Chemistry</option>
+              <option value="Department of Mathematics">Department of Mathematics</option>
+              <option value="Department of Physics">Department of Physics</option>
+              <option value="Department of Zoology">Department of Zoology</option>
+              <option value="Other">Other / Interdisciplinary</option>
+            </select>
+            {formData.department === 'Other' && (
+              <input
+                type="text"
+                placeholder="Enter custom department name"
+                onChange={e => setFormData(prev => ({ ...prev, department: e.target.value }))}
+                className="w-full px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+              />
+            )}
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Specialisation</label>
+            <input
+              type="text"
+              value={formData.specialisation}
+              onChange={e => setFormData(prev => ({ ...prev, specialisation: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Email Address</label>
+            <input
+              type="email"
+              value={formData.email}
+              onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Mobile Number / Contact</label>
+            <input
+              type="text"
+              placeholder="+91 ..."
+              value={formData.contact}
+              onChange={e => setFormData(prev => ({ ...prev, contact: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">Photo (Upload File or Enter URL)</label>
+            <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+              {formData.photoUrl ? (
+                <img src={formData.photoUrl} alt="" className="w-12 h-12 rounded-xl object-cover border border-white/20" />
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400">
+                  {formData.name.charAt(0)}
+                </div>
+              )}
+              <input
+                type="text"
+                placeholder="Paste photo URL (https://...)"
+                value={formData.photoUrl}
+                onChange={e => setFormData(prev => ({ ...prev, photoUrl: e.target.value }))}
+                className="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+              />
+              <label className="px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5 text-blue-400" />
+                <span>Upload Device Photo</span>
+                <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+          <button
+            type="button"
+            onClick={() => setIsEditing(false)}
+            className="px-4 py-2 rounded-xl text-xs text-slate-300 hover:text-white bg-white/5"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md flex items-center gap-1.5"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>Save Faculty Changes</span>
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="p-4 rounded-2xl bg-slate-900/40 border border-white/[0.08] hover:border-white/[0.14] transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex items-center gap-3.5">
+        {faculty.photoUrl ? (
+          <img src={faculty.photoUrl} alt="" className="w-12 h-12 rounded-xl object-cover border border-white/10 flex-shrink-0" />
+        ) : (
+          <div className="w-12 h-12 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center text-sm font-bold text-slate-300 flex-shrink-0">
+            {faculty.name.replace('Dr. ', '').charAt(0)}
+          </div>
+        )}
+        <div>
+          <div className="flex items-center gap-2">
+            <h4 className="text-sm font-bold text-white">{faculty.name}</h4>
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20">
+              {faculty.designation}
+            </span>
+          </div>
+          <p className="text-xs text-emerald-400 mt-0.5">{faculty.department}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 mt-1">
+            {faculty.email && <span>{faculty.email}</span>}
+            {faculty.contact && <span>• Tel: {faculty.contact}</span>}
+            {faculty.specialisation && <span>• {faculty.specialisation}</span>}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 self-end sm:self-center">
+        <button
+          onClick={() => setIsEditing(true)}
+          className="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Edit2 className="w-3.5 h-3.5" />
+          <span>Edit</span>
+        </button>
+        <button
+          onClick={() => {
+            if (window.confirm(`Delete ${faculty.name} from faculty directory?`)) {
+              onDelete(faculty.id);
+              showNotification(`Removed ${faculty.name}`);
+            }
+          }}
+          className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+          title="Delete Faculty"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export const AdminCMS: React.FC = () => {
   const { 
@@ -39,6 +280,10 @@ export const AdminCMS: React.FC = () => {
     addFaculty, 
     updateFaculty, 
     deleteFaculty,
+    departments,
+    addDepartment,
+    updateDepartment,
+    deleteDepartment,
     paymentPortal, 
     updatePaymentPortal,
     library, 
@@ -50,7 +295,7 @@ export const AdminCMS: React.FC = () => {
   } = useData();
 
   const [activeTab, setActiveTab] = useState<
-    'images' | 'news' | 'homepage' | 'coordinator' | 'faculty' | 'grievances' | 'payment' | 'library'
+    'images' | 'faculty' | 'coordinator' | 'departments' | 'sections' | 'news' | 'homepage' | 'grievances' | 'payment' | 'library'
   >('images');
 
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -70,13 +315,24 @@ export const AdminCMS: React.FC = () => {
   // New faculty item state
   const [newFaculty, setNewFaculty] = useState({
     name: '',
-    designation: '',
-    department: '',
+    designation: 'Assistant Professor',
+    department: 'Department of Botany',
     specialisation: '',
     email: '',
-    photoUrl: ''
+    contact: '',
+    photoUrl: '',
+    category: 'Core Science' as const
   });
   const [isAddingFaculty, setIsAddingFaculty] = useState(false);
+
+  // New Department item state
+  const [newDept, setNewDept] = useState({
+    code: '',
+    name: '',
+    overview: '',
+    disciplines: ''
+  });
+  const [isAddingDept, setIsAddingDept] = useState(false);
 
   const showNotification = (msg: string) => {
     setFeedback(msg);
@@ -100,9 +356,67 @@ export const AdminCMS: React.FC = () => {
     }
   };
 
+  const handleCoordinatorPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        if (uploadEvent.target?.result) {
+          updateCoordinator({ photoUrl: uploadEvent.target.result as string });
+          showNotification('Coordinator photo updated successfully.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleNewFacultyPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        if (uploadEvent.target?.result) {
+          setNewFaculty(prev => ({ ...prev, photoUrl: uploadEvent.target.result as string }));
+          showNotification('New faculty photo loaded.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleClearImage = (id: string) => {
     updateSliderImage(id, { imageUrl: '' });
     showNotification(`Reverted to clean numbered placeholder for ${sliderImages.find(i => i.id === id)?.slotNumber}.`);
+  };
+
+  const toggleSection = (key: keyof NonNullable<SiteConfig['sections']>) => {
+    const currentSections = siteConfig.sections || {
+      showHeroIntro: true,
+      showSlider: true,
+      showQuickAccess: true,
+      showLatestNews: true,
+    };
+    updateSiteConfig({
+      sections: {
+        ...currentSections,
+        [key]: currentSections[key] === false ? true : false
+      }
+    });
+    showNotification(`Section visibility updated.`);
+  };
+
+  const handleAddDeptSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDept.name || !newDept.code) return;
+    addDepartment({
+      code: newDept.code,
+      name: newDept.name,
+      overview: newDept.overview,
+      disciplines: newDept.disciplines.split(',').map(d => d.trim()).filter(Boolean)
+    });
+    setNewDept({ code: '', name: '', overview: '', disciplines: '' });
+    setIsAddingDept(false);
+    showNotification(`Added ${newDept.name} to departments.`);
   };
 
   const handleAddNewsSubmit = (e: React.FormEvent) => {
@@ -133,14 +447,25 @@ export const AdminCMS: React.FC = () => {
   const handleAddFacultySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFaculty.name || !newFaculty.department) return;
-    addFaculty(newFaculty);
+    addFaculty({
+      name: newFaculty.name,
+      designation: newFaculty.designation,
+      department: newFaculty.department,
+      specialisation: newFaculty.specialisation,
+      email: newFaculty.email,
+      contact: newFaculty.contact,
+      photoUrl: newFaculty.photoUrl,
+      category: newFaculty.category
+    });
     setNewFaculty({
       name: '',
-      designation: '',
-      department: '',
+      designation: 'Assistant Professor',
+      department: 'Department of Botany',
       specialisation: '',
       email: '',
-      photoUrl: ''
+      contact: '',
+      photoUrl: '',
+      category: 'Core Science'
     });
     setIsAddingFaculty(false);
     showNotification('New faculty member added to the directory.');
@@ -215,6 +540,54 @@ export const AdminCMS: React.FC = () => {
         </button>
 
         <button
+          onClick={() => setActiveTab('faculty')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            activeTab === 'faculty'
+              ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Users className="w-3.5 h-3.5 text-blue-400" />
+          <span>Faculty Directory ({facultyList.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('coordinator')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            activeTab === 'coordinator'
+              ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <UserCheck className="w-3.5 h-3.5 text-blue-400" />
+          <span>Coordinator</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('departments')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            activeTab === 'departments'
+              ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5 text-blue-400" />
+          <span>5 Departments ({departments.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('sections')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            activeTab === 'sections'
+              ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5 text-blue-400" />
+          <span>Page Sections</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('news')}
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
             activeTab === 'news'
@@ -235,31 +608,7 @@ export const AdminCMS: React.FC = () => {
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-blue-400" />
-          <span>Homepage Text & Links</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('coordinator')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-            activeTab === 'coordinator'
-              ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          <UserCheck className="w-3.5 h-3.5 text-blue-400" />
-          <span>Coordinator</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('faculty')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-            activeTab === 'faculty'
-              ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5 text-blue-400" />
-          <span>Faculty Directory ({facultyList.length})</span>
+          <span>Homepage & Syllabus URL</span>
         </button>
 
         <button
@@ -640,6 +989,22 @@ export const AdminCMS: React.FC = () => {
 
           <div>
             <label className="text-xs font-semibold text-slate-300 block mb-1">
+              NEP FYUGP Syllabus Portal URL (Target of "Syllabus" links)
+            </label>
+            <input
+              type="url"
+              placeholder="https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus"
+              value={siteConfig.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus'}
+              onChange={(e) => updateSiteConfig({ syllabusUrl: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+            />
+            <p className="text-[11px] text-slate-400 mt-1">
+              All syllabus navigation and buttons across the website redirect directly to this official Nagaland University syllabus portal.
+            </p>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">
               About MDRC — Paragraph 1
             </label>
             <textarea
@@ -664,8 +1029,8 @@ export const AdminCMS: React.FC = () => {
 
           <div className="pt-2">
             <button
-              onClick={() => showNotification('Homepage text configuration updated.')}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors"
+              onClick={() => showNotification('Homepage text and links configuration updated.')}
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               Save Homepage Changes
             </button>
@@ -673,14 +1038,21 @@ export const AdminCMS: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: COORDINATOR */}
+      {/* TAB: COORDINATOR */}
       {activeTab === 'coordinator' && (
         <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-5">
-          <h3 className="text-base font-bold text-white">Coordinator Details</h3>
+          <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h3 className="text-base font-bold text-white">Coordinator / Centre In-Charge Profile</h3>
+              <p className="text-xs text-slate-400">
+                Update leadership details, designation, contact info, and coordinator photograph.
+              </p>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Name</label>
+              <label className="text-xs font-semibold text-slate-300 block mb-1">Full Name</label>
               <input
                 type="text"
                 value={coordinator.name}
@@ -701,7 +1073,17 @@ export const AdminCMS: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">Short Introduction</label>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Department / Discipline</label>
+            <input
+              type="text"
+              value={coordinator.department || 'Multidisciplinary Research Centre'}
+              onChange={(e) => updateCoordinator({ department: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Short Introduction / Message</label>
             <textarea
               rows={3}
               value={coordinator.shortIntroduction}
@@ -722,10 +1104,11 @@ export const AdminCMS: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Official Phone / Ext.</label>
+              <label className="text-xs font-semibold text-slate-300 block mb-1">Official Phone / Mobile Number</label>
               <input
                 type="text"
                 value={coordinator.contact || ''}
+                placeholder="+91 ..."
                 onChange={(e) => updateCoordinator({ contact: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
               />
@@ -733,20 +1116,36 @@ export const AdminCMS: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">Photo URL</label>
-            <input
-              type="url"
-              placeholder="Paste photo URL or leave empty for placeholder"
-              value={coordinator.photoUrl || ''}
-              onChange={(e) => updateCoordinator({ photoUrl: e.target.value })}
-              className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
-            />
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Coordinator Photograph</label>
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              {coordinator.photoUrl ? (
+                <img src={coordinator.photoUrl} alt="" className="w-16 h-16 rounded-2xl object-cover border border-white/20 shadow-md" />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-slate-800 border border-white/10 flex items-center justify-center text-lg font-bold text-slate-300 shadow-md">
+                  {coordinator.name.charAt(0)}
+                </div>
+              )}
+              <div className="flex-1 space-y-2 w-full">
+                <input
+                  type="url"
+                  placeholder="Paste photo URL or leave empty"
+                  value={coordinator.photoUrl || ''}
+                  onChange={(e) => updateCoordinator({ photoUrl: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                />
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Upload Coordinator Photo From Device</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={handleCoordinatorPhotoUpload} />
+                </label>
+              </div>
+            </div>
           </div>
 
           <div className="pt-2">
             <button
               onClick={() => showNotification('Coordinator information saved.')}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               Save Coordinator Information
             </button>
@@ -754,14 +1153,14 @@ export const AdminCMS: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 5: FACULTY DIRECTORY */}
+      {/* TAB: FACULTY DIRECTORY */}
       {activeTab === 'faculty' && (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold text-white">Faculty Directory Management</h3>
               <p className="text-xs text-slate-400">
-                Add, edit, or remove faculty members listed on the public faculty page.
+                Full editability for all faculty: change name, designation, department, email, mobile number, photo URL or upload new photo.
               </p>
             </div>
 
@@ -770,7 +1169,7 @@ export const AdminCMS: React.FC = () => {
               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>{isAddingFaculty ? 'Cancel' : 'Add Faculty Member'}</span>
+              <span>{isAddingFaculty ? 'Cancel' : 'Add New Faculty'}</span>
             </button>
           </div>
 
@@ -778,9 +1177,12 @@ export const AdminCMS: React.FC = () => {
           {isAddingFaculty && (
             <form
               onSubmit={handleAddFacultySubmit}
-              className="p-6 rounded-2xl bg-slate-900/70 border border-blue-500/30 space-y-4 animate-in fade-in"
+              className="p-6 rounded-2xl bg-slate-900/80 border border-blue-500/40 space-y-4 shadow-xl animate-in fade-in"
             >
-              <h4 className="text-sm font-bold text-white">New Faculty Profile</h4>
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <Plus className="w-4 h-4 text-blue-400" />
+                Add New Faculty Member
+              </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -790,15 +1192,16 @@ export const AdminCMS: React.FC = () => {
                     required
                     value={newFaculty.name}
                     onChange={(e) => setNewFaculty(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g. Dr. Name"
+                    placeholder="e.g. Dr. Jane Doe"
                     className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1">Designation</label>
+                  <label className="text-xs text-slate-300 block mb-1">Designation *</label>
                   <input
                     type="text"
+                    required
                     value={newFaculty.designation}
                     onChange={(e) => setNewFaculty(prev => ({ ...prev, designation: e.target.value }))}
                     placeholder="e.g. Assistant Professor"
@@ -809,15 +1212,19 @@ export const AdminCMS: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1">Department / Discipline *</label>
-                  <input
-                    type="text"
-                    required
+                  <label className="text-xs text-slate-300 block mb-1">Department *</label>
+                  <select
                     value={newFaculty.department}
                     onChange={(e) => setNewFaculty(prev => ({ ...prev, department: e.target.value }))}
-                    placeholder="e.g. Life Sciences & Biotechnology"
                     className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
-                  />
+                  >
+                    <option value="Department of Botany">Department of Botany</option>
+                    <option value="Department of Chemistry">Department of Chemistry</option>
+                    <option value="Department of Mathematics">Department of Mathematics</option>
+                    <option value="Department of Physics">Department of Physics</option>
+                    <option value="Department of Zoology">Department of Zoology</option>
+                    <option value="Other">Other / Interdisciplinary</option>
+                  </select>
                 </div>
 
                 <div>
@@ -826,7 +1233,7 @@ export const AdminCMS: React.FC = () => {
                     type="text"
                     value={newFaculty.specialisation}
                     onChange={(e) => setNewFaculty(prev => ({ ...prev, specialisation: e.target.value }))}
-                    placeholder="e.g. Plant Molecular Biology"
+                    placeholder="e.g. Plant Genetics / Physical Chemistry"
                     className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
                   />
                 </div>
@@ -834,7 +1241,7 @@ export const AdminCMS: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1">Official Email</label>
+                  <label className="text-xs text-slate-300 block mb-1">Official Email Address</label>
                   <input
                     type="email"
                     value={newFaculty.email}
@@ -845,54 +1252,381 @@ export const AdminCMS: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1">Photo URL (Optional)</label>
+                  <label className="text-xs text-slate-300 block mb-1">Mobile Number / Contact</label>
+                  <input
+                    type="text"
+                    value={newFaculty.contact}
+                    onChange={(e) => setNewFaculty(prev => ({ ...prev, contact: e.target.value }))}
+                    placeholder="+91 ..."
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-300 block mb-1">Faculty Photo</label>
+                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                  {newFaculty.photoUrl && (
+                    <img src={newFaculty.photoUrl} alt="" className="w-10 h-10 rounded-xl object-cover border border-white/20" />
+                  )}
                   <input
                     type="url"
                     value={newFaculty.photoUrl}
                     onChange={(e) => setNewFaculty(prev => ({ ...prev, photoUrl: e.target.value }))}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                    placeholder="Paste photo URL (https://...)"
+                    className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
                   />
+                  <label className="px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Upload Device Photo</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={handleNewFacultyPhotoUpload} />
+                  </label>
                 </div>
               </div>
 
               <div className="pt-2 text-right">
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+                  className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer shadow-md"
                 >
-                  Add Faculty
+                  Save & Add Faculty Member
                 </button>
               </div>
             </form>
           )}
 
-          {/* Faculty List */}
+          {/* Editable Faculty List */}
           <div className="space-y-3">
             {facultyList.map((f) => (
-              <div
+              <FacultyRowItem
                 key={f.id}
-                className="p-4 rounded-2xl bg-slate-900/40 border border-white/[0.08] flex items-center justify-between gap-4"
-              >
+                faculty={f}
+                departments={departments}
+                onUpdate={updateFaculty}
+                onDelete={deleteFaculty}
+                showNotification={showNotification}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: 5 DEPARTMENTS */}
+      {activeTab === 'departments' && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-white">5 Core Academic Departments</h3>
+              <p className="text-xs text-slate-400">
+                Organisational structure: Botany, Chemistry, Mathematics, Physics, and Zoology. Edit overviews, codes, disciplines, or add new disciplines.
+              </p>
+            </div>
+
+            <button
+              onClick={() => setIsAddingDept(!isAddingDept)}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{isAddingDept ? 'Cancel' : 'Add Department'}</span>
+            </button>
+          </div>
+
+          {/* Add Department Form */}
+          {isAddingDept && (
+            <form
+              onSubmit={handleAddDeptSubmit}
+              className="p-6 rounded-2xl bg-slate-900/80 border border-blue-500/40 space-y-4 shadow-xl animate-in fade-in"
+            >
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-blue-400" />
+                Add New Department / Unit
+              </h4>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <h4 className="text-sm font-bold text-white">{f.name}</h4>
-                  <p className="text-xs text-emerald-400">{f.designation} • {f.department}</p>
-                  <p className="text-xs text-slate-400">{f.email}</p>
+                  <label className="text-xs text-slate-300 block mb-1">Department Code *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. MDRC-BIO"
+                    value={newDept.code}
+                    onChange={e => setNewDept(prev => ({ ...prev, code: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                  />
                 </div>
 
+                <div>
+                  <label className="text-xs text-slate-300 block mb-1">Department Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Department of Biotechnology"
+                    value={newDept.name}
+                    onChange={e => setNewDept(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-300 block mb-1">Overview / Description</label>
+                <textarea
+                  rows={2}
+                  placeholder="Overview of research and academic focus..."
+                  value={newDept.overview}
+                  onChange={e => setNewDept(prev => ({ ...prev, overview: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-300 block mb-1">Disciplines (comma separated)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Plant Physiology, Molecular Genetics, Taxonomy"
+                  value={newDept.disciplines}
+                  onChange={e => setNewDept(prev => ({ ...prev, disciplines: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                />
+              </div>
+
+              <div className="pt-2 text-right">
                 <button
-                  onClick={() => {
-                    if (window.confirm(`Delete ${f.name}?`)) {
-                      deleteFaculty(f.id);
-                      showNotification(`Removed ${f.name}`);
-                    }
-                  }}
-                  className="p-2 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors"
+                  type="submit"
+                  className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  Save New Department
                 </button>
               </div>
+            </form>
+          )}
+
+          {/* Department List */}
+          <div className="space-y-4">
+            {departments.map((dept) => (
+              <div
+                key={dept.id}
+                className="p-5 rounded-2xl bg-slate-900/40 border border-white/[0.08] hover:border-white/[0.14] transition-all space-y-3"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600/20 text-blue-300 border border-blue-500/30">
+                      {dept.code}
+                    </span>
+                    <h4 className="text-sm font-bold text-white">{dept.name}</h4>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (window.confirm(`Delete department: ${dept.name}?`)) {
+                        deleteDepartment(dept.id);
+                        showNotification(`Removed ${dept.name}`);
+                      }
+                    }}
+                    className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors self-end sm:self-auto cursor-pointer"
+                    title="Delete Department"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-400 block mb-1">Department Name</label>
+                    <input
+                      type="text"
+                      value={dept.name}
+                      onChange={e => updateDepartment(dept.id, { name: e.target.value })}
+                      className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-400 block mb-1">Code</label>
+                    <input
+                      type="text"
+                      value={dept.code}
+                      onChange={e => updateDepartment(dept.id, { code: e.target.value })}
+                      className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-400 block mb-1">Academic Overview</label>
+                  <textarea
+                    rows={2}
+                    value={dept.overview}
+                    onChange={e => updateDepartment(dept.id, { overview: e.target.value })}
+                    className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-400 block mb-1">Disciplines (comma separated)</label>
+                  <input
+                    type="text"
+                    value={dept.disciplines ? dept.disciplines.join(', ') : ''}
+                    onChange={e => updateDepartment(dept.id, { disciplines: e.target.value.split(',').map(d => d.trim()).filter(Boolean) })}
+                    className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white"
+                  />
+                </div>
+
+                <div className="text-right pt-1">
+                  <button
+                    onClick={() => showNotification(`Saved changes for ${dept.name}`)}
+                    className="px-4 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 border border-blue-500/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save {dept.code}</span>
+                  </button>
+                </div>
+              </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: PAGE SECTIONS */}
+      {activeTab === 'sections' && (
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-bold text-white">Homepage Sections Configuration</h3>
+            <p className="text-xs text-slate-400">
+              Add or remove sections dynamically from the homepage. Toggling a section immediately shows or hides it from public visitors.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Section 1-3: Hero Intro */}
+            <div className="p-5 rounded-2xl bg-slate-900/50 border border-white/[0.08] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold text-white">Section 1, 2, 3: Hero & About MDRC</h4>
+                  <p className="text-xs text-slate-400">Institutional introduction, university genesis, and center overview</p>
+                </div>
+                <button
+                  onClick={() => toggleSection('showHeroIntro')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    siteConfig.sections?.showHeroIntro !== false
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  }`}
+                >
+                  {siteConfig.sections?.showHeroIntro !== false ? (
+                    <>
+                      <ToggleRight className="w-4 h-4 text-emerald-400" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <ToggleLeft className="w-4 h-4 text-rose-400" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Controls the opening greeting, identity banner, and about text block.
+              </p>
+            </div>
+
+            {/* Section 4: Image Slider */}
+            <div className="p-5 rounded-2xl bg-slate-900/50 border border-white/[0.08] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold text-white">Section 4: Image Slider</h4>
+                  <p className="text-xs text-slate-400">5-slot carousel (IMG 01 to IMG 05) with autoplay and indicators</p>
+                </div>
+                <button
+                  onClick={() => toggleSection('showSlider')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    siteConfig.sections?.showSlider !== false
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  }`}
+                >
+                  {siteConfig.sections?.showSlider !== false ? (
+                    <>
+                      <ToggleRight className="w-4 h-4 text-emerald-400" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <ToggleLeft className="w-4 h-4 text-rose-400" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Controls the large photographic gallery slider. Can be hidden if minimal layout is desired.
+              </p>
+            </div>
+
+            {/* Section 5: Quick Access */}
+            <div className="p-5 rounded-2xl bg-slate-900/50 border border-white/[0.08] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold text-white">Section 5: Quick Access Modules</h4>
+                  <p className="text-xs text-slate-400">Core service tiles (Admission, Grievances, Payment, Library, etc.)</p>
+                </div>
+                <button
+                  onClick={() => toggleSection('showQuickAccess')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    siteConfig.sections?.showQuickAccess !== false
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  }`}
+                >
+                  {siteConfig.sections?.showQuickAccess !== false ? (
+                    <>
+                      <ToggleRight className="w-4 h-4 text-emerald-400" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <ToggleLeft className="w-4 h-4 text-rose-400" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Controls the quick navigation grid linking directly into academic functions.
+              </p>
+            </div>
+
+            {/* Section 6: Latest News */}
+            <div className="p-5 rounded-2xl bg-slate-900/50 border border-white/[0.08] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold text-white">Section 6: Latest News & Notices</h4>
+                  <p className="text-xs text-slate-400">Chronological notices and official university announcements</p>
+                </div>
+                <button
+                  onClick={() => toggleSection('showLatestNews')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    siteConfig.sections?.showLatestNews !== false
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  }`}
+                >
+                  {siteConfig.sections?.showLatestNews !== false ? (
+                    <>
+                      <ToggleRight className="w-4 h-4 text-emerald-400" />
+                      <span>Visible</span>
+                    </>
+                  ) : (
+                    <>
+                      <ToggleLeft className="w-4 h-4 text-rose-400" />
+                      <span>Hidden</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Controls the serialized news bulletin board on the lower homepage.
+              </p>
+            </div>
           </div>
         </div>
       )}

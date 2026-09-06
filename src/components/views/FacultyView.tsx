@@ -260,19 +260,34 @@ export const FacultyView: React.FC = () => {
                     </p>
                   )}
 
-                  {/* Email */}
-                  {faculty.email && (
-                    <div className="pt-2">
-                      <a
-                        href={`mailto:${faculty.email}`}
-                        title={`Send email to ${faculty.name}`}
-                        className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-blue-400 transition-colors font-mono break-all"
-                      >
-                        <Mail className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-                        <span>{formatDisplayEmail(faculty.email)}</span>
-                      </a>
-                    </div>
-                  )}
+                  {/* Email & Phone */}
+                  <div className="pt-2 space-y-1">
+                    {faculty.email && (
+                      <div>
+                        <a
+                          href={`mailto:${faculty.email}`}
+                          title={`Send email to ${faculty.name}`}
+                          className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-blue-400 transition-colors font-mono break-all"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+                          <span>{formatDisplayEmail(faculty.email)}</span>
+                        </a>
+                      </div>
+                    )}
+
+                    {faculty.phone && (
+                      <div>
+                        <a
+                          href={`tel:${faculty.phone}`}
+                          title={`Call ${faculty.name}`}
+                          className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-emerald-400 transition-colors"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                          <span>{faculty.phone}</span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

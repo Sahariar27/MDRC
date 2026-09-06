@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { DataProvider, useData } from './context/DataContext';
 import { Navigation } from './components/Navigation';
 import { HeroIntro } from './components/HeroIntro';
@@ -23,7 +23,24 @@ import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
 const AppContent: React.FC = () => {
-  const { activeView } = useData();
+  const { activeView, setActiveView, siteConfig } = useData();
+
+  useEffect(() => {
+    const handleUrlRoute = () => {
+      const path = window.location.pathname;
+      if (path === '/admin' || path === '/admin/' || path.startsWith('/admin')) {
+        const loggedIn = sessionStorage.getItem("isAdminLoggedIn") === "true";
+        if (loggedIn) {
+          setActiveView('admin');
+        } else {
+          window.location.href = '/admin/login';
+        }
+      }
+    };
+    handleUrlRoute();
+    window.addEventListener('popstate', handleUrlRoute);
+    return () => window.removeEventListener('popstate', handleUrlRoute);
+  }, [setActiveView]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#07090e] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200 relative overflow-x-hidden font-sans">
@@ -45,16 +62,16 @@ const AppContent: React.FC = () => {
         {activeView === 'home' && (
           <>
             {/* SECTION 1, 2, 3: MDRC INTRO, UNIVERSITY DETAILS, ABOUT MDRC */}
-            <HeroIntro />
+            {siteConfig.sections?.showHeroIntro !== false && <HeroIntro />}
 
             {/* SECTION 4: IMAGE SLIDER (IMG 01 - IMG 05) */}
-            <ImageSlider />
+            {siteConfig.sections?.showSlider !== false && <ImageSlider />}
 
             {/* SECTION 5: QUICK ACCESS (ONLY 7 ITEMS) */}
-            <QuickAccess />
+            {siteConfig.sections?.showQuickAccess !== false && <QuickAccess />}
 
             {/* SECTION 6: LATEST NEWS (01, 02, 03... SERIAL-WISE) */}
-            <LatestNews />
+            {siteConfig.sections?.showLatestNews !== false && <LatestNews />}
           </>
         )}
 

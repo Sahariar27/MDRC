@@ -108,18 +108,26 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
       ]
     },
     academics: {
-      tag: "Academic Framework",
-      title: "Academics at MDRC",
-      subtitle: "Undergraduate curriculum, credit frameworks, and evaluation structures.",
-      notice: "Curricula are approved by the Academic Council of Nagaland University.",
+      tag: "National Education Policy (NEP 2020) Framework",
+      title: "Academic Structure, Programmes & Curriculum",
+      subtitle: "Four-Year Undergraduate Programmes (FYUGP) in core science disciplines at MDRC, Nagaland University.",
+      notice: "All curricula, credit frameworks, and multiple entry-exit options conform strictly to the National Education Policy (NEP 2020) and are approved by the Academic Council of Nagaland University.",
       sections: [
         {
-          title: "Multidisciplinary Philosophy",
-          desc: "Fostering creative intersection between fundamental physical sciences, biological sciences, and regional knowledge domains."
+          title: "Undergraduate Programmes: 4-Year B.Sc. in All 5 Disciplines",
+          desc: "MDRC offers comprehensive 4-Year B.Sc. Undergraduate Programmes under NEP 2020 across all five core science departments: 1. Department of Botany (B.Sc. in Botany), 2. Department of Chemistry (B.Sc. in Chemistry), 3. Department of Mathematics (B.Sc. in Mathematics), 4. Department of Physics (B.Sc. in Physics), and 5. Department of Zoology (B.Sc. in Zoology). Students receive multidisciplinary foundations alongside rigorous departmental major courses."
         },
         {
-          title: "Undergraduate Programmes",
-          desc: "Rigorous 3-year B.Sc. (Honours) and 4-year B.Sc. (Honours with Research) programmes."
+          title: "B.Sc. (Honours) — 3-Year Course with Multiple Entry and Exit Options",
+          desc: "Under the NEP FYUGP guidelines, students enrolled in the programme have flexible Multiple Entry and Exit options: \n• Exit after Year 1 (Semesters I & II): Awarded an Undergraduate Certificate in Science upon completing 40 credits plus a 4-credit summer vocational internship.\n• Exit after Year 2 (Semesters III & IV): Awarded an Undergraduate Diploma in Science upon securing 80 credits plus a 4-credit summer internship.\n• Exit/Completion after Year 3 (Semesters V & VI): Awarded the B.Sc. (Honours) Degree in their chosen discipline upon successful completion of 120 credits.\nStudents who exit with a Certificate or Diploma have the flexibility of re-entry within the university's stipulated window through the Academic Bank of Credits (ABC)."
+        },
+        {
+          title: "B.Sc. (Honours with Research) — 4th Year Research Eligibility (>7 CGPA)",
+          desc: "Students who successfully complete 3 years (Semesters I through VI) and obtain a cumulative grade point average (CGPA) of more than 7.0 (>= 7.5 CGPA total aggregate) are eligible to opt for the prestigious Research Stream in their 4th Year (Semesters VII & VIII):\n• Research Dissertation: Undertake a specialized Research Project / Dissertation (12 credits) under the direct supervision of MDRC faculty researchers in advanced state-of-the-art laboratories.\n• Degree Award: Upon satisfactory evaluation and defense of their research work along with advanced seminar coursework (total 160 credits), students graduate with a B.Sc. (Honours with Research) degree.\n• Direct Ph.D. Eligibility: Under UGC regulations, candidates holding a 4-year B.Sc. (Honours with Research) with prescribed minimum CGPA are directly eligible for admission into doctoral (Ph.D.) programmes without completing a Master's degree.\n• Coursework Track: Students who achieve below the research threshold or prefer not to pursue research can complete advanced elective coursework in their 4th year to receive the 4-year B.Sc. (Honours) degree."
+        },
+        {
+          title: "Academic Structure & Credit Architecture (NEP FYUGP)",
+          desc: "The curriculum balances depth and breadth through a modular credit system consisting of: Major Disciplinary Courses (DSC), Minor Disciplinary Courses (DSE), Multidisciplinary Courses (MDC - natural, physical, and mathematical sciences), Ability Enhancement Courses (AEC - English, Environmental Studies), Skill Enhancement Courses (SEC - Instrumentation, Scientific Computing, Chemical Analytics), Value-Added Courses (VAC - Digital Skills, Ethics & IKS), and Summer Internships / Apprenticeships."
         }
       ]
     }
@@ -183,6 +191,29 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
       </div>
 
       {/* Contact Quick Link if not on contact page */}
+      {viewType === 'academics' && (
+        <div className="p-6 rounded-2xl bg-blue-950/20 border border-blue-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 className="text-sm font-bold text-white flex items-center gap-2">
+              <ExternalLink className="w-4 h-4 text-blue-400" />
+              Official NEP FYUGP Syllabus Portal
+            </h4>
+            <p className="text-xs text-slate-300 mt-1">
+              Access the approved Nagaland University NEP FYUGP course schemes and syllabi across semesters.
+            </p>
+          </div>
+          <a
+            href="https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/20 whitespace-nowrap flex items-center gap-1.5"
+          >
+            <span>Open Syllabus Portal</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      )}
+
       {viewType === 'contact' && (
         <div className="p-6 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 text-center space-y-3">
           <h4 className="text-sm font-bold text-white">Have a specific question or grievance?</h4>

@@ -39,7 +39,9 @@ interface DataContextType {
   updateFaculty: (id: string, updates: Partial<FacultyMember>) => void;
   deleteFaculty: (id: string) => void;
   departments: DepartmentItem[];
+  addDepartment: (dept: Omit<DepartmentItem, 'id'>) => void;
   updateDepartment: (id: string, updates: Partial<DepartmentItem>) => void;
+  deleteDepartment: (id: string) => void;
   library: LibraryData;
   updateLibrary: (data: Partial<LibraryData>) => void;
   paymentPortal: PaymentPortalData;
@@ -58,7 +60,7 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
-const STORAGE_PREFIX = 'mdrc_nu_2026_v2_';
+const STORAGE_PREFIX = 'mdrc_nu_2026_v3_';
 
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => {
@@ -147,6 +149,27 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     localStorage.setItem(STORAGE_PREFIX + 'grievances', JSON.stringify(grievances));
   }, [grievances]);
 
+  // Cross-tab / cross-window synchronization with admin.html
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+      try {
+        if (e.key === STORAGE_PREFIX + 'siteConfig' && e.newValue) setSiteConfig(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'sliderImages' && e.newValue) setSliderImages(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'newsItems' && e.newValue) setNewsItems(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'coordinator' && e.newValue) setCoordinator(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'facultyList' && e.newValue) setFacultyList(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'departments' && e.newValue) setDepartments(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'library' && e.newValue) setLibrary(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'paymentPortal' && e.newValue) setPaymentPortal(JSON.parse(e.newValue));
+      } catch (err) {
+        console.error("Storage sync error:", err);
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   // Actions
   const updateSiteConfig = (config: Partial<SiteConfig>) => {
     setSiteConfig(prev => ({ ...prev, ...config }));
@@ -196,8 +219,20 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setFacultyList(prev => prev.filter(m => m.id !== id));
   };
 
+  const addDepartment = (dept: Omit<DepartmentItem, 'id'>) => {
+    const newDept: DepartmentItem = {
+      ...dept,
+      id: `dept-${Date.now()}`
+    };
+    setDepartments(prev => [...prev, newDept]);
+  };
+
   const updateDepartment = (id: string, updates: Partial<DepartmentItem>) => {
     setDepartments(prev => prev.map(d => d.id === id ? { ...d, ...updates } : d));
+  };
+
+  const deleteDepartment = (id: string) => {
+    setDepartments(prev => prev.filter(d => d.id !== id));
   };
 
   const updateLibrary = (data: Partial<LibraryData>) => {
@@ -258,7 +293,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updateFaculty,
         deleteFaculty,
         departments,
+        addDepartment,
         updateDepartment,
+        deleteDepartment,
         library,
         updateLibrary,
         paymentPortal,

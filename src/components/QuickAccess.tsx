@@ -41,8 +41,7 @@ export const QuickAccess: React.FC = () => {
       description: 'Undergraduate & research curriculum frameworks',
       icon: <FileCode2 className="w-5 h-5 text-emerald-400" />,
       action: () => {
-        setActiveView('syllabus');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.open('https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus', '_blank', 'noopener,noreferrer');
       }
     },
     {

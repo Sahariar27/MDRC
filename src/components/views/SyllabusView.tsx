@@ -3,8 +3,10 @@ import { useData } from '../../context/DataContext';
 import { ArrowLeft, FileCode2, Download, BookOpen, Calendar, ChevronRight } from 'lucide-react';
 
 export const SyllabusView: React.FC = () => {
-  const { setActiveView } = useData();
+  const { setActiveView, siteConfig } = useData();
   const [activeTab, setActiveTab] = useState<'syllabus' | 'programmes' | 'calendar'>('syllabus');
+
+  const syllabusPortalUrl = siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus';
 
   const syllabusDocs = [
     {
@@ -45,7 +47,7 @@ export const SyllabusView: React.FC = () => {
       </button>
 
       {/* Page Header */}
-      <div className="mb-8 pb-4 border-b border-white/[0.08]">
+      <div className="mb-6 pb-4 border-b border-white/[0.08]">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">
             Academics & Curricula
@@ -59,6 +61,30 @@ export const SyllabusView: React.FC = () => {
         <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
           Approved curriculum schemes, semester frameworks, and detailed syllabi for undergraduate and research programmes at MDRC, Nagaland University.
         </p>
+      </div>
+
+      {/* Official Nagaland University Syllabus Redirect Banner */}
+      <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900/60 to-blue-950/40 border border-emerald-500/30 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+        <div className="space-y-1 text-center sm:text-left">
+          <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+            Official University Repository
+          </span>
+          <h2 className="text-base sm:text-lg font-bold text-white">
+            Nagaland University NEP FYUGP Syllabus Portal
+          </h2>
+          <p className="text-xs text-slate-300 max-w-xl">
+            Click below to access the centralized Nagaland University curriculum repository for all four-year undergraduate disciplines and semester breakdowns.
+          </p>
+        </div>
+        <a
+          href={syllabusPortalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold tracking-wide transition-all shadow-lg shadow-emerald-600/30 whitespace-nowrap flex items-center gap-2"
+        >
+          <span>Open Syllabus Portal</span>
+          <Download className="w-4 h-4" />
+        </a>
       </div>
 
       {/* Segmented Tab Switcher */}
@@ -137,27 +163,95 @@ export const SyllabusView: React.FC = () => {
       {/* Tab: Programmes */}
       {activeTab === 'programmes' && (
         <div className="space-y-5">
-          <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-3">
-            <h3 className="text-lg font-bold text-white tracking-tight">
-              B.Sc. (Honours with Research) — 4-Year Academic Programme
-            </h3>
+          {/* 5 Disciplines */}
+          <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                4-Year B.Sc. Programmes in All 5 Available Disciplines
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-xs font-bold border border-emerald-500/20">
+                NEP FYUGP
+              </span>
+            </div>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              An advanced 8-semester multidisciplinary track allowing undergraduate scholars to undertake authentic scientific inquiry in state-of-the-art laboratories alongside doctoral supervisors. Focuses on combining core experimental disciplines with computer modeling and indigenous technology.
+              MDRC offers four-year undergraduate programmes structured across five core science departments:
             </p>
-            <div className="pt-2 text-xs text-slate-400">
-              <strong>Duration:</strong> 4 Academic Years (8 Semesters) • <strong>Award:</strong> Bachelor of Science with Research
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wide">1. Dept. of Botany</h4>
+                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Botany</p>
+                <p className="text-[11px] text-slate-400 mt-1">Plant taxonomy, floristics, ethnobotany & ecology</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wide">2. Dept. of Chemistry</h4>
+                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Chemistry</p>
+                <p className="text-[11px] text-slate-400 mt-1">Organic synthesis, materials, green chemistry & analytical methods</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wide">3. Dept. of Mathematics</h4>
+                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Mathematics</p>
+                <p className="text-[11px] text-slate-400 mt-1">Differential equations, mathematical modelling & computational methods</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wide">4. Dept. of Physics</h4>
+                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Physics</p>
+                <p className="text-[11px] text-slate-400 mt-1">Solid state ionics, energy storage, materials science & electronics</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] sm:col-span-2">
+                <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wide">5. Dept. of Zoology</h4>
+                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Zoology</p>
+                <p className="text-[11px] text-slate-400 mt-1">Animal physiology, faunal biodiversity of Nagaland, genetics & soil ecology</p>
+              </div>
             </div>
           </div>
 
+          {/* B.Sc. (Honours) NEP Multiple Entry and Exit */}
           <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-3">
-            <h3 className="text-lg font-bold text-white tracking-tight">
-              B.Sc. (Honours) — 3-Year Multidisciplinary Programme
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                B.Sc. (Honours) — 3-Year Course with Multiple Entry & Exit Options
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 font-mono text-xs font-bold border border-blue-500/20">
+                3-Year / 6 Semesters
+              </span>
+            </div>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Provides robust foundational mastery across physical, biological, and environmental sciences with laboratory training, instrumentation proficiency, and multidisciplinary core electives.
+              In accordance with NEP 2020 guidelines, students benefit from flexible multiple entry and exit points throughout their study:
             </p>
-            <div className="pt-2 text-xs text-slate-400">
-              <strong>Duration:</strong> 3 Academic Years (6 Semesters) • <strong>Award:</strong> Bachelor of Science (Honours)
+            <div className="space-y-2 pt-1">
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
+                <strong className="text-emerald-400">Exit after 1st Year (2 Semesters):</strong> Award of <span className="text-white font-semibold">Undergraduate Certificate in Science</span> (min. 40 credits + 4-credit summer internship).
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
+                <strong className="text-blue-400">Exit after 2nd Year (4 Semesters):</strong> Award of <span className="text-white font-semibold">Undergraduate Diploma in Science</span> (min. 80 credits + 4-credit summer internship).
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
+                <strong className="text-amber-400">Completion after 3 Years (6 Semesters):</strong> Award of <span className="text-white font-semibold">B.Sc. (Honours) Degree</span> in the major discipline (min. 120 credits).
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              *Students who exit can re-enter within the university-stipulated duration using credits banked in the Academic Bank of Credits (ABC).
+            </p>
+          </div>
+
+          {/* B.Sc. (Honours with Research) */}
+          <div className="p-6 rounded-2xl bg-slate-900/40 border border-emerald-500/20 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                B.Sc. (Honours with Research) — 4th Year Research Eligibility (&gt; 7 CGPA)
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-xs font-bold border border-emerald-500/20">
+                4-Year / 8 Semesters
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              After completing 3 years (6 semesters) of the undergraduate course, students securing <strong className="text-white">more than 7.0 CGPA (7.5 CGPA or higher aggregate)</strong> are eligible to enter the Research Stream in their 4th Year (Semesters VII & VIII).
+            </p>
+            <div className="space-y-2 pt-1 text-xs text-slate-300">
+              <p>• <strong>Research Project / Dissertation:</strong> Scholars complete a supervised research thesis (12 credits) under faculty mentorship at MDRC's specialized laboratories.</p>
+              <p>• <strong>Award of Degree:</strong> Successful completion leads to the award of the degree <strong className="text-emerald-300">B.Sc. (Honours with Research)</strong> with 160 total credits.</p>
+              <p>• <strong>Direct Ph.D. Pathway:</strong> Graduates with 4-Year B.Sc. (Honours with Research) meet UGC criteria for direct entry into Ph.D. programmes without completing a Master's degree.</p>
+              <p>• <strong>Coursework Stream:</strong> Students with &le; 7 CGPA or opting not to do research complete advanced disciplinary coursework to graduate with a 4-year B.Sc. (Honours) degree.</p>
             </div>
           </div>
         </div>

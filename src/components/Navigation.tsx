@@ -22,9 +22,11 @@ import {
 } from 'lucide-react';
 
 export const Navigation: React.FC = () => {
-  const { isMenuOpen, setIsMenuOpen, activeView, setActiveView, paymentPortal } = useData();
+  const { isMenuOpen, setIsMenuOpen, activeView, setActiveView, paymentPortal, siteConfig } = useData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const syllabusUrl = siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -77,7 +79,7 @@ export const Navigation: React.FC = () => {
         { label: 'Academic Structure', action: () => handleNavClick('academics') },
         { label: 'Curriculum', action: () => handleNavClick('syllabus') },
         { label: 'Academic Calendar', action: () => handleNavClick('academics') },
-        { label: 'Syllabus', action: () => handleNavClick('syllabus') },
+        { label: 'Syllabus', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
       ]
     },
     {
@@ -109,7 +111,7 @@ export const Navigation: React.FC = () => {
       items: [
         { label: 'Student Information', action: () => handleNavClick('academics') },
         { label: 'Academic Calendar', action: () => handleNavClick('academics') },
-        { label: 'Syllabi', action: () => handleNavClick('syllabus') },
+        { label: 'Syllabi', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
         { label: 'Forms', action: () => handleNavClick('downloads') },
         { label: 'Notices', action: () => handleNavClick('home') },
         { label: 'Examination Information', action: () => handleNavClick('academics') },

@@ -38,6 +38,7 @@ export interface CoordinatorData {
   email: string;
   contact?: string;
   photoUrl?: string;
+  department?: string;
 }
 
 export interface DepartmentItem {
@@ -47,6 +48,8 @@ export interface DepartmentItem {
   disciplines: string[];
   overview: string;
 }
+
+export type Department = DepartmentItem;
 
 export interface GrievanceSubmission {
   id: string;
@@ -91,6 +94,13 @@ export interface SiteConfig {
   officialEmail: string;
   officialPhone: string;
   campusLocation: string;
+  syllabusUrl?: string;
+  sections?: {
+    showSlider?: boolean;
+    showQuickAccess?: boolean;
+    showLatestNews?: boolean;
+    showHeroIntro?: boolean;
+  };
 }
 
 export type ActiveView = 

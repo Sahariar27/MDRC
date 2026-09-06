@@ -18,8 +18,15 @@ export const initialSiteConfig: SiteConfig = {
   aboutP1: "The Multidisciplinary Research Centre (MDRC) serves as a dynamic environment for fostering progress in research, innovation, product development, and the practical application of science and technology.",
   aboutP2: "The MDRC has been established with an aim for Multidisciplinary collaboration among faculty and students which can lead to innovative research breakthrough. It also aims to bridge the gap between research and practical application by actively engaging in cutting-edge research and development endeavour.",
   officialEmail: "mdrc@nagalanduniversity.ac.in",
-  officialPhone: "+91 369 2268270",
-  campusLocation: "Nagaland University, Headquarters: Lumami, Zunheboto District, Nagaland — 798627, India"
+  officialPhone: "+91 9170707089",
+  campusLocation: "Nagaland University, Headquarters: Lumami, Zunheboto District, Nagaland — 798627, India",
+  syllabusUrl: "https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus",
+  sections: {
+    showHeroIntro: true,
+    showSlider: true,
+    showQuickAccess: true,
+    showLatestNews: true
+  }
 };
 
 export const initialSliderImages: SliderImage[] = [
@@ -95,6 +102,7 @@ export const initialNewsItems: NewsItem[] = [
 export const initialCoordinator: CoordinatorData = {
   name: "Prof. Ambrish Singh",
   designation: "Center Incharge, Multi-Disciplinary Research Centre (MDRC)",
+  department: "Dept. of Chemistry",
   shortIntroduction: "Professor in the Department of Chemistry and Center Incharge leading the Multi-Disciplinary Research Centre (MDRC), Nagaland University. Guiding interdisciplinary research initiatives, academic excellence, and the Four-Year Undergraduate Programme (FYUGP).",
   email: "mdrc@nagalanduniversity.ac.in",
   contact: "+91 9170707089",
@@ -208,32 +216,39 @@ export const initialFaculty: FacultyMember[] = [
 
 export const initialDepartments: DepartmentItem[] = [
   {
-    id: "dept-01",
-    name: "Division of Biological & Bio-Resource Sciences",
-    code: "MDRC-BBRS",
-    disciplines: ["Botany", "Zoology", "Biotechnology", "Microbiology"],
-    overview: "Engaged in exploring Northeast India's endemic biodiversity, medicinal flora, genetic documentation, and microbial bioprospecting."
+    id: "dept-botany",
+    name: "Department of Botany",
+    code: "DEPT-BOT",
+    disciplines: ["Botany", "Plant Molecular Biology", "Himalayan Floristics", "Bioresources & Ecology"],
+    overview: "Conducting botanical education and frontline research in plant diversity, indigenous medicinal flora of Nagaland, plant systematics, and conservation biology."
   },
   {
-    id: "dept-02",
-    name: "Division of Chemical & Materials Sciences",
-    code: "MDRC-CMS",
-    disciplines: ["Chemistry", "Nanomaterials", "Natural Products Chemistry"],
-    overview: "Conducting research in green synthesis, organic characterisation, renewable materials, and environmental catalysis."
+    id: "dept-chemistry",
+    name: "Department of Chemistry",
+    code: "DEPT-CHEM",
+    disciplines: ["Chemistry", "Organic Synthesis", "Corrosion Science", "Green Chemistry & Materials"],
+    overview: "Fostering academic excellence and advanced research in materials synthesis, environmental electrochemistry, corrosion inhibition, and natural products."
   },
   {
-    id: "dept-03",
-    name: "Division of Earth, Environmental & Geoinformatics",
-    code: "MDRC-EEG",
-    disciplines: ["Environmental Science", "Geography", "Remote Sensing & GIS"],
-    overview: "Specialising in slope stability, Eastern Himalayan climate studies, biodiversity mapping, and geospatial analysis."
+    id: "dept-mathematics",
+    name: "Department of Mathematics",
+    code: "DEPT-MATH",
+    disciplines: ["Mathematics", "Applied Mathematics", "Differential Equations", "Mathematical Modelling"],
+    overview: "Providing comprehensive mathematical training, computational modeling, theoretical frameworks, and analytical foundations for multidisciplinary sciences."
   },
   {
-    id: "dept-04",
-    name: "Division of Data Sciences & Computational Biology",
-    code: "MDRC-DSCB",
-    disciplines: ["Bioinformatics", "Computational Physics", "Data Analytics"],
-    overview: "Providing computational modeling, molecular docking simulations, and data analytical support for multidisciplinary projects."
+    id: "dept-physics",
+    name: "Department of Physics",
+    code: "DEPT-PHYS",
+    disciplines: ["Physics", "Solid State Ionics", "Batteries & SOFC", "Condensed Matter & Nanotechnology"],
+    overview: "Specialising in solid electrolytes, fuel cells, energy storage systems, advanced functional ceramics, and condensed matter physics."
+  },
+  {
+    id: "dept-zoology",
+    name: "Department of Zoology",
+    code: "DEPT-ZOOL",
+    disciplines: ["Zoology", "Animal Ecology", "Soil Zoology", "Genetics & Wildlife Conservation"],
+    overview: "Engaged in zoological research, faunal biodiversity documentation of Northeast India, animal physiology, ecological waste recycling, and molecular genetics."
   }
 ];
 

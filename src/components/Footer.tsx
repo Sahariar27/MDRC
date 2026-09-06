@@ -84,6 +84,17 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
+                <a
+                  href={siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white flex items-center gap-1.5 transition-colors"
+                >
+                  <span>FYUGP Syllabus</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500" />
+                </a>
+              </li>
+              <li>
                 <button 
                   onClick={() => handleLink('faculty')}
                   className="hover:text-white transition-colors cursor-pointer"

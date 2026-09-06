@@ -23,13 +23,13 @@ export const DepartmentsView: React.FC = () => {
       <div className="mb-8 pb-4 border-b border-white/[0.08]">
         <div>
           <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">
-            Institutional Structure
+            Organisational Structure
           </span>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mt-1">
-            Total Departments & Divisions
+            Organisational Structure & Departments
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Interdisciplinary academic and laboratory divisions functioning under the MDRC umbrella.
+            MDRC encompasses 5 core science departments offering 4-Year B.Sc. programmes under the NEP FYUGP framework.
           </p>
         </div>
       </div>
@@ -41,14 +41,14 @@ export const DepartmentsView: React.FC = () => {
             <Layers className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-white">Active Research Divisions</h2>
-            <p className="text-xs text-slate-400">Coordinated cross-faculty science & technology units</p>
+            <h2 className="text-sm font-bold text-white">5 Core Academic & Research Departments</h2>
+            <p className="text-xs text-slate-400">Botany • Chemistry • Mathematics • Physics • Zoology</p>
           </div>
         </div>
 
         <div className="text-right">
           <span className="text-2xl font-black text-amber-400">{departments.length}</span>
-          <span className="text-xs text-slate-400 block font-medium">Divisions</span>
+          <span className="text-xs text-slate-400 block font-medium">Departments</span>
         </div>
       </div>
 
