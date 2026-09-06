@@ -39,7 +39,7 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
       sections: [
         {
           title: "Programmes Offered",
-          desc: "B.Sc. (Honours) and B.Sc. (Honours with Research) multidisciplinary academic streams."
+          desc: "B.Sc. (Honours) 3-Year Degree Programme and B.Sc. (Honours with Research) 4-Year Advanced Track with Direct Ph.D. Pathways across all 5 science disciplines (Botany, Chemistry, Mathematics, Physics, Zoology)."
         },
         {
           title: "Eligibility Criteria",
@@ -114,20 +114,20 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
       notice: "All curricula, credit frameworks, and multiple entry-exit options conform strictly to the National Education Policy (NEP 2020) and are approved by the Academic Council of Nagaland University.",
       sections: [
         {
-          title: "Undergraduate Programmes: 4-Year B.Sc. in All 5 Disciplines",
-          desc: "MDRC offers comprehensive 4-Year B.Sc. Undergraduate Programmes under NEP 2020 across all five core science departments: 1. Department of Botany (B.Sc. in Botany), 2. Department of Chemistry (B.Sc. in Chemistry), 3. Department of Mathematics (B.Sc. in Mathematics), 4. Department of Physics (B.Sc. in Physics), and 5. Department of Zoology (B.Sc. in Zoology). Students receive multidisciplinary foundations alongside rigorous departmental major courses."
+          title: "NEP 2020 Multiple Entry & Exit Options (Undergraduate Science)",
+          desc: "Under the NEP FYUGP guidelines, students enjoy multiple certified exit and re-entry options:\n• 1-Year Exit (Semesters I & II): Undergraduate Certificate in Science (40 credits + 4-credit summer vocational internship). Re-entry permitted within 3 years.\n• 2-Year Exit (Semesters III & IV): Undergraduate Diploma in Science (80 credits + 4-credit summer internship). Re-entry permitted within 3 years.\n• 3-Year Completion (Semesters V & VI): B.Sc. (Honours) Degree (120 credits); fully eligible for standard 2-Year Master's (M.Sc.) and competitive examinations.\n• 4-Year Research Completion (Semesters VII & VIII): B.Sc. (Honours with Research) Degree (160 credits); requires > 7.0 CGPA, includes a 12-credit research dissertation, and qualifies for direct Ph.D. admission under UGC regulations."
         },
         {
-          title: "B.Sc. (Honours) — 3-Year Course with Multiple Entry and Exit Options",
-          desc: "Under the NEP FYUGP guidelines, students enrolled in the programme have flexible Multiple Entry and Exit options: \n• Exit after Year 1 (Semesters I & II): Awarded an Undergraduate Certificate in Science upon completing 40 credits plus a 4-credit summer vocational internship.\n• Exit after Year 2 (Semesters III & IV): Awarded an Undergraduate Diploma in Science upon securing 80 credits plus a 4-credit summer internship.\n• Exit/Completion after Year 3 (Semesters V & VI): Awarded the B.Sc. (Honours) Degree in their chosen discipline upon successful completion of 120 credits.\nStudents who exit with a Certificate or Diploma have the flexibility of re-entry within the university's stipulated window through the Academic Bank of Credits (ABC)."
+          title: "B.Sc. (Honours) — 3-Year Course Details",
+          desc: "The standard 3-Year undergraduate degree programme spans Semesters I through VI with 120 total credits:\n• Core Curriculum: Disciplinary Major Courses (DSC), Minor Science Electives (DSE), Ability Enhancement Courses (AEC - English, Environmental Studies), Skill Enhancement Courses (SEC), Value-Added Courses (VAC), and comprehensive laboratory practicals.\n• Summer Internship: 4-credit vocational immersion at the end of Semester IV/VI.\n• Award: B.Sc. (Honours) Degree in the chosen discipline.\n• Progression: Direct eligibility for conventional 2-Year M.Sc. programmes and all national/state civil service and graduate employment examinations."
         },
         {
-          title: "B.Sc. (Honours with Research) — 4th Year Research Eligibility (>7 CGPA)",
-          desc: "Students who successfully complete 3 years (Semesters I through VI) and obtain a cumulative grade point average (CGPA) of more than 7.0 (>= 7.5 CGPA total aggregate) are eligible to opt for the prestigious Research Stream in their 4th Year (Semesters VII & VIII):\n• Research Dissertation: Undertake a specialized Research Project / Dissertation (12 credits) under the direct supervision of MDRC faculty researchers in advanced state-of-the-art laboratories.\n• Degree Award: Upon satisfactory evaluation and defense of their research work along with advanced seminar coursework (total 160 credits), students graduate with a B.Sc. (Honours with Research) degree.\n• Direct Ph.D. Eligibility: Under UGC regulations, candidates holding a 4-year B.Sc. (Honours with Research) with prescribed minimum CGPA are directly eligible for admission into doctoral (Ph.D.) programmes without completing a Master's degree.\n• Coursework Track: Students who achieve below the research threshold or prefer not to pursue research can complete advanced elective coursework in their 4th year to receive the 4-year B.Sc. (Honours) degree."
+          title: "B.Sc. (Honours with Research) — 4-Year Details & Direct Ph.D. Pathways",
+          desc: "The advanced 4th-Year research stream is open strictly to students completing 3 years with a CGPA > 7.0 (>= 7.5 CGPA aggregate):\n• Research Project & Dissertation (12 Credits): Conducted under faculty mentorship at MDRC's Central Instrumentation Facility (CIF) followed by an oral thesis defense.\n• Advanced Electives & Methodology (28 Credits): Specialised disciplinary topics, experimental design, scientific computing, and academic colloquia.\n• Direct Ph.D. Eligibility (UGC Guidelines): Under UGC FYUGP regulations, graduates with a 4-year B.Sc. (Honours with Research) degree are directly eligible for admission to doctoral (Ph.D.) programmes without completing a Master's degree.\n• Fellowship & 1-Year M.Sc.: Direct eligibility to sit for UGC-CSIR NET JRF exams, or complete an accelerated 1-year Master's degree."
         },
         {
-          title: "Academic Structure & Credit Architecture (NEP FYUGP)",
-          desc: "The curriculum balances depth and breadth through a modular credit system consisting of: Major Disciplinary Courses (DSC), Minor Disciplinary Courses (DSE), Multidisciplinary Courses (MDC - natural, physical, and mathematical sciences), Ability Enhancement Courses (AEC - English, Environmental Studies), Skill Enhancement Courses (SEC - Instrumentation, Scientific Computing, Chemical Analytics), Value-Added Courses (VAC - Digital Skills, Ethics & IKS), and Summer Internships / Apprenticeships."
+          title: "Undergraduate Programmes: Details of All 5 Disciplines",
+          desc: "MDRC offers programmes across five core science departments: 1. Dept. of Botany (Plant diversity, Himalayan floristics, ethnobotany & ecology), 2. Dept. of Chemistry (Organic synthesis, green chemistry, materials & spectroscopy), 3. Dept. of Mathematics (Calculus, differential equations, modeling & statistics), 4. Dept. of Physics (Condensed matter, solid-state ionics, energy materials & electronics), and 5. Dept. of Zoology (Faunal biodiversity of Northeast India, genetics, animal physiology & soil biology)."
         }
       ]
     }

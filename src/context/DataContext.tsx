@@ -51,6 +51,8 @@ interface DataContextType {
   updateGrievanceStatus: (id: string, status: 'Pending' | 'Under Review' | 'Resolved') => void;
   activeView: ActiveView;
   setActiveView: (view: ActiveView) => void;
+  academicTab: string;
+  setAcademicTab: (tab: string) => void;
   selectedNewsItem: NewsItem | null;
   setSelectedNewsItem: (item: NewsItem | null) => void;
   resetAllToDefault: () => void;
@@ -109,6 +111,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   });
 
   const [activeView, setActiveView] = useState<ActiveView>('home');
+  const [academicTab, setAcademicTab] = useState<string>('all');
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -305,6 +308,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updateGrievanceStatus,
         activeView,
         setActiveView,
+        academicTab,
+        setAcademicTab,
         selectedNewsItem,
         setSelectedNewsItem,
         resetAllToDefault,

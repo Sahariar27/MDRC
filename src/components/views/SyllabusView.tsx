@@ -162,96 +162,168 @@ export const SyllabusView: React.FC = () => {
 
       {/* Tab: Programmes */}
       {activeTab === 'programmes' && (
-        <div className="space-y-5">
-          {/* 5 Disciplines */}
+        <div className="space-y-6">
+          {/* NEP Multiple Entry and Exit Options */}
           <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-white tracking-tight">
-                4-Year B.Sc. Programmes in All 5 Available Disciplines
+                NEP 2020 Undergraduate Multiple Entry & Exit Options
               </h3>
               <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-xs font-bold border border-emerald-500/20">
-                NEP FYUGP
+                FYUGP Flexible Framework
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              MDRC offers four-year undergraduate programmes structured across five core science departments:
+              In accordance with NEP 2020 guidelines, undergraduate students at MDRC have flexible multiple exit options with recognized credentials and re-entry mobility through the Academic Bank of Credits (ABC):
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <strong className="text-emerald-400">1-Year Exit:</strong>
+                  <span className="text-[10px] font-mono text-slate-400">40 + 4 Credits</span>
+                </div>
+                <div className="text-white font-semibold">Undergraduate Certificate in Science</div>
+                <p className="text-[11px] text-slate-400">Foundational natural sciences, laboratory safety protocols & digital skills. Re-entry allowed within 3 years.</p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <strong className="text-blue-400">2-Year Exit:</strong>
+                  <span className="text-[10px] font-mono text-slate-400">80 + 4 Credits</span>
+                </div>
+                <div className="text-white font-semibold">Undergraduate Diploma in Science</div>
+                <p className="text-[11px] text-slate-400">Intermediate science courses, analytical lab methods & vocational internship. Re-entry allowed within 3 years.</p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <strong className="text-amber-400">3-Year Completion:</strong>
+                  <span className="text-[10px] font-mono text-slate-400">120 Credits</span>
+                </div>
+                <div className="text-white font-semibold">B.Sc. (Honours) Degree</div>
+                <p className="text-[11px] text-slate-400">Full major discipline specialization; qualifies for conventional 2-Year Master's (M.Sc.) and competitive civil service exams.</p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <strong className="text-cyan-400">4-Year Research:</strong>
+                  <span className="text-[10px] font-mono text-slate-400">160 Credits (&gt; 7.0 CGPA)</span>
+                </div>
+                <div className="text-white font-semibold">B.Sc. (Honours with Research) Degree</div>
+                <p className="text-[11px] text-slate-400">Supervised 12-credit research thesis. Direct Ph.D. admission eligibility without Master's degree under UGC regulations.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* B.Sc. (Honours) — 3-Year Course Details ONLY */}
+          <div className="p-6 rounded-2xl bg-slate-900/40 border border-blue-500/20 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                B.Sc. (Honours) — 3-Year Course Details
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 font-mono text-xs font-bold border border-blue-500/20">
+                3 Years / 6 Semesters • 120 Credits
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The standard 3-Year undergraduate degree programme delivers thorough theoretical comprehension, rigorous laboratory training, and interdisciplinary competence across six academic semesters:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs space-y-1">
+                <span className="text-blue-400 font-semibold text-[11px]">Year 1 (Semesters I & II)</span>
+                <p className="text-white font-medium">Foundations & Practicals</p>
+                <p className="text-[11px] text-slate-400">Disciplinary Core (DSC), Minor Science, Ability Enhancement (AEC), and hands-on laboratory practicals (40 Credits).</p>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs space-y-1">
+                <span className="text-blue-400 font-semibold text-[11px]">Year 2 (Semesters III & IV)</span>
+                <p className="text-white font-medium">Intermediate Discipline</p>
+                <p className="text-[11px] text-slate-400">Intermediate Major Core, Skill Enhancement (SEC), Value-Added Courses (VAC), and 4-credit summer internship (40 Credits).</p>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs space-y-1">
+                <span className="text-blue-400 font-semibold text-[11px]">Year 3 (Semesters V & VI)</span>
+                <p className="text-white font-medium">Specialisation & Degree</p>
+                <p className="text-[11px] text-slate-400">Advanced Disciplinary Major Papers, Discipline Electives (DSE), Capstone laboratory investigation, leading to B.Sc. (Honours) Degree (40 Credits).</p>
+              </div>
+            </div>
+            <div className="pt-2 text-xs text-slate-300 space-y-1">
+              <p>• <strong>Eligibility:</strong> 10+2 (Higher Secondary) in Science Stream from a recognized council or board.</p>
+              <p>• <strong>Postgraduate Progression:</strong> Direct admission eligibility for 2-Year Master of Science (M.Sc.) programmes.</p>
+              <p>• <strong>Graduate Employability:</strong> Eligible for UPSC, state civil services, banking, laboratory technical officer roles, and competitive tests.</p>
+            </div>
+          </div>
+
+          {/* B.Sc. (Honours with Research) — 4th Year Research & Ph.D. Details ONLY */}
+          <div className="p-6 rounded-2xl bg-slate-900/40 border border-emerald-500/30 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                B.Sc. (Honours with Research) — 4th Year Details & Ph.D. Pathways
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-xs font-bold border border-emerald-500/20">
+                4 Years / 8 Semesters • 160 Credits • Direct Ph.D.
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The 4th-Year Research Stream is an advanced doctoral-preparatory programme open strictly to high-performing students completing 3 years with <strong className="text-white">&gt; 7.0 CGPA (7.5 CGPA or higher aggregate)</strong>:
+            </p>
+            <div className="space-y-2 pt-1 text-xs text-slate-300">
+              <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+                <strong className="text-emerald-300 block mb-1">Supervised Research Dissertation (12 Credits):</strong>
+                Scholars carry out an original empirical research thesis under MDRC faculty scientist mentorship at the Central Instrumentation Facility (CIF).
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <strong className="text-cyan-300 block mb-1">Direct Ph.D. Admission Route (Under UGC FYUGP Guidelines):</strong>
+                Graduates with 4-Year B.Sc. (Honours with Research) meeting prescribed CGPA criteria are <strong>directly eligible for admission into Ph.D. programmes</strong> in Indian and international universities without completing a Master's degree.
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <strong className="text-amber-300 block mb-1">National Fellowships & Accelerated M.Sc.:</strong>
+                Eligible to sit for UGC-CSIR NET JRF fellowship exams directly; or opt for an accelerated 1-Year Master's degree (M.Sc.) if desired.
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <strong className="text-purple-300 block mb-1">4-Year Coursework Track (Alternative):</strong>
+                Students with &le; 7.0 CGPA or choosing coursework over dissertation complete 40 credits of advanced elective coursework for the 4-Year B.Sc. (Honours) degree.
+              </div>
+            </div>
+          </div>
+
+          {/* 5 Disciplines Overview */}
+          <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                All 5 Undergraduate Academic Disciplines
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 font-mono text-xs font-bold border border-blue-500/20">
+                Core Departments
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Curricular frameworks and core laboratory areas across all five participating science departments:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                 <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wide">1. Dept. of Botany</h4>
-                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Botany</p>
-                <p className="text-[11px] text-slate-400 mt-1">Plant taxonomy, floristics, ethnobotany & ecology</p>
+                <p className="text-xs text-white font-semibold mt-0.5">B.Sc. in Botany</p>
+                <p className="text-[11px] text-slate-400 mt-1">Plant taxonomy, Himalayan flora, ethnobotany of Nagaland & conservation biology.</p>
               </div>
               <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                 <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wide">2. Dept. of Chemistry</h4>
-                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Chemistry</p>
-                <p className="text-[11px] text-slate-400 mt-1">Organic synthesis, materials, green chemistry & analytical methods</p>
+                <p className="text-xs text-white font-semibold mt-0.5">B.Sc. in Chemistry</p>
+                <p className="text-[11px] text-slate-400 mt-1">Organic synthesis, materials chemistry, green chemistry, UV/FTIR spectroscopy.</p>
               </div>
               <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                 <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wide">3. Dept. of Mathematics</h4>
-                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Mathematics</p>
-                <p className="text-[11px] text-slate-400 mt-1">Differential equations, mathematical modelling & computational methods</p>
+                <p className="text-xs text-white font-semibold mt-0.5">B.Sc. in Mathematics</p>
+                <p className="text-[11px] text-slate-400 mt-1">Real & complex analysis, differential equations, mathematical modeling & statistics.</p>
               </div>
               <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                 <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wide">4. Dept. of Physics</h4>
-                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Physics</p>
-                <p className="text-[11px] text-slate-400 mt-1">Solid state ionics, energy storage, materials science & electronics</p>
+                <p className="text-xs text-white font-semibold mt-0.5">B.Sc. in Physics</p>
+                <p className="text-[11px] text-slate-400 mt-1">Solid-state ionics, energy storage materials, electrodynamics & digital electronics.</p>
               </div>
               <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] sm:col-span-2">
                 <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wide">5. Dept. of Zoology</h4>
-                <p className="text-xs text-white font-semibold mt-0.5">4-Year B.Sc. in Zoology</p>
-                <p className="text-[11px] text-slate-400 mt-1">Animal physiology, faunal biodiversity of Nagaland, genetics & soil ecology</p>
+                <p className="text-xs text-white font-semibold mt-0.5">B.Sc. in Zoology</p>
+                <p className="text-[11px] text-slate-400 mt-1">Faunal biodiversity of Northeast India, genetics, animal physiology & soil biology.</p>
               </div>
-            </div>
-          </div>
-
-          {/* B.Sc. (Honours) NEP Multiple Entry and Exit */}
-          <div className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white tracking-tight">
-                B.Sc. (Honours) — 3-Year Course with Multiple Entry & Exit Options
-              </h3>
-              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 font-mono text-xs font-bold border border-blue-500/20">
-                3-Year / 6 Semesters
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              In accordance with NEP 2020 guidelines, students benefit from flexible multiple entry and exit points throughout their study:
-            </p>
-            <div className="space-y-2 pt-1">
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
-                <strong className="text-emerald-400">Exit after 1st Year (2 Semesters):</strong> Award of <span className="text-white font-semibold">Undergraduate Certificate in Science</span> (min. 40 credits + 4-credit summer internship).
-              </div>
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
-                <strong className="text-blue-400">Exit after 2nd Year (4 Semesters):</strong> Award of <span className="text-white font-semibold">Undergraduate Diploma in Science</span> (min. 80 credits + 4-credit summer internship).
-              </div>
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
-                <strong className="text-amber-400">Completion after 3 Years (6 Semesters):</strong> Award of <span className="text-white font-semibold">B.Sc. (Honours) Degree</span> in the major discipline (min. 120 credits).
-              </div>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              *Students who exit can re-enter within the university-stipulated duration using credits banked in the Academic Bank of Credits (ABC).
-            </p>
-          </div>
-
-          {/* B.Sc. (Honours with Research) */}
-          <div className="p-6 rounded-2xl bg-slate-900/40 border border-emerald-500/20 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white tracking-tight">
-                B.Sc. (Honours with Research) — 4th Year Research Eligibility (&gt; 7 CGPA)
-              </h3>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-xs font-bold border border-emerald-500/20">
-                4-Year / 8 Semesters
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              After completing 3 years (6 semesters) of the undergraduate course, students securing <strong className="text-white">more than 7.0 CGPA (7.5 CGPA or higher aggregate)</strong> are eligible to enter the Research Stream in their 4th Year (Semesters VII & VIII).
-            </p>
-            <div className="space-y-2 pt-1 text-xs text-slate-300">
-              <p>• <strong>Research Project / Dissertation:</strong> Scholars complete a supervised research thesis (12 credits) under faculty mentorship at MDRC's specialized laboratories.</p>
-              <p>• <strong>Award of Degree:</strong> Successful completion leads to the award of the degree <strong className="text-emerald-300">B.Sc. (Honours with Research)</strong> with 160 total credits.</p>
-              <p>• <strong>Direct Ph.D. Pathway:</strong> Graduates with 4-Year B.Sc. (Honours with Research) meet UGC criteria for direct entry into Ph.D. programmes without completing a Master's degree.</p>
-              <p>• <strong>Coursework Stream:</strong> Students with &le; 7 CGPA or opting not to do research complete advanced disciplinary coursework to graduate with a 4-year B.Sc. (Honours) degree.</p>
             </div>
           </div>
         </div>

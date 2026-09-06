@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 export const Navigation: React.FC = () => {
-  const { isMenuOpen, setIsMenuOpen, activeView, setActiveView, paymentPortal, siteConfig } = useData();
+  const { isMenuOpen, setIsMenuOpen, activeView, setActiveView, setAcademicTab, paymentPortal, siteConfig } = useData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -48,8 +48,13 @@ export const Navigation: React.FC = () => {
     };
   }, [isMenuOpen]);
 
-  const handleNavClick = (view: ActiveView, subcategory?: string) => {
+  const handleNavClick = (view: ActiveView, tab?: string) => {
     setActiveView(view);
+    if (tab) {
+      setAcademicTab(tab);
+    } else if (view === 'academics') {
+      setAcademicTab('all');
+    }
     setIsMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -61,8 +66,8 @@ export const Navigation: React.FC = () => {
       icon: <Building2 className="w-4 h-4 text-blue-400" />,
       items: [
         { label: 'About MDRC', action: () => handleNavClick('home') },
-        { label: 'Vision & Mission', action: () => handleNavClick('academics') },
-        { label: 'Objectives', action: () => handleNavClick('academics') },
+        { label: 'Vision & Mission', action: () => handleNavClick('academics', 'exit-options') },
+        { label: 'Objectives', action: () => handleNavClick('academics', 'programmes') },
         { label: 'Centre Overview', action: () => handleNavClick('departments') },
         { label: 'About Coordinator', action: () => handleNavClick('coordinator') },
         { label: 'Organisational Structure', action: () => handleNavClick('departments') },
@@ -73,13 +78,13 @@ export const Navigation: React.FC = () => {
       title: 'ACADEMICS',
       icon: <GraduationCap className="w-4 h-4 text-emerald-400" />,
       items: [
-        { label: 'Undergraduate Programmes', action: () => handleNavClick('academics') },
-        { label: 'B.Sc. (Honours)', action: () => handleNavClick('academics') },
-        { label: 'B.Sc. (Honours with Research)', action: () => handleNavClick('academics') },
-        { label: 'Academic Structure', action: () => handleNavClick('academics') },
-        { label: 'Curriculum', action: () => handleNavClick('syllabus') },
-        { label: 'Academic Calendar', action: () => handleNavClick('academics') },
-        { label: 'Syllabus', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
+        { label: 'Undergraduate Programmes', action: () => handleNavClick('academics', 'programmes') },
+        { label: 'B.Sc. (Honours)', action: () => handleNavClick('academics', 'bsc-honours') },
+        { label: 'B.Sc. (Honours with Research)', action: () => handleNavClick('academics', 'bsc-research') },
+        { label: 'Academic Structure & Exit Options', action: () => handleNavClick('academics', 'exit-options') },
+        { label: 'Curriculum & Syllabi', action: () => handleNavClick('syllabus') },
+        { label: 'Academic Overview', action: () => handleNavClick('academics', 'all') },
+        { label: 'Official Syllabus Portal', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
       ]
     },
     {
