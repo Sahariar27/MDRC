@@ -10,9 +10,9 @@ function adminRewritesPlugin(): Plugin {
       server.middlewares.use((req, _res, next) => {
         const url = req.url ? req.url.split('?')[0] : '';
         if (url === '/admin' || url === '/admin/') {
-          req.url = req.url?.replace(/^\/admin(\/)?/, '/admin.html');
+          req.url = '/';
         } else if (url === '/admin/login' || url === '/admin/login/') {
-          req.url = req.url?.replace(/^\/admin\/login(\/)?/, '/login.html');
+          req.url = '/login.html';
         }
         next();
       });
