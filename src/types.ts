@@ -23,9 +23,12 @@ export interface FacultyMember {
   name: string;
   designation: string;
   department: string;
-  specialisation: string;
+  specialisation?: string;
   email: string;
+  phone?: string;
   photoUrl?: string;
+  profileUrl?: string;
+  category?: 'Center Incharge' | 'FYUGP' | 'General';
 }
 
 export interface CoordinatorData {

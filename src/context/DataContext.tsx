@@ -58,7 +58,7 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
-const STORAGE_PREFIX = 'mdrc_nu_2026_';
+const STORAGE_PREFIX = 'mdrc_nu_2026_v2_';
 
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => {

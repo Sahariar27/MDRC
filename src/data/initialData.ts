@@ -93,46 +93,116 @@ export const initialNewsItems: NewsItem[] = [
 ];
 
 export const initialCoordinator: CoordinatorData = {
-  name: "Dr. L. Jamir",
-  designation: "Coordinator, Multi-Disciplinary Research Centre (MDRC)",
-  shortIntroduction: "Appointed coordinator overseeing interdepartmental academic programmes, research infrastructure development, and national/international institutional linkages at MDRC, Nagaland University.",
-  email: "coordinator.mdrc@nagalanduniversity.ac.in",
-  contact: "+91 369 2268270 (Ext. 204)",
-  photoUrl: "" // editable placeholder
+  name: "Prof. Ambrish Singh",
+  designation: "Center Incharge, Multi-Disciplinary Research Centre (MDRC)",
+  shortIntroduction: "Professor in the Department of Chemistry and Center Incharge leading the Multi-Disciplinary Research Centre (MDRC), Nagaland University. Guiding interdisciplinary research initiatives, academic excellence, and the Four-Year Undergraduate Programme (FYUGP).",
+  email: "mdrc@nagalanduniversity.ac.in",
+  contact: "+91 9170707089",
+  photoUrl: "/assets/img/ambrish.jpg"
 };
 
 export const initialFaculty: FacultyMember[] = [
   {
+    id: "fac-incharge",
+    name: "Prof. Ambrish Singh",
+    designation: "Center Incharge",
+    department: "Dept. of Chemistry",
+    specialisation: "Corrosion Science, Green Chemistry & Environmental Materials",
+    email: "mdrc@nagalanduniversity.ac.in",
+    phone: "+91 9170707089",
+    photoUrl: "/assets/img/ambrish.jpg",
+    profileUrl: "https://lumami.nagalanduniversity.ac.in/chem_faculty#:~:text=Ambrish%20Singh",
+    category: "Center Incharge"
+  },
+  {
     id: "fac-01",
-    name: "Dr. Temjenwabang Ao",
-    designation: "Associate Professor & Research Lead",
-    department: "Life Sciences & Biotechnology",
-    specialisation: "Plant Molecular Biology, Himalayan Phytochemistry & Bioresources",
-    email: "t.ao@nagalanduniversity.ac.in"
+    name: "Dr. Thejano Ngullie",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Botany",
+    specialisation: "Plant Sciences & Biodiversity Conservation",
+    email: "thejano_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/thejano.jpg",
+    category: "FYUGP"
   },
   {
     id: "fac-02",
-    name: "Dr. Rachel Yepthomi",
-    designation: "Assistant Professor",
-    department: "Physical & Chemical Sciences",
-    specialisation: "Materials Science, Nanomaterials & Green Synthesis",
-    email: "r.yepthomi@nagalanduniversity.ac.in"
+    name: "Luchieu Doulo",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Chemistry",
+    specialisation: "Chemical Sciences & Material Synthesis",
+    email: "luchieu_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/luchieu.jpg",
+    category: "FYUGP"
   },
   {
     id: "fac-03",
-    name: "Dr. Kethosenuo Chase",
-    designation: "Assistant Professor",
-    department: "Environmental & Earth Sciences",
-    specialisation: "Climate Resilience, Watershed Management & GIS Modelling",
-    email: "k.chase@nagalanduniversity.ac.in"
+    name: "Dr. Priyanka Sarkar",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Chemistry",
+    specialisation: "Applied Chemistry & Environmental Analytics",
+    email: "priyanka_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/priyanka.jpg",
+    category: "FYUGP"
   },
   {
     id: "fac-04",
-    name: "Dr. N. Sorenthung Lotha",
-    designation: "Senior Scientist & Lab Superintendent",
-    department: "Instrumentation & Applied Physics",
-    specialisation: "Analytical Instrumentation, Condensed Matter & Sensors",
-    email: "s.lotha@nagalanduniversity.ac.in"
+    name: "Dr. Ankan Shaw",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Mathematics",
+    specialisation: "Applied Mathematics & Mathematical Modelling",
+    email: "ankan_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/ankan.jpg",
+    category: "FYUGP"
+  },
+  {
+    id: "fac-05",
+    name: "Dr. Jackson Pame",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Physics",
+    specialisation: "Experimental Physics & Material Characterisation",
+    email: "jackson_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/jackson.jpg",
+    category: "FYUGP"
+  },
+  {
+    id: "fac-06",
+    name: "Dr. Paramjyot Kumar Jha",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Physics",
+    specialisation: "Solid Electrolytes, SOFC, Energy Storage & Batteries",
+    email: "paramjyot_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/paramjyot.jpg",
+    category: "FYUGP"
+  },
+  {
+    id: "fac-07",
+    name: "Dr. Abuno Thepa",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Zoology",
+    specialisation: "Animal Biology, Neurobiology & Genetics",
+    email: "abuno_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/abuno.jpg",
+    category: "FYUGP"
+  },
+  {
+    id: "fac-08",
+    name: "Dr. Lirikum",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of Zoology",
+    specialisation: "Ecology, Soil Zoology & Waste Management",
+    email: "lirikum_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/lirikum.jpg",
+    category: "FYUGP"
+  },
+  {
+    id: "fac-09",
+    name: "Dr. Alka Nanda Amethia",
+    designation: "Faculty Member (FYUGP)",
+    department: "Dept. of English",
+    specialisation: "English Literature, Cultural Studies & Academic Writing",
+    email: "alka_mdrc@nagalanduniversity.ac.in",
+    photoUrl: "/assets/img/alka.jpg",
+    category: "FYUGP"
   }
 ];
 

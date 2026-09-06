@@ -20,23 +20,15 @@ export const CoordinatorView: React.FC = () => {
       </button>
 
       {/* Page Header */}
-      <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/[0.08]">
+      <div className="mb-8 pb-4 border-b border-white/[0.08]">
         <div>
           <span className="text-xs font-bold text-blue-400 uppercase tracking-widest">
             Leadership & Coordination
           </span>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mt-1">
-            Coordinator, MDRC
+            Center Incharge / Coordinator
           </h1>
         </div>
-
-        <button
-          onClick={() => setActiveView('admin')}
-          className="text-xs text-slate-400 hover:text-blue-300 transition-colors flex items-center gap-1.5 font-medium px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06]"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-blue-400" />
-          <span>Edit in CMS</span>
-        </button>
       </div>
 
       {/* Coordinator Profile Card */}
