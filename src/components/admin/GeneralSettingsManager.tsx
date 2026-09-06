@@ -1,0 +1,581 @@
+import React, { useState } from 'react';
+import { useData } from '../../context/DataContext';
+import {
+  Building2,
+  ExternalLink,
+  BookOpen,
+  CreditCard,
+  Phone,
+  Mail,
+  MapPin,
+  Check,
+  Eye,
+  EyeOff,
+  SlidersHorizontal,
+  Info
+} from 'lucide-react';
+
+interface GeneralSettingsManagerProps {
+  showNotification: (msg: string) => void;
+}
+
+export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ showNotification }) => {
+  const {
+    siteConfig,
+    updateSiteConfig,
+    paymentPortal,
+    updatePaymentPortal,
+    library,
+    updateLibrary
+  } = useData();
+
+  // About MDRC
+  const [aboutP1, setAboutP1] = useState(siteConfig?.aboutP1 || '');
+  const [aboutP2, setAboutP2] = useState(siteConfig?.aboutP2 || '');
+
+  // University Details
+  const [uniName, setUniName] = useState(siteConfig?.universityName || 'Nagaland University (A Central University)');
+  const [uniUrl, setUniUrl] = useState(siteConfig?.universityUrl || 'https://nagalanduniversity.ac.in');
+  const [uniGenesisUrl, setUniGenesisUrl] = useState(siteConfig?.universityGenesisUrl || 'https://nagalanduniversity.ac.in/genesis');
+  const [syllabusUrl, setSyllabusUrl] = useState(siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus');
+
+  // Contact Details
+  const [email, setEmail] = useState(siteConfig?.contactEmail || 'mdrc@nagalanduniversity.ac.in');
+  const [phone, setPhone] = useState(siteConfig?.contactPhone || '+91 (369) 2268271');
+  const [location, setLocation] = useState(siteConfig?.campusLocation || 'Lumami, Zunheboto District, Nagaland — 798627');
+  const [footerText, setFooterText] = useState(siteConfig?.footerText || '© 2026 Multi-Disciplinary Research Centre (MDRC), Nagaland University.');
+
+  // Payment Portal
+  const [sbiUrl, setSbiUrl] = useState(paymentPortal?.sbiCollectUrl || '');
+  const [accountName, setAccountName] = useState(paymentPortal?.accountName || '');
+  const [accountNumber, setAccountNumber] = useState(paymentPortal?.accountNumber || '');
+  const [ifsc, setIfsc] = useState(paymentPortal?.ifscCode || '');
+  const [bankBranch, setBankBranch] = useState(paymentPortal?.bankBranch || '');
+  const [payInstructions, setPayInstructions] = useState(paymentPortal?.instructions || '');
+
+  // Library
+  const [libTitle, setLibTitle] = useState(library?.title || '');
+  const [libOverview, setLibOverview] = useState(library?.overview || '');
+  const [libUrl, setLibUrl] = useState(library?.portalUrl || '');
+  const [libResources, setLibResources] = useState((library?.eResources || []).join(', '));
+  const [libNotices, setLibNotices] = useState((library?.notices || []).join('\n'));
+
+  // Section Toggles
+  const currentSections = siteConfig.sections || {
+    showHeroIntro: true,
+    showSlider: true,
+    showQuickAccess: true,
+    showLatestNews: true
+  };
+
+  const handleToggleSection = (key: keyof typeof currentSections) => {
+    updateSiteConfig({
+      sections: {
+        ...currentSections,
+        [key]: !currentSections[key]
+      }
+    });
+    showNotification('Section visibility updated.');
+  };
+
+  const handleSaveAbout = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSiteConfig({
+      aboutP1: aboutP1.trim(),
+      aboutP2: aboutP2.trim()
+    });
+    showNotification('About MDRC content updated.');
+  };
+
+  const handleSaveUni = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSiteConfig({
+      universityName: uniName.trim(),
+      universityUrl: uniUrl.trim(),
+      universityGenesisUrl: uniGenesisUrl.trim(),
+      syllabusUrl: syllabusUrl.trim()
+    });
+    showNotification('University details and links saved.');
+  };
+
+  const handleSaveContact = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSiteConfig({
+      contactEmail: email.trim(),
+      contactPhone: phone.trim(),
+      campusLocation: location.trim(),
+      footerText: footerText.trim()
+    });
+    showNotification('Contact & Footer information updated.');
+  };
+
+  const handleSavePayment = (e: React.FormEvent) => {
+    e.preventDefault();
+    updatePaymentPortal({
+      sbiCollectUrl: sbiUrl.trim(),
+      accountName: accountName.trim(),
+      accountNumber: accountNumber.trim(),
+      ifscCode: ifsc.trim(),
+      bankBranch: bankBranch.trim(),
+      instructions: payInstructions.trim()
+    });
+    showNotification('Fee payment portal settings updated.');
+  };
+
+  const handleSaveLibrary = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateLibrary({
+      title: libTitle.trim(),
+      overview: libOverview.trim(),
+      portalUrl: libUrl.trim(),
+      eResources: libResources.split(',').map(r => r.trim()).filter(Boolean),
+      notices: libNotices.split('\n').map(n => n.trim()).filter(Boolean)
+    });
+    showNotification('Library and knowledge commons settings saved.');
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* 1. About MDRC Content */}
+      <form onSubmit={handleSaveAbout} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <Info className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              Core Overview
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              About MDRC Content
+            </h3>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">
+            Section Paragraph 1 (Mission & Institutional Scope)
+          </label>
+          <textarea
+            rows={3}
+            value={aboutP1}
+            onChange={e => setAboutP1(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">
+            Section Paragraph 2 (Facilities, Research Thrust & Faculty)
+          </label>
+          <textarea
+            rows={3}
+            value={aboutP2}
+            onChange={e => setAboutP2(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/30 flex items-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Save About Content</span>
+          </button>
+        </div>
+      </form>
+
+      {/* 2. University Details & Links */}
+      <form onSubmit={handleSaveUni} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <Building2 className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              University Affiliation
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              University Details & External Portals
+            </h3>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">
+              Affiliated University Name
+            </label>
+            <input
+              type="text"
+              value={uniName}
+              onChange={e => setUniName(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">
+              Official University Website URL
+            </label>
+            <input
+              type="url"
+              value={uniUrl}
+              onChange={e => setUniUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">
+              University Genesis / About History URL
+            </label>
+            <input
+              type="url"
+              value={uniGenesisUrl}
+              onChange={e => setUniGenesisUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">
+              NEP FYUGP Syllabus Portal URL
+            </label>
+            <input
+              type="url"
+              value={syllabusUrl}
+              onChange={e => setSyllabusUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/30 flex items-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Save University Details</span>
+          </button>
+        </div>
+      </form>
+
+      {/* 3. Section Visibility Switches */}
+      <div className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <SlidersHorizontal className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              Layout Architecture
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              Homepage Section Visibility Toggles
+            </h3>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <button
+            onClick={() => handleToggleSection('showHeroIntro')}
+            className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between h-28 cursor-pointer ${
+              currentSections.showHeroIntro
+                ? 'bg-blue-600/20 border-blue-500/40 text-white'
+                : 'bg-black/30 border-white/10 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Hero Introduction</span>
+              {currentSections.showHeroIntro ? <Eye className="w-4 h-4 text-blue-400" /> : <EyeOff className="w-4 h-4 text-slate-500" />}
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {currentSections.showHeroIntro ? 'Enabled on Homepage' : 'Hidden'}
+            </span>
+          </button>
+
+          <button
+            onClick={() => handleToggleSection('showSlider')}
+            className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between h-28 cursor-pointer ${
+              currentSections.showSlider
+                ? 'bg-blue-600/20 border-blue-500/40 text-white'
+                : 'bg-black/30 border-white/10 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Image Slider (IMG 01–05)</span>
+              {currentSections.showSlider ? <Eye className="w-4 h-4 text-blue-400" /> : <EyeOff className="w-4 h-4 text-slate-500" />}
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {currentSections.showSlider ? 'Enabled on Homepage' : 'Hidden'}
+            </span>
+          </button>
+
+          <button
+            onClick={() => handleToggleSection('showQuickAccess')}
+            className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between h-28 cursor-pointer ${
+              currentSections.showQuickAccess
+                ? 'bg-blue-600/20 border-blue-500/40 text-white'
+                : 'bg-black/30 border-white/10 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Quick Access Bar</span>
+              {currentSections.showQuickAccess ? <Eye className="w-4 h-4 text-blue-400" /> : <EyeOff className="w-4 h-4 text-slate-500" />}
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {currentSections.showQuickAccess ? 'Enabled on Homepage' : 'Hidden'}
+            </span>
+          </button>
+
+          <button
+            onClick={() => handleToggleSection('showLatestNews')}
+            className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between h-28 cursor-pointer ${
+              currentSections.showLatestNews
+                ? 'bg-blue-600/20 border-blue-500/40 text-white'
+                : 'bg-black/30 border-white/10 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Latest News Section</span>
+              {currentSections.showLatestNews ? <Eye className="w-4 h-4 text-blue-400" /> : <EyeOff className="w-4 h-4 text-slate-500" />}
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {currentSections.showLatestNews ? 'Enabled on Homepage' : 'Hidden'}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* 4. Payment Portal & Fee Gateway */}
+      <form onSubmit={handleSavePayment} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <CreditCard className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              Tuition & Examination Gateway
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              Fee Payment Portal Settings (SBI Collect)
+            </h3>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">
+            SBI Collect Direct Payment Gateway URL
+          </label>
+          <input
+            type="url"
+            value={sbiUrl}
+            onChange={e => setSbiUrl(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Account Beneficiary</label>
+            <input
+              type="text"
+              value={accountName}
+              onChange={e => setAccountName(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Account Number</label>
+            <input
+              type="text"
+              value={accountNumber}
+              onChange={e => setAccountNumber(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">IFSC Code</label>
+            <input
+              type="text"
+              value={ifsc}
+              onChange={e => setIfsc(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Bank Branch</label>
+            <input
+              type="text"
+              value={bankBranch}
+              onChange={e => setBankBranch(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">Payment Instructions</label>
+          <textarea
+            rows={2}
+            value={payInstructions}
+            onChange={e => setPayInstructions(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/30 flex items-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Save Payment Settings</span>
+          </button>
+        </div>
+      </form>
+
+      {/* 5. Library & Knowledge Commons */}
+      <form onSubmit={handleSaveLibrary} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <BookOpen className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              Knowledge Repository
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              Library & Knowledge Commons
+            </h3>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Library Header Title</label>
+            <input
+              type="text"
+              value={libTitle}
+              onChange={e => setLibTitle(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">OPAC / E-Library Portal URL</label>
+            <input
+              type="url"
+              value={libUrl}
+              onChange={e => setLibUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">Overview Description</label>
+          <textarea
+            rows={2}
+            value={libOverview}
+            onChange={e => setLibOverview(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">Subscribed E-Resources (comma separated)</label>
+          <input
+            type="text"
+            value={libResources}
+            onChange={e => setLibResources(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/30 flex items-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Save Library Settings</span>
+          </button>
+        </div>
+      </form>
+
+      {/* 6. Contact Coordinates & Footer */}
+      <form onSubmit={handleSaveContact} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <MapPin className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              Contact & Footprint
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              Official Coordinates & Footer Details
+            </h3>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Official Email</label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 block mb-1">Official Telephone / Contact</label>
+            <input
+              type="text"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">Campus Physical Address</label>
+          <input
+            type="text"
+            value={location}
+            onChange={e => setLocation(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-300 block mb-1">Public Footer Notice</label>
+          <input
+            type="text"
+            value={footerText}
+            onChange={e => setFooterText(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/30 flex items-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Save Contact Coordinates</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};

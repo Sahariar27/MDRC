@@ -1,14 +1,17 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
 import { ActiveView } from '../../types';
-import { ArrowLeft, Info, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Info, ExternalLink, Download, FileText } from 'lucide-react';
+import { FormsSection } from './FormsSection';
 
 interface GeneralPageViewProps {
   viewType: 'research' | 'admissions' | 'downloads' | 'gallery' | 'contact' | 'academics';
 }
 
 export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) => {
-  const { siteConfig, setActiveView } = useData();
+  const { siteConfig, setActiveView, downloads } = useData();
+
+  const otherDownloads = downloads.filter(d => !d.id.startsWith('form-'));
 
   const viewConfigs = {
     research: {
@@ -173,22 +176,77 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
       </div>
 
       {/* Content Sections */}
-      <div className="space-y-5 mb-10">
-        {current.sections.map((sec, idx) => (
-          <div
-            key={idx}
-            className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] hover:border-white/[0.12] transition-all shadow-lg"
-          >
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-2 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-              {sec.title}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pl-3.5 border-l border-white/10">
-              {sec.desc}
-            </p>
-          </div>
-        ))}
-      </div>
+      {viewType === 'downloads' ? (
+        <div className="space-y-10">
+          <FormsSection />
+
+          {/* Additional Institutional Documents */}
+          {otherDownloads.length > 0 && (
+            <div className="pt-6 border-t border-white/[0.08] space-y-4">
+              <div className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-blue-400" />
+                <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                  Academic Regulations & Institutional Circulars
+                </h3>
+              </div>
+              <div className="space-y-3">
+                {otherDownloads.map(doc => (
+                  <div
+                    key={doc.id}
+                    className="p-4 rounded-xl bg-slate-900/60 border border-white/[0.08] flex items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/20 text-blue-300">
+                          {doc.category}
+                        </span>
+                        <h4 className="text-xs sm:text-sm font-bold text-white">
+                          {doc.title}
+                        </h4>
+                      </div>
+                      <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                        <span>{doc.fileName}</span>
+                        {doc.fileSize && <span>({doc.fileSize})</span>}
+                        <span>• {doc.date}</span>
+                      </div>
+                    </div>
+                    {doc.fileUrl ? (
+                      <a
+                        href={doc.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-xs font-semibold transition-all flex items-center gap-1.5 flex-shrink-0"
+                      >
+                        <span>Download</span>
+                        <Download className="w-3.5 h-3.5" />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-slate-500 italic">Available on campus</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-5 mb-10">
+          {current.sections.map((sec, idx) => (
+            <div
+              key={idx}
+              className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] hover:border-white/[0.12] transition-all shadow-lg"
+            >
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-2 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                {sec.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pl-3.5 border-l border-white/10">
+                {sec.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Contact Quick Link if not on contact page */}
       {viewType === 'academics' && (

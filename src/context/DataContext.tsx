@@ -9,7 +9,15 @@ import {
   PaymentPortalData,
   SiteConfig,
   GrievanceSubmission,
-  ActiveView
+  ActiveView,
+  EventItem,
+  MediaItem,
+  SyllabusDocument,
+  AcademicCalendarItem,
+  AdmissionNotification,
+  ResearchProject,
+  GalleryItem,
+  DownloadDocument
 } from '../types';
 import {
   initialSiteConfig,
@@ -20,7 +28,15 @@ import {
   initialDepartments,
   initialLibrary,
   initialPaymentPortal,
-  initialGrievances
+  initialGrievances,
+  initialEvents,
+  initialMediaItems,
+  initialSyllabusDocs,
+  initialCalendarItems,
+  initialAdmissions,
+  initialResearchProjects,
+  initialGalleryItems,
+  initialDownloads
 } from '../data/initialData';
 
 interface DataContextType {
@@ -28,10 +44,45 @@ interface DataContextType {
   updateSiteConfig: (config: Partial<SiteConfig>) => void;
   sliderImages: SliderImage[];
   updateSliderImage: (id: string, updates: Partial<SliderImage>) => void;
+  addSliderSlot: (item: Omit<SliderImage, 'id'>) => void;
+  deleteSliderSlot: (id: string) => void;
+  reorderSliderImages: (newOrder: SliderImage[]) => void;
   newsItems: NewsItem[];
   addNewsItem: (item: Omit<NewsItem, 'id' | 'serialNumber'>) => void;
   updateNewsItem: (id: string, updates: Partial<NewsItem>) => void;
   deleteNewsItem: (id: string) => void;
+  events: EventItem[];
+  addEvent: (item: Omit<EventItem, 'id'>) => void;
+  updateEvent: (id: string, updates: Partial<EventItem>) => void;
+  deleteEvent: (id: string) => void;
+  mediaItems: MediaItem[];
+  addMediaItem: (item: Omit<MediaItem, 'id' | 'uploadedAt'>) => void;
+  updateMediaItem: (id: string, updates: Partial<MediaItem>) => void;
+  deleteMediaItem: (id: string) => void;
+  syllabusDocs: SyllabusDocument[];
+  addSyllabusDoc: (doc: Omit<SyllabusDocument, 'id'>) => void;
+  updateSyllabusDoc: (id: string, updates: Partial<SyllabusDocument>) => void;
+  deleteSyllabusDoc: (id: string) => void;
+  calendarItems: AcademicCalendarItem[];
+  addCalendarItem: (item: Omit<AcademicCalendarItem, 'id'>) => void;
+  updateCalendarItem: (id: string, updates: Partial<AcademicCalendarItem>) => void;
+  deleteCalendarItem: (id: string) => void;
+  admissions: AdmissionNotification[];
+  addAdmission: (item: Omit<AdmissionNotification, 'id'>) => void;
+  updateAdmission: (id: string, updates: Partial<AdmissionNotification>) => void;
+  deleteAdmission: (id: string) => void;
+  researchProjects: ResearchProject[];
+  addResearchProject: (proj: Omit<ResearchProject, 'id'>) => void;
+  updateResearchProject: (id: string, updates: Partial<ResearchProject>) => void;
+  deleteResearchProject: (id: string) => void;
+  galleryItems: GalleryItem[];
+  addGalleryItem: (item: Omit<GalleryItem, 'id'>) => void;
+  updateGalleryItem: (id: string, updates: Partial<GalleryItem>) => void;
+  deleteGalleryItem: (id: string) => void;
+  downloads: DownloadDocument[];
+  addDownload: (item: Omit<DownloadDocument, 'id'>) => void;
+  updateDownload: (id: string, updates: Partial<DownloadDocument>) => void;
+  deleteDownload: (id: string) => void;
   coordinator: CoordinatorData;
   updateCoordinator: (data: Partial<CoordinatorData>) => void;
   facultyList: FacultyMember[];
@@ -110,6 +161,54 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return saved ? JSON.parse(saved) : initialGrievances;
   });
 
+  const [events, setEvents] = useState<EventItem[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'events');
+    return saved ? JSON.parse(saved) : initialEvents;
+  });
+
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'mediaItems');
+    return saved ? JSON.parse(saved) : initialMediaItems;
+  });
+
+  const [syllabusDocs, setSyllabusDocs] = useState<SyllabusDocument[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'syllabusDocs');
+    return saved ? JSON.parse(saved) : initialSyllabusDocs;
+  });
+
+  const [calendarItems, setCalendarItems] = useState<AcademicCalendarItem[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'calendarItems');
+    return saved ? JSON.parse(saved) : initialCalendarItems;
+  });
+
+  const [admissions, setAdmissions] = useState<AdmissionNotification[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'admissions');
+    return saved ? JSON.parse(saved) : initialAdmissions;
+  });
+
+  const [researchProjects, setResearchProjects] = useState<ResearchProject[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'researchProjects');
+    return saved ? JSON.parse(saved) : initialResearchProjects;
+  });
+
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'galleryItems');
+    return saved ? JSON.parse(saved) : initialGalleryItems;
+  });
+
+  const [downloads, setDownloads] = useState<DownloadDocument[]>(() => {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'downloads');
+    if (!saved) return initialDownloads;
+    try {
+      const parsed: DownloadDocument[] = JSON.parse(saved);
+      const existingIds = new Set(parsed.map(d => d.id));
+      const missing = initialDownloads.filter(d => !existingIds.has(d.id));
+      return missing.length > 0 ? [...parsed, ...missing] : parsed;
+    } catch {
+      return initialDownloads;
+    }
+  });
+
   const [activeView, setActiveView] = useState<ActiveView>('home');
   const [academicTab, setAcademicTab] = useState<string>('all');
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
@@ -152,6 +251,38 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     localStorage.setItem(STORAGE_PREFIX + 'grievances', JSON.stringify(grievances));
   }, [grievances]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'events', JSON.stringify(events));
+  }, [events]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'mediaItems', JSON.stringify(mediaItems));
+  }, [mediaItems]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'syllabusDocs', JSON.stringify(syllabusDocs));
+  }, [syllabusDocs]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'calendarItems', JSON.stringify(calendarItems));
+  }, [calendarItems]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'admissions', JSON.stringify(admissions));
+  }, [admissions]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'researchProjects', JSON.stringify(researchProjects));
+  }, [researchProjects]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'galleryItems', JSON.stringify(galleryItems));
+  }, [galleryItems]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'downloads', JSON.stringify(downloads));
+  }, [downloads]);
+
   // Cross-tab / cross-window synchronization with admin.html
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
@@ -165,6 +296,14 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (e.key === STORAGE_PREFIX + 'departments' && e.newValue) setDepartments(JSON.parse(e.newValue));
         if (e.key === STORAGE_PREFIX + 'library' && e.newValue) setLibrary(JSON.parse(e.newValue));
         if (e.key === STORAGE_PREFIX + 'paymentPortal' && e.newValue) setPaymentPortal(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'events' && e.newValue) setEvents(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'mediaItems' && e.newValue) setMediaItems(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'syllabusDocs' && e.newValue) setSyllabusDocs(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'calendarItems' && e.newValue) setCalendarItems(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'admissions' && e.newValue) setAdmissions(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'researchProjects' && e.newValue) setResearchProjects(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'galleryItems' && e.newValue) setGalleryItems(JSON.parse(e.newValue));
+        if (e.key === STORAGE_PREFIX + 'downloads' && e.newValue) setDownloads(JSON.parse(e.newValue));
       } catch (err) {
         console.error("Storage sync error:", err);
       }
@@ -180,6 +319,22 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const updateSliderImage = (id: string, updates: Partial<SliderImage>) => {
     setSliderImages(prev => prev.map(img => img.id === id ? { ...img, ...updates } : img));
+  };
+
+  const addSliderSlot = (item: Omit<SliderImage, 'id'>) => {
+    const newSlot: SliderImage = {
+      ...item,
+      id: `img-slot-${Date.now()}`
+    };
+    setSliderImages(prev => [...prev, newSlot]);
+  };
+
+  const deleteSliderSlot = (id: string) => {
+    setSliderImages(prev => prev.filter(img => img.id !== id));
+  };
+
+  const reorderSliderImages = (newOrder: SliderImage[]) => {
+    setSliderImages(newOrder);
   };
 
   const addNewsItem = (item: Omit<NewsItem, 'id' | 'serialNumber'>) => {
@@ -200,6 +355,135 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const deleteNewsItem = (id: string) => {
     setNewsItems(prev => prev.filter(item => item.id !== id));
+  };
+
+  const addEvent = (item: Omit<EventItem, 'id'>) => {
+    const newEvent: EventItem = {
+      ...item,
+      id: `ev-${Date.now()}`
+    };
+    setEvents(prev => [newEvent, ...prev]);
+  };
+
+  const updateEvent = (id: string, updates: Partial<EventItem>) => {
+    setEvents(prev => prev.map(ev => ev.id === id ? { ...ev, ...updates } : ev));
+  };
+
+  const deleteEvent = (id: string) => {
+    setEvents(prev => prev.filter(ev => ev.id !== id));
+  };
+
+  const addMediaItem = (item: Omit<MediaItem, 'id' | 'uploadedAt'>) => {
+    const newItem: MediaItem = {
+      ...item,
+      id: `media-${Date.now()}`,
+      uploadedAt: new Date().toISOString().split('T')[0]
+    };
+    setMediaItems(prev => [newItem, ...prev]);
+  };
+
+  const updateMediaItem = (id: string, updates: Partial<MediaItem>) => {
+    setMediaItems(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
+  };
+
+  const deleteMediaItem = (id: string) => {
+    setMediaItems(prev => prev.filter(m => m.id !== id));
+  };
+
+  const addSyllabusDoc = (doc: Omit<SyllabusDocument, 'id'>) => {
+    const newDoc: SyllabusDocument = {
+      ...doc,
+      id: `syl-${Date.now()}`
+    };
+    setSyllabusDocs(prev => [...prev, newDoc]);
+  };
+
+  const updateSyllabusDoc = (id: string, updates: Partial<SyllabusDocument>) => {
+    setSyllabusDocs(prev => prev.map(d => d.id === id ? { ...d, ...updates } : d));
+  };
+
+  const deleteSyllabusDoc = (id: string) => {
+    setSyllabusDocs(prev => prev.filter(d => d.id !== id));
+  };
+
+  const addCalendarItem = (item: Omit<AcademicCalendarItem, 'id'>) => {
+    const newItem: AcademicCalendarItem = {
+      ...item,
+      id: `cal-${Date.now()}`
+    };
+    setCalendarItems(prev => [...prev, newItem]);
+  };
+
+  const updateCalendarItem = (id: string, updates: Partial<AcademicCalendarItem>) => {
+    setCalendarItems(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
+  };
+
+  const deleteCalendarItem = (id: string) => {
+    setCalendarItems(prev => prev.filter(c => c.id !== id));
+  };
+
+  const addAdmission = (item: Omit<AdmissionNotification, 'id'>) => {
+    const newItem: AdmissionNotification = {
+      ...item,
+      id: `adm-${Date.now()}`
+    };
+    setAdmissions(prev => [newItem, ...prev]);
+  };
+
+  const updateAdmission = (id: string, updates: Partial<AdmissionNotification>) => {
+    setAdmissions(prev => prev.map(a => a.id === id ? { ...a, ...updates } : a));
+  };
+
+  const deleteAdmission = (id: string) => {
+    setAdmissions(prev => prev.filter(a => a.id !== id));
+  };
+
+  const addResearchProject = (proj: Omit<ResearchProject, 'id'>) => {
+    const newProj: ResearchProject = {
+      ...proj,
+      id: `res-${Date.now()}`
+    };
+    setResearchProjects(prev => [...prev, newProj]);
+  };
+
+  const updateResearchProject = (id: string, updates: Partial<ResearchProject>) => {
+    setResearchProjects(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
+  };
+
+  const deleteResearchProject = (id: string) => {
+    setResearchProjects(prev => prev.filter(p => p.id !== id));
+  };
+
+  const addGalleryItem = (item: Omit<GalleryItem, 'id'>) => {
+    const newItem: GalleryItem = {
+      ...item,
+      id: `gal-${Date.now()}`
+    };
+    setGalleryItems(prev => [newItem, ...prev]);
+  };
+
+  const updateGalleryItem = (id: string, updates: Partial<GalleryItem>) => {
+    setGalleryItems(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+  };
+
+  const deleteGalleryItem = (id: string) => {
+    setGalleryItems(prev => prev.filter(g => g.id !== id));
+  };
+
+  const addDownload = (item: Omit<DownloadDocument, 'id'>) => {
+    const newItem: DownloadDocument = {
+      ...item,
+      id: `down-${Date.now()}`
+    };
+    setDownloads(prev => [...prev, newItem]);
+  };
+
+  const updateDownload = (id: string, updates: Partial<DownloadDocument>) => {
+    setDownloads(prev => prev.map(d => d.id === id ? { ...d, ...updates } : d));
+  };
+
+  const deleteDownload = (id: string) => {
+    setDownloads(prev => prev.filter(d => d.id !== id));
   };
 
   const updateCoordinator = (data: Partial<CoordinatorData>) => {
@@ -269,6 +553,14 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setSiteConfig(initialSiteConfig);
     setSliderImages(initialSliderImages);
     setNewsItems(initialNewsItems);
+    setEvents(initialEvents);
+    setMediaItems(initialMediaItems);
+    setSyllabusDocs(initialSyllabusDocs);
+    setCalendarItems(initialCalendarItems);
+    setAdmissions(initialAdmissions);
+    setResearchProjects(initialResearchProjects);
+    setGalleryItems(initialGalleryItems);
+    setDownloads(initialDownloads);
     setCoordinator(initialCoordinator);
     setFacultyList(initialFaculty);
     setDepartments(initialDepartments);
@@ -285,10 +577,45 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updateSiteConfig,
         sliderImages,
         updateSliderImage,
+        addSliderSlot,
+        deleteSliderSlot,
+        reorderSliderImages,
         newsItems,
         addNewsItem,
         updateNewsItem,
         deleteNewsItem,
+        events,
+        addEvent,
+        updateEvent,
+        deleteEvent,
+        mediaItems,
+        addMediaItem,
+        updateMediaItem,
+        deleteMediaItem,
+        syllabusDocs,
+        addSyllabusDoc,
+        updateSyllabusDoc,
+        deleteSyllabusDoc,
+        calendarItems,
+        addCalendarItem,
+        updateCalendarItem,
+        deleteCalendarItem,
+        admissions,
+        addAdmission,
+        updateAdmission,
+        deleteAdmission,
+        researchProjects,
+        addResearchProject,
+        updateResearchProject,
+        deleteResearchProject,
+        galleryItems,
+        addGalleryItem,
+        updateGalleryItem,
+        deleteGalleryItem,
+        downloads,
+        addDownload,
+        updateDownload,
+        deleteDownload,
         coordinator,
         updateCoordinator,
         facultyList,

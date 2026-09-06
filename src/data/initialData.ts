@@ -7,7 +7,16 @@ import {
   LibraryData,
   PaymentPortalData,
   SiteConfig,
-  GrievanceSubmission
+  GrievanceSubmission,
+  EventItem,
+  MediaItem,
+  SyllabusDocument,
+  AcademicCalendarItem,
+  AdmissionNotification,
+  ResearchProject,
+  GalleryItem,
+  DownloadDocument,
+  OfficialFormItem
 } from '../types';
 
 export const initialSiteConfig: SiteConfig = {
@@ -73,29 +82,45 @@ export const initialNewsItems: NewsItem[] = [
     serialNumber: "01",
     title: "Commencement of B.Sc. (Honours with Research) Multidisciplinary Academic Session 2026–27",
     date: "September 02, 2026",
+    category: "Academic",
     shortDescription: "Notification regarding induction schedule, registration verification, and orientation for incoming research scholars and students.",
     fullContent: "The Multi-Disciplinary Research Centre (MDRC), Nagaland University, announces the commencement of academic and research sessions for the 2026–2027 term. Admitted scholars and undergraduate research candidates are advised to complete physical document verification at the Centre Office. Detailed lab safety orientation and orientation schedule have been dispatched to registered academic emails.",
     isPinned: true,
-    attachmentName: "Academic_Schedule_MDRC_2026.pdf"
+    isFeatured: true,
+    status: 'published',
+    attachmentName: "Academic_Schedule_MDRC_2026.pdf",
+    attachments: [
+      { id: "att-01", name: "Academic_Schedule_MDRC_2026.pdf", type: "application/pdf", size: "1.4 MB" },
+      { id: "att-02", name: "Laboratory_Safety_Guidelines.pdf", type: "application/pdf", size: "840 KB" }
+    ]
   },
   {
     id: "news-02",
     serialNumber: "02",
     title: "Call for Interdisciplinary Research Proposals under University Seed Grant Scheme",
     date: "August 24, 2026",
+    category: "Research",
     shortDescription: "Faculty and research fellows are invited to submit multidisciplinary collaborative project drafts.",
     fullContent: "Applications are invited from faculty members across Science, Agricultural, and Social Science departments for interdisciplinary collaborative research projects. Proposals focusing on indigenous knowledge systems, biodiversity conservation, sustainable hill agriculture, and materials science will be given priority consideration. Submission deadline is September 30, 2026.",
     isPinned: true,
-    attachmentName: "Call_For_Proposals_Format.pdf"
+    isFeatured: false,
+    status: 'published',
+    attachmentName: "Call_For_Proposals_Format.pdf",
+    attachments: [
+      { id: "att-03", name: "Call_For_Proposals_Format.pdf", type: "application/pdf", size: "520 KB" }
+    ]
   },
   {
     id: "news-03",
     serialNumber: "03",
     title: "Scheduled Maintenance & Calibration of Central Analytical Instruments",
     date: "August 15, 2026",
+    category: "Notice",
     shortDescription: "Notice concerning routine bi-annual calibration of spectroscopy, chromatography, and electron microscopy suites.",
     fullContent: "Researchers utilizing the Central Analytical Facilities are hereby notified that the High-Resolution Mass Spectrometry and Field Emission Scanning Electron Microscope units will undergo preventive maintenance and calibration between September 12 and September 14, 2026. Slot bookings will resume promptly on September 15.",
-    isPinned: false
+    isPinned: false,
+    isFeatured: false,
+    status: 'published'
   }
 ];
 
@@ -299,5 +324,534 @@ export const initialGrievances: GrievanceSubmission[] = [
     attachmentName: "Lab_Schedule_Proposal.pdf",
     submittedAt: "2026-08-28T10:15:00.000Z",
     status: "Under Review"
+  }
+];
+
+export const initialEvents: EventItem[] = [
+  {
+    id: "ev-01",
+    title: "National Seminar on Multidisciplinary Trends in Himalayan Biodiversity & Material Science",
+    date: "October 14, 2026",
+    time: "10:00 AM – 04:30 PM",
+    venue: "MDRC Auditorium, Nagaland University Lumami HQ",
+    category: "Seminar",
+    description: "Invited lectures and paper presentations from eminent researchers across India covering indigenous technologies, green synthesis, and computational biological models.",
+    registrationLink: "https://nagalanduniversity.ac.in/seminars/mdrc-2026",
+    status: "upcoming"
+  },
+  {
+    id: "ev-02",
+    title: "Hands-on Analytical Training: High-Resolution Spectrophotometry & Microscopy",
+    date: "November 04, 2026",
+    time: "09:30 AM – 05:00 PM",
+    venue: "Central Instrumentation Facility (CIF), MDRC",
+    category: "Workshop",
+    description: "Practical workshop for postgraduate students and research scholars on sample preparation and data interpretation using FE-SEM and HPLC units.",
+    status: "upcoming"
+  },
+  {
+    id: "ev-03",
+    title: "FYUGP Orientation & Induction Colloquium for Science Scholars",
+    date: "August 20, 2026",
+    time: "11:00 AM – 01:30 PM",
+    venue: "Conference Hall, MDRC",
+    category: "Orientation",
+    description: "Orientation session introducing the 4-year undergraduate research framework, credit structures, laboratory ethics, and academic mentoring.",
+    status: "completed"
+  }
+];
+
+export const initialMediaItems: MediaItem[] = [
+  {
+    id: "media-01",
+    name: "CIF Analytical Laboratories (IMG 01)",
+    type: "image",
+    url: "",
+    fileType: "image/jpeg",
+    size: "1.2 MB",
+    uploadedAt: "2026-08-10",
+    tag: "slider",
+    slotNumber: "IMG 01"
+  },
+  {
+    id: "media-02",
+    name: "Interdisciplinary Research Complex (IMG 02)",
+    type: "image",
+    url: "",
+    fileType: "image/jpeg",
+    size: "1.5 MB",
+    uploadedAt: "2026-08-10",
+    tag: "slider",
+    slotNumber: "IMG 02"
+  },
+  {
+    id: "media-03",
+    name: "Computational High Performance Suite (IMG 03)",
+    type: "image",
+    url: "",
+    fileType: "image/jpeg",
+    size: "1.1 MB",
+    uploadedAt: "2026-08-10",
+    tag: "slider",
+    slotNumber: "IMG 03"
+  },
+  {
+    id: "media-04",
+    name: "Bio-resources Repository (IMG 04)",
+    type: "image",
+    url: "",
+    fileType: "image/jpeg",
+    size: "980 KB",
+    uploadedAt: "2026-08-10",
+    tag: "slider",
+    slotNumber: "IMG 04"
+  },
+  {
+    id: "media-05",
+    name: "Innovation & Incubation Wing (IMG 05)",
+    type: "image",
+    url: "",
+    fileType: "image/jpeg",
+    size: "1.4 MB",
+    uploadedAt: "2026-08-10",
+    tag: "slider",
+    slotNumber: "IMG 05"
+  },
+  {
+    id: "media-06",
+    name: "MDRC_NEP_FYUGP_Curriculum_Handbook_2026.pdf",
+    type: "document",
+    url: "/documents/MDRC_NEP_FYUGP_Curriculum_Handbook_2026.pdf",
+    fileType: "application/pdf",
+    size: "2.8 MB",
+    uploadedAt: "2026-08-25",
+    tag: "document"
+  },
+  {
+    id: "media-07",
+    name: "Central_Instrumentation_Facility_Requisition_Form.docx",
+    type: "document",
+    url: "/documents/Central_Instrumentation_Facility_Requisition_Form.docx",
+    fileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    size: "420 KB",
+    uploadedAt: "2026-08-28",
+    tag: "document"
+  }
+];
+
+export const initialSyllabusDocs: SyllabusDocument[] = [
+  {
+    id: "syl-01",
+    programme: "B.Sc. (Honours)",
+    code: "NEP-FYUGP-3YR",
+    title: "B.Sc. (Honours) 3-Year Curriculum Framework (Semesters I–VI)",
+    credits: 120,
+    semester: "Semesters I to VI",
+    fileName: "BSc_Honours_3Year_Curriculum_NU.pdf",
+    lastUpdated: "July 2026"
+  },
+  {
+    id: "syl-02",
+    programme: "B.Sc. (Honours with Research)",
+    code: "NEP-FYUGP-4YR-RES",
+    title: "B.Sc. (Honours with Research) 4-Year Dissertation & Advanced Electives (Semesters VII–VIII)",
+    credits: 160,
+    semester: "Semesters VII & VIII",
+    fileName: "BSc_Honours_Research_4Year_Specification.pdf",
+    lastUpdated: "August 2026"
+  },
+  {
+    id: "syl-03",
+    programme: "FYUGP Common",
+    code: "NEP-EXIT-GUIDELINES",
+    title: "NEP 2020 Multiple Exit and Re-Entry Regulations & Credit Requirements",
+    credits: 40,
+    semester: "Certificates, Diplomas & Degrees",
+    fileName: "NEP_Exit_ReEntry_Guidelines_NU.pdf",
+    lastUpdated: "June 2026"
+  }
+];
+
+export const initialCalendarItems: AcademicCalendarItem[] = [
+  {
+    id: "cal-01",
+    event: "Induction & Commencement of Odd Semester Academic Classes",
+    startDate: "September 02, 2026",
+    semester: "Odd Semesters (I, III, V, VII)",
+    category: "Academic"
+  },
+  {
+    id: "cal-02",
+    event: "Continuous Internal Assessment (CIA-I) & Lab Practical Evaluations",
+    startDate: "October 19, 2026",
+    endDate: "October 24, 2026",
+    semester: "All Undergraduates",
+    category: "Examination"
+  },
+  {
+    id: "cal-03",
+    event: "University Winter Break & Inter-Semester Research Immersion",
+    startDate: "December 18, 2026",
+    endDate: "January 10, 2027",
+    semester: "All Programmes",
+    category: "Vacation"
+  },
+  {
+    id: "cal-04",
+    event: "End-Semester Theory & Practical Laboratory Board Examinations",
+    startDate: "January 18, 2027",
+    endDate: "January 30, 2027",
+    semester: "Odd Semesters",
+    category: "Examination"
+  }
+];
+
+export const initialAdmissions: AdmissionNotification[] = [
+  {
+    id: "adm-01",
+    title: "Undergraduate Admissions to B.Sc. (Honours) / B.Sc. (Honours with Research) 2026–27",
+    date: "August 01, 2026",
+    deadline: "September 15, 2026",
+    eligibility: "Higher Secondary (10+2) in Science Stream with 50% aggregate (45% for SC/ST)",
+    status: "open",
+    link: "https://nagalanduniversity.ac.in/admission/portal",
+    prospectusName: "MDRC_Admission_Prospectus_2026.pdf"
+  },
+  {
+    id: "adm-02",
+    title: "Merit List Publication & First Round Physical Document Verification",
+    date: "September 18, 2026",
+    deadline: "September 22, 2026",
+    eligibility: "Applicants in Provisional Merit Ranks 1 to 60",
+    status: "upcoming"
+  }
+];
+
+export const initialResearchProjects: ResearchProject[] = [
+  {
+    id: "res-01",
+    title: "Screening & Chemical Characterization of Indigenous Medicinal Flora in Nagaland for Corrosion Inhibitors",
+    investigator: "Prof. Ambrish Singh (Dept. of Chemistry)",
+    department: "Dept. of Chemistry",
+    fundingAgency: "DST-SERB / University Seed Grant",
+    grantAmount: "₹ 38,50,000",
+    duration: "2025–2028",
+    status: "Ongoing"
+  },
+  {
+    id: "res-02",
+    title: "Solid Electrolytes and Ionic Conductivity Optimization for Next-Generation Solid Oxide Fuel Cells (SOFC)",
+    investigator: "Dr. Paramjyot Kumar Jha (Dept. of Physics)",
+    department: "Dept. of Physics",
+    fundingAgency: "CSIR Research Grant",
+    grantAmount: "₹ 24,00,000",
+    duration: "2024–2027",
+    status: "Ongoing"
+  },
+  {
+    id: "res-03",
+    title: "Taxonomic Inventory and Molecular Barcoding of High-Altitude Himalayan Plant Diversity in Zunheboto",
+    investigator: "Dr. Thejano Ngullie (Dept. of Botany)",
+    department: "Dept. of Botany",
+    fundingAgency: "DBT Himalayan Bio-resource Mission",
+    grantAmount: "₹ 18,75,000",
+    duration: "2025–2027",
+    status: "Ongoing"
+  }
+];
+
+export const initialGalleryItems: GalleryItem[] = [
+  {
+    id: "gal-01",
+    title: "Central Analytical Instrumentation Suite & Spectrophotometry Setup",
+    type: "image",
+    url: "/assets/img/mdrc-lab-1.jpg",
+    caption: "Scholars conducting multi-sample absorption measurements at CIF",
+    category: "Laboratories",
+    date: "August 2026"
+  },
+  {
+    id: "gal-02",
+    title: "Interdisciplinary Faculty Colloquium on Himalayan Eco-systems",
+    type: "image",
+    url: "/assets/img/mdrc-seminar.jpg",
+    caption: "Faculty and researchers discussing sustainable bio-resource documentation",
+    category: "Seminars",
+    date: "July 2026"
+  },
+  {
+    id: "gal-03",
+    title: "Nagaland University Lumami Campus Overview & Research Hills",
+    type: "image",
+    url: "/assets/img/mdrc-campus.jpg",
+    caption: "Headquarters Lumami academic blocks amidst the natural mountain biome",
+    category: "Campus",
+    date: "June 2026"
+  }
+];
+
+export const officialUniversityForms: OfficialFormItem[] = [
+  // General Forms
+  {
+    id: "form-gen-01",
+    serial: 1,
+    title: "Eligibility form",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/EligibilityForm.pdf",
+    fileType: "pdf",
+    description: "Application format for student eligibility assessment and verification"
+  },
+  {
+    id: "form-gen-02",
+    serial: 2,
+    title: "Migration Certificate",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/documents/migrationcertificate.pdf",
+    fileType: "pdf",
+    description: "Official requisition for issuance of university migration certificate"
+  },
+  {
+    id: "form-gen-03",
+    serial: 3,
+    title: "Semester Exam",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/SemExamForms.pdf",
+    fileType: "pdf",
+    description: "Undergraduate and postgraduate semester examination enrolment form"
+  },
+  {
+    id: "form-gen-04",
+    serial: 4,
+    title: "Registration of Students",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/ApplicationRegistrationStudents.pdf",
+    fileType: "pdf",
+    description: "Application format for registration of newly enrolled students"
+  },
+  {
+    id: "form-gen-05",
+    serial: 5,
+    title: "Students Profile",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/StdProfile2025.pdf",
+    fileType: "pdf",
+    description: "Comprehensive student institutional profile and biographical record"
+  },
+  {
+    id: "form-gen-06",
+    serial: 6,
+    title: "Re-Evaluation Form",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/documents/reevaluationform.pdf",
+    fileType: "pdf",
+    description: "Prescribed requisition for answer script re-evaluation and scrutiny"
+  },
+  {
+    id: "form-gen-07",
+    serial: 7,
+    title: "Duplicate Admit-Card/Mark sheet/Certificate/Reg. Card",
+    category: "General Forms",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/DuplicateAdmitCardMarksheet.pdf",
+    fileType: "pdf",
+    description: "Requisition for duplicate academic credentials, marksheet, or registration card"
+  },
+
+  // Library Forms
+  {
+    id: "form-lib-01",
+    serial: 1,
+    title: "Indian Research Information Network System",
+    category: "Library Forms",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/NU-IRINS.pdf",
+    fileType: "pdf",
+    description: "NU-IRINS scholar registration and researcher profile indexing format"
+  },
+  {
+    id: "form-lib-02",
+    serial: 2,
+    title: "Library Card",
+    category: "Library Forms",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSdLIevAm2i61li9mIJPQ87B25zCFdoawiNsGMi5--Ywbx9RTA/viewform?usp=send_form&pli=1&authuser=0",
+    fileType: "google-form",
+    description: "Online submission portal for issuance of new central library card"
+  },
+  {
+    id: "form-lib-03",
+    serial: 3,
+    title: "Duplicate Library Card",
+    category: "Library Forms",
+    url: "https://library.nagalanduniversity.ac.in/friend/docs/LibraryCardDuplicate.pdf",
+    fileType: "pdf",
+    description: "Requisition format for lost or damaged library card replacement"
+  },
+
+  // Hostel Form
+  {
+    id: "form-hostel-01",
+    serial: "•",
+    title: "Hostel Admission Form",
+    category: "Hostel Form",
+    url: "https://nagalanduniversity.ac.in/file/Files/forms/student/HostelAdmForm.pdf",
+    fileType: "pdf",
+    description: "Application for campus hostel accommodation and boarding facilities"
+  },
+
+  // ID Card Form
+  {
+    id: "form-idcard-01",
+    serial: "•",
+    title: "UG Students ID Card Form",
+    category: "ID Card Form",
+    url: "https://forms.gle/fXdK2ZLKQJjTk2ms7",
+    fileType: "google-form",
+    description: "Official online registration portal for undergraduate student ID cards"
+  }
+];
+
+export const initialDownloads: DownloadDocument[] = [
+  // Official General Forms
+  {
+    id: "form-gen-01",
+    title: "Eligibility form",
+    category: "Forms",
+    fileName: "EligibilityForm.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/EligibilityForm.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-gen-02",
+    title: "Migration Certificate",
+    category: "Forms",
+    fileName: "migrationcertificate.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/documents/migrationcertificate.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-gen-03",
+    title: "Semester Exam",
+    category: "Forms",
+    fileName: "SemExamForms.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/SemExamForms.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-gen-04",
+    title: "Registration of Students",
+    category: "Forms",
+    fileName: "ApplicationRegistrationStudents.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/ApplicationRegistrationStudents.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-gen-05",
+    title: "Students Profile",
+    category: "Forms",
+    fileName: "StdProfile2025.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/StdProfile2025.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-gen-06",
+    title: "Re-Evaluation Form",
+    category: "Forms",
+    fileName: "reevaluationform.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/documents/reevaluationform.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-gen-07",
+    title: "Duplicate Admit-Card/Mark sheet/Certificate/Reg. Card",
+    category: "Forms",
+    fileName: "DuplicateAdmitCardMarksheet.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/DuplicateAdmitCardMarksheet.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  // Official Library Forms
+  {
+    id: "form-lib-01",
+    title: "Indian Research Information Network System",
+    category: "Forms",
+    fileName: "NU-IRINS.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/NU-IRINS.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  {
+    id: "form-lib-02",
+    title: "Library Card",
+    category: "Forms",
+    fileName: "Online Library Card Form",
+    fileUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdLIevAm2i61li9mIJPQ87B25zCFdoawiNsGMi5--Ywbx9RTA/viewform?usp=send_form&pli=1&authuser=0",
+    fileSize: "Google Form",
+    date: "2025–2026"
+  },
+  {
+    id: "form-lib-03",
+    title: "Duplicate Library Card",
+    category: "Forms",
+    fileName: "LibraryCardDuplicate.pdf",
+    fileUrl: "https://library.nagalanduniversity.ac.in/friend/docs/LibraryCardDuplicate.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  // Official Hostel Form
+  {
+    id: "form-hostel-01",
+    title: "Hostel Admission Form",
+    category: "Forms",
+    fileName: "HostelAdmForm.pdf",
+    fileUrl: "https://nagalanduniversity.ac.in/file/Files/forms/student/HostelAdmForm.pdf",
+    fileSize: "Official PDF",
+    date: "2025–2026"
+  },
+  // Official ID Card Form
+  {
+    id: "form-idcard-01",
+    title: "UG Students ID Card Form",
+    category: "Forms",
+    fileName: "Online ID Card Form",
+    fileUrl: "https://forms.gle/fXdK2ZLKQJjTk2ms7",
+    fileSize: "Google Form",
+    date: "2025–2026"
+  },
+  // Academic & Institutional Documents
+  {
+    id: "down-01",
+    title: "Undergraduate Academic Regulations & NEP Credit Structure Guide",
+    category: "Academic",
+    fileName: "MDRC_NEP_Academic_Regulations_2026.pdf",
+    fileSize: "2.4 MB",
+    date: "August 2026"
+  },
+  {
+    id: "down-02",
+    title: "Central Instrumentation Facility (CIF) Sample Requisition Form",
+    category: "Forms",
+    fileName: "CIF_Instrument_Slot_Requisition_Form.docx",
+    fileSize: "320 KB",
+    date: "August 2026"
+  },
+  {
+    id: "down-03",
+    title: "Annual Multidisciplinary Research Report & Technical Bulletin",
+    category: "Reports",
+    fileName: "MDRC_Annual_Research_Report_2025_26.pdf",
+    fileSize: "4.8 MB",
+    date: "July 2026"
+  },
+  {
+    id: "down-04",
+    title: "Student Grievance Redressal Form (Hardcopy Submission Format)",
+    category: "Forms",
+    fileName: "Grievance_Redressal_Submission_Format.pdf",
+    fileSize: "180 KB",
+    date: "June 2026"
   }
 ];
