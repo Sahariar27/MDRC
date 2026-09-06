@@ -15,14 +15,27 @@ const firebaseConfig = {
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
+// In standard Firebase projects (including mdrc-5af1a), the default database is (default).
+const databaseId = 
+  config.firestoreDatabaseId && 
+  config.firestoreDatabaseId !== '(default)' && 
+  !config.firestoreDatabaseId.startsWith('ai-studio-')
+    ? config.firestoreDatabaseId
+    : undefined;
+
 // Initialize Firestore with ignoreUndefinedProperties enabled so any optional/undefined values don't fail writes
 let firestoreDb;
 try {
-  firestoreDb = initializeFirestore(app, {
-    ignoreUndefinedProperties: true
-  }, config.firestoreDatabaseId || undefined);
+  firestoreDb = databaseId 
+    ? initializeFirestore(app, { ignoreUndefinedProperties: true }, databaseId)
+    : initializeFirestore(app, { ignoreUndefinedProperties: true });
 } catch {
-  firestoreDb = getFirestore(app, config.firestoreDatabaseId || undefined);
+  try {
+    firestoreDb = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+  } catch (err) {
+    console.warn('Fallback standard getFirestore:', err);
+    firestoreDb = getFirestore(app);
+  }
 }
 
 export const db = firestoreDb;
