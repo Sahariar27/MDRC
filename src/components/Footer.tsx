@@ -1,6 +1,6 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
-import { Mail, Phone, MapPin, Shield, SlidersHorizontal, ExternalLink } from 'lucide-react';
+import { Mail, Phone, MapPin, SlidersHorizontal, ExternalLink } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const { siteConfig, setActiveView } = useData();
@@ -192,15 +192,6 @@ export const Footer: React.FC = () => {
                   className="text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer font-medium"
                 >
                   Fee Payment Portal
-                </button>
-              </li>
-              <li className="pt-2">
-                <button 
-                  onClick={() => handleLink('admin')}
-                  className="inline-flex items-center gap-1 text-slate-500 hover:text-blue-400 transition-colors cursor-pointer text-[11px]"
-                >
-                  <Shield className="w-3 h-3" />
-                  <span>Admin Console</span>
                 </button>
               </li>
             </ul>
