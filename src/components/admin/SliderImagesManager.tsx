@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { SliderImage } from '../../types';
+import { uploadFileToStorage } from '../../lib/storageHelper';
 import {
   Image as ImageIcon,
   Upload,
@@ -57,20 +58,21 @@ export const SliderImagesManager: React.FC<SliderImagesManagerProps> = ({ showNo
   };
 
   // Upload direct image
-  const handleUploadImage = (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadImage = async (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
 
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        const dataUrl = evt.target.result as string;
-        updateSliderImage(id, { imageUrl: dataUrl });
-        showNotification(`Uploaded new photo for slider slot.`);
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+    try {
+      showNotification(`Uploading photo to storage...`);
+      const res = await uploadFileToStorage(file, 'slider', `slider_${id}`);
+      await updateSliderImage(id, { imageUrl: res.url });
+      showNotification(`Uploaded new photo for slider slot.`);
+    } catch (err) {
+      console.error('Slider photo upload error:', err);
+      showNotification(`Upload failed. Check connection.`);
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // Move up/down

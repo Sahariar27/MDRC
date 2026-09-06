@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { FacultyMember } from '../../types';
+import { uploadFileToStorage } from '../../lib/storageHelper';
 import {
   Users,
   UserCheck,
@@ -72,18 +73,20 @@ export const FacultyCoordinatorManager: React.FC<FacultyCoordinatorManagerProps>
     showNotification('Coordinator details updated successfully.');
   };
 
-  const handleCoordPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCoordPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        setCoordPhoto(evt.target.result as string);
-        updateCoordinator({ photoUrl: evt.target.result as string });
-        showNotification('Coordinator photo updated.');
-      }
-    };
-    reader.readAsDataURL(e.target.files[0]);
-    e.target.value = '';
+    try {
+      showNotification('Uploading coordinator photo...');
+      const res = await uploadFileToStorage(e.target.files[0], 'coordinator', 'coordinator_photo');
+      setCoordPhoto(res.url);
+      await updateCoordinator({ photoUrl: res.url });
+      showNotification('Coordinator photo updated in storage.');
+    } catch (err) {
+      console.error('Coordinator photo error:', err);
+      showNotification('Failed to upload photo.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // Open faculty edit
@@ -132,17 +135,19 @@ export const FacultyCoordinatorManager: React.FC<FacultyCoordinatorManagerProps>
     setFacPhoto('');
   };
 
-  const handleFacultyPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFacultyPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        setFacPhoto(evt.target.result as string);
-        showNotification('Faculty photo loaded.');
-      }
-    };
-    reader.readAsDataURL(e.target.files[0]);
-    e.target.value = '';
+    try {
+      showNotification('Uploading faculty photograph...');
+      const res = await uploadFileToStorage(e.target.files[0], 'faculty', `faculty_${Date.now()}`);
+      setFacPhoto(res.url);
+      showNotification('Faculty photograph uploaded to storage.');
+    } catch (err) {
+      console.error('Faculty photo error:', err);
+      showNotification('Failed to upload faculty photo.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   return (

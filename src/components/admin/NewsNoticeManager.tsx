@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useData } from '../../context/DataContext';
 import { NewsItem, NewsAttachment } from '../../types';
+import { uploadFileToStorage } from '../../lib/storageHelper';
 import {
   Plus,
   Trash2,
@@ -117,14 +118,12 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
   };
 
   // Handle multiple file upload with validation
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
     if (!e.target.files || e.target.files.length === 0) return;
 
     const files = Array.from(e.target.files) as File[];
     const MAX_SIZE = 10 * 1024 * 1024; // 10MB limit
-
-    const newAttachments: NewsAttachment[] = [];
 
     for (const file of files) {
       if (file.size > MAX_SIZE) {
@@ -132,25 +131,22 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
         continue;
       }
 
-      // Format size readable
-      const sizeKB = Math.round(file.size / 1024);
-      const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
-
-      // Read as DataURL for persistence
-      const reader = new FileReader();
-      reader.onload = (uploadEvent) => {
-        if (uploadEvent.target?.result) {
-          const newAtt: NewsAttachment = {
-            id: `att-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            name: file.name,
-            url: uploadEvent.target.result as string,
-            type: file.type || 'application/octet-stream',
-            size: sizeStr
-          };
-          setFormAttachments(prev => [...prev, newAtt]);
-        }
-      };
-      reader.readAsDataURL(file);
+      try {
+        showNotification(`Uploading document: ${file.name}...`);
+        const res = await uploadFileToStorage(file, 'notices', file.name);
+        const newAtt: NewsAttachment = {
+          id: `att-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+          name: res.fileName,
+          url: res.url,
+          type: file.type || 'application/octet-stream',
+          size: res.fileSize
+        };
+        setFormAttachments(prev => [...prev, newAtt]);
+        showNotification(`Attached: ${file.name}`);
+      } catch (err) {
+        console.error('Notice file upload error:', err);
+        setUploadError(`Failed to upload ${file.name}.`);
+      }
     }
 
     // Reset input

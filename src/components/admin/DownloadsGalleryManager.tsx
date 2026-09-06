@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { DownloadDocument, GalleryItem } from '../../types';
+import { uploadFileToStorage } from '../../lib/storageHelper';
 import {
   Download,
   Image as ImageIcon,
@@ -83,22 +84,23 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
     setDlUrl('');
   };
 
-  const handleDlFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDlFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
     setDlFileName(file.name);
-    const sizeKB = Math.round(file.size / 1024);
-    setDlSize(sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`);
 
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        setDlUrl(evt.target.result as string);
-        showNotification(`Attached ${file.name}`);
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+    try {
+      showNotification(`Uploading document ${file.name}...`);
+      const res = await uploadFileToStorage(file, 'downloads', file.name);
+      setDlUrl(res.url);
+      setDlSize(res.fileSize);
+      showNotification(`Uploaded ${file.name} to storage.`);
+    } catch (err) {
+      console.error('Download file error:', err);
+      showNotification(`Failed to upload ${file.name}`);
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // Handle Gallery Save
@@ -130,18 +132,20 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
     setGalUrl('');
   };
 
-  const handleGalFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleGalFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        setGalUrl(evt.target.result as string);
-        showNotification('Loaded gallery image.');
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+    try {
+      showNotification('Uploading photo to storage...');
+      const res = await uploadFileToStorage(file, 'gallery', file.name);
+      setGalUrl(res.url);
+      showNotification('Loaded gallery image to storage.');
+    } catch (err) {
+      console.error('Gallery file error:', err);
+      showNotification('Failed to upload image.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const confirmDelete = () => {

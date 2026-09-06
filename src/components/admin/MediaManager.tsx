@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useData } from '../../context/DataContext';
 import { MediaItem } from '../../types';
+import { uploadFileToStorage } from '../../lib/storageHelper';
 import {
   Upload,
   Image as ImageIcon,
@@ -46,7 +47,7 @@ export const MediaManager: React.FC<MediaManagerProps> = ({ showNotification }) 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // File Upload Handling
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
     if (!e.target.files || e.target.files.length === 0) return;
 
@@ -66,10 +67,10 @@ export const MediaManager: React.FC<MediaManagerProps> = ({ showNotification }) 
       'text/plain'
     ];
 
-    files.forEach(file => {
+    for (const file of files) {
       if (file.size > MAX_SIZE) {
         setUploadError(`File "${file.name}" exceeds 10MB limit.`);
-        return;
+        continue;
       }
 
       const isImg = file.type.startsWith('image/');
@@ -77,65 +78,62 @@ export const MediaManager: React.FC<MediaManagerProps> = ({ showNotification }) 
 
       if (!isImg && !isDoc) {
         setUploadError(`Unsupported file format for "${file.name}". Allowed: JPEG, PNG, WebP, SVG, PDF, DOCX.`);
-        return;
+        continue;
       }
 
-      const sizeKB = Math.round(file.size / 1024);
-      const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
-
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        if (evt.target?.result) {
-          const dataUrl = evt.target.result as string;
-          addMediaItem({
-            name: file.name,
-            type: isImg ? 'image' : 'document',
-            url: dataUrl,
-            size: sizeStr,
-            fileType: file.type,
-            tag: isImg ? 'image' : 'document'
-          });
-          showNotification(`Uploaded: ${file.name}`);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+      try {
+        showNotification(`Uploading ${file.name} to storage...`);
+        const res = await uploadFileToStorage(file, isImg ? 'images' : 'documents', file.name);
+        await addMediaItem({
+          name: res.fileName,
+          type: isImg ? 'image' : 'document',
+          url: res.url,
+          size: res.fileSize,
+          fileType: file.type,
+          tag: isImg ? 'image' : 'document'
+        });
+        showNotification(`Uploaded: ${file.name}`);
+      } catch (err) {
+        console.error('Media upload error:', err);
+        showNotification(`Upload failed for ${file.name}`);
+      }
+    }
 
     e.target.value = '';
   };
 
   // Replace existing media item
-  const handleReplaceFile = (item: MediaItem, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleReplaceFile = async (item: MediaItem, e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
 
-    const sizeKB = Math.round(file.size / 1024);
-    const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+    try {
+      showNotification(`Uploading replacement file...`);
+      const isImg = file.type.startsWith('image/');
+      const res = await uploadFileToStorage(file, isImg ? 'images' : 'documents', file.name);
+      
+      await updateMediaItem(item.id, {
+        name: res.fileName,
+        url: res.url,
+        size: res.fileSize,
+        fileType: file.type
+      });
 
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) {
-        const dataUrl = evt.target.result as string;
-        updateMediaItem(item.id, {
-          name: file.name,
-          url: dataUrl,
-          size: sizeStr,
-          fileType: file.type
-        });
-
-        // If this item was linked to a slider slot, update that slider slot too!
-        if (item.slotNumber) {
-          const matchingSlot = sliderImages.find(s => s.slotNumber === item.slotNumber);
-          if (matchingSlot) {
-            updateSliderImage(matchingSlot.id, { imageUrl: dataUrl });
-          }
+      // If this item was linked to a slider slot, update that slider slot too!
+      if (item.slotNumber) {
+        const matchingSlot = sliderImages.find(s => s.slotNumber === item.slotNumber);
+        if (matchingSlot) {
+          await updateSliderImage(matchingSlot.id, { imageUrl: res.url });
         }
-
-        showNotification(`Replaced file for ${item.name}`);
       }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+
+      showNotification(`Replaced file for ${item.name}`);
+    } catch (err) {
+      console.error('Media replace error:', err);
+      showNotification(`Replacement failed`);
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // Copy link
