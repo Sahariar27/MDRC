@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, TouchEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useData } from '../context/DataContext';
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 
 export const ImageSlider: React.FC = () => {
-  const { sliderImages, setActiveView } = useData();
+  const { sliderImages } = useData();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -124,9 +124,8 @@ export const ImageSlider: React.FC = () => {
                       </p>
                     )}
 
-                    <div className="mt-4 pt-3 border-t border-white/[0.06] text-[11px] text-slate-400 flex items-center gap-1.5">
-                      <SlidersHorizontal className="w-3 h-3 text-blue-400" />
-                      <span>Configurable via CMS • Slot {currentImage.slotNumber}</span>
+                    <div className="mt-4 pt-3 border-t border-white/[0.06] text-[11px] text-slate-400">
+                      <span>Multi-Disciplinary Research Centre • Nagaland University</span>
                     </div>
                   </div>
                 </div>
@@ -186,15 +185,11 @@ export const ImageSlider: React.FC = () => {
             ))}
           </div>
 
-          {/* Mobile Swipe Hint or CMS Shortcut */}
-          <button
-            onClick={() => setActiveView('admin')}
-            className="text-[11px] sm:text-xs text-slate-400 hover:text-blue-300 transition-colors flex items-center gap-1 cursor-pointer font-medium"
-          >
-            <SlidersHorizontal className="w-3 h-3 text-blue-400" />
-            <span className="hidden sm:inline">Manage Images</span>
-            <span className="sm:hidden">CMS</span>
-          </button>
+          {/* Institutional Highlights Badge */}
+          <div className="text-[11px] sm:text-xs text-slate-400 font-medium select-none">
+            <span className="hidden sm:inline">Research & Academic Showcase</span>
+            <span className="sm:hidden">MDRC Showcase</span>
+          </div>
         </div>
       </div>
     </section>

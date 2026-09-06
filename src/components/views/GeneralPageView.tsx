@@ -1,7 +1,7 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
 import { ActiveView } from '../../types';
-import { ArrowLeft, SlidersHorizontal, Info, ShieldCheck, Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Info, ExternalLink } from 'lucide-react';
 
 interface GeneralPageViewProps {
   viewType: 'research' | 'admissions' | 'downloads' | 'gallery' | 'contact' | 'academics';

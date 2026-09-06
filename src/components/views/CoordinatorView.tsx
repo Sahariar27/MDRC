@@ -1,6 +1,6 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
-import { Mail, Phone, ArrowLeft, User, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { Mail, Phone, ArrowLeft, User, ShieldCheck } from 'lucide-react';
 
 export const CoordinatorView: React.FC = () => {
   const { coordinator, setActiveView } = useData();
@@ -48,7 +48,6 @@ export const CoordinatorView: React.FC = () => {
                 <User className="w-8 h-8" />
               </div>
               <span className="text-xs text-slate-400 font-medium">Official Photograph</span>
-              <span className="text-[10px] text-slate-400 mt-1">Managed via CMS</span>
             </div>
           )}
         </div>

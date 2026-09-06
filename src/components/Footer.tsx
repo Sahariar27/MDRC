@@ -20,8 +20,13 @@ export const Footer: React.FC = () => {
           {/* Col 1: Identity */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-600/30 border border-blue-500/30 flex items-center justify-center text-blue-300 font-bold text-sm">
-                M
+              <div className="w-9 h-9 rounded-full bg-white p-0.5 ring-1 ring-white/20 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-sm">
+                <img
+                  src="/assets/img/mdrc-logo.png"
+                  alt="Nagaland University MDRC Logo"
+                  className="w-full h-full object-contain rounded-full"
+                  referrerPolicy="no-referrer"
+                />
               </div>
               <div>
                 <h3 className="text-white font-bold text-base tracking-tight">MDRC</h3>

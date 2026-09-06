@@ -1,6 +1,6 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
-import { ArrowLeft, Layers, Sparkles, Building2, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Layers } from 'lucide-react';
 
 export const DepartmentsView: React.FC = () => {
   const { departments, setActiveView } = useData();

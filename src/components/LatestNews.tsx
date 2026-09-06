@@ -8,12 +8,11 @@ import {
   FileText, 
   ExternalLink, 
   X, 
-  Download,
-  SlidersHorizontal 
+  Download 
 } from 'lucide-react';
 
 export const LatestNews: React.FC = () => {
-  const { newsItems, setActiveView } = useData();
+  const { newsItems } = useData();
   const [activeModalItem, setActiveModalItem] = useState<NewsItem | null>(null);
 
   // Serial-wise display, newest news at top
@@ -34,16 +33,12 @@ export const LatestNews: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <span className="w-1.5 h-4 bg-blue-500 rounded-full"></span>
           <h3 className="text-xs sm:text-sm font-bold tracking-widest text-slate-200 uppercase">
-            Latest News
+            Latest News & Notices
           </h3>
         </div>
-        <button
-          onClick={() => setActiveView('admin')}
-          className="text-xs text-slate-400 hover:text-blue-300 transition-colors flex items-center gap-1 cursor-pointer font-medium"
-        >
-          <SlidersHorizontal className="w-3 h-3 text-blue-400" />
-          <span>Manage in CMS</span>
-        </button>
+        <span className="text-[11px] sm:text-xs text-slate-400 font-medium">
+          Official University Notifications
+        </span>
       </div>
 
       {sortedNews.length === 0 ? (

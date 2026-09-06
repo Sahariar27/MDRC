@@ -1,6 +1,6 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
-import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck, CheckCircle2, AlertTriangle, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck } from 'lucide-react';
 
 export const PaymentPortalView: React.FC = () => {
   const { paymentPortal, setActiveView } = useData();
