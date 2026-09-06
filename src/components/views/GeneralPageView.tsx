@@ -183,49 +183,32 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
           {/* Additional Institutional Documents */}
           {otherDownloads.length > 0 && (
             <div className="pt-6 border-t border-white/[0.08] space-y-4">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-400" />
-                <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                  Academic Regulations & Institutional Circulars
-                </h3>
-              </div>
-              <div className="space-y-3">
+              <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight border-b border-white/[0.08] pb-2">
+                Additional Institutional Documents
+              </h3>
+              <ul className="space-y-3.5 pl-1">
                 {otherDownloads.map(doc => (
-                  <div
-                    key={doc.id}
-                    className="p-4 rounded-xl bg-slate-900/60 border border-white/[0.08] flex items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/20 text-blue-300">
-                          {doc.category}
-                        </span>
-                        <h4 className="text-xs sm:text-sm font-bold text-white">
-                          {doc.title}
-                        </h4>
-                      </div>
-                      <div className="flex items-center gap-3 text-[11px] text-slate-400">
-                        <span>{doc.fileName}</span>
-                        {doc.fileSize && <span>({doc.fileSize})</span>}
-                        <span>• {doc.date}</span>
-                      </div>
-                    </div>
+                  <li key={doc.id} className="flex items-start gap-3.5 group">
+                    <span className="text-slate-400 group-hover:text-blue-400 text-base sm:text-lg select-none leading-relaxed">
+                      •
+                    </span>
                     {doc.fileUrl ? (
                       <a
                         href={doc.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-xs font-semibold transition-all flex items-center gap-1.5 flex-shrink-0"
+                        className="text-base sm:text-lg text-white hover:text-blue-300 underline underline-offset-4 decoration-white/60 hover:decoration-blue-300 transition-colors leading-relaxed"
                       >
-                        <span>Download</span>
-                        <Download className="w-3.5 h-3.5" />
+                        {doc.title}
                       </a>
                     ) : (
-                      <span className="text-xs text-slate-500 italic">Available on campus</span>
+                      <span className="text-base sm:text-lg text-white leading-relaxed">
+                        {doc.title}
+                      </span>
                     )}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
         </div>
