@@ -157,7 +157,7 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
     setFormAttachments(prev => prev.filter(a => a.id !== attId));
   };
 
-  const handleSaveNews = (e: React.FormEvent) => {
+  const handleSaveNews = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle.trim() || !formShortDesc.trim()) {
       alert('Please provide a title and short description.');
@@ -170,45 +170,65 @@ export const NewsNoticeManager: React.FC<NewsNoticeManagerProps> = ({ showNotifi
       category: formCategory,
       shortDescription: formShortDesc.trim(),
       fullContent: formFullContent.trim() || formShortDesc.trim(),
-      externalLink: formExternalLink.trim() || undefined,
-      isPinned: formIsPinned,
-      isFeatured: formIsFeatured,
+      externalLink: formExternalLink.trim() || '',
+      isPinned: !!formIsPinned,
+      isFeatured: !!formIsFeatured,
       status: formStatus,
       attachments: formAttachments,
-      attachmentName: formAttachments.length > 0 ? formAttachments[0].name : undefined
+      attachmentName: formAttachments.length > 0 ? formAttachments[0].name : ''
     };
 
-    if (editingItem) {
-      updateNewsItem(editingItem.id, payload);
-      showNotification(`Updated notice: "${formTitle.trim()}"`);
-      setEditingItem(null);
-    } else {
-      addNewsItem(payload);
-      showNotification(`Published new notice: "${formTitle.trim()}"`);
-      setIsAddModalOpen(false);
+    try {
+      if (editingItem) {
+        await updateNewsItem(editingItem.id, payload);
+        showNotification(`Updated notice: "${formTitle.trim()}"`);
+        setEditingItem(null);
+      } else {
+        await addNewsItem(payload);
+        showNotification(`Published new notice: "${formTitle.trim()}"`);
+        setIsAddModalOpen(false);
+      }
+      resetForm();
+    } catch (err) {
+      console.error('Failed to save news notice:', err);
+      showNotification('Error saving to Firebase. Please check connection.');
     }
-    resetForm();
   };
 
   // Toggle publish/unpublish in list
-  const handleTogglePublish = (item: NewsItem) => {
+  const handleTogglePublish = async (item: NewsItem) => {
     const nextStatus = item.status === 'draft' ? 'published' : 'draft';
-    updateNewsItem(item.id, { status: nextStatus });
-    showNotification(`Notice marked as ${nextStatus.toUpperCase()}`);
+    try {
+      await updateNewsItem(item.id, { status: nextStatus });
+      showNotification(`Notice marked as ${nextStatus.toUpperCase()}`);
+    } catch (err) {
+      console.error('Failed to toggle status:', err);
+      showNotification('Failed to update status in Firebase.');
+    }
   };
 
   // Toggle pin
-  const handleTogglePin = (item: NewsItem) => {
-    updateNewsItem(item.id, { isPinned: !item.isPinned });
-    showNotification(item.isPinned ? 'Notice unpinned' : 'Notice pinned to top');
+  const handleTogglePin = async (item: NewsItem) => {
+    try {
+      await updateNewsItem(item.id, { isPinned: !item.isPinned });
+      showNotification(item.isPinned ? 'Notice unpinned' : 'Notice pinned to top');
+    } catch (err) {
+      console.error('Failed to toggle pin:', err);
+      showNotification('Failed to update pin state.');
+    }
   };
 
   // Delete confirmation
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (itemToDelete) {
-      deleteNewsItem(itemToDelete.id);
-      showNotification(`Notice deleted successfully`);
-      setItemToDelete(null);
+      try {
+        await deleteNewsItem(itemToDelete.id);
+        showNotification(`Notice deleted successfully`);
+        setItemToDelete(null);
+      } catch (err) {
+        console.error('Failed to delete notice:', err);
+        showNotification('Failed to delete notice from Firebase.');
+      }
     }
   };
 

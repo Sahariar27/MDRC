@@ -37,11 +37,16 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
     return matchesSearch && matchesStatus;
   });
 
-  const handleStatusChange = (id: string, newStatus: GrievanceSubmission['status']) => {
-    updateGrievanceStatus(id, newStatus);
-    showNotification(`Updated grievance status to "${newStatus}"`);
-    if (viewingGrievance && viewingGrievance.id === id) {
-      setViewingGrievance(prev => prev ? { ...prev, status: newStatus } : null);
+  const handleStatusChange = async (id: string, newStatus: GrievanceSubmission['status']) => {
+    try {
+      await updateGrievanceStatus(id, newStatus);
+      showNotification(`Updated grievance status to "${newStatus}"`);
+      if (viewingGrievance && viewingGrievance.id === id) {
+        setViewingGrievance(prev => prev ? { ...prev, status: newStatus } : null);
+      }
+    } catch (err) {
+      console.error('Failed to update grievance status:', err);
+      showNotification('Failed to update status in Firebase.');
     }
   };
 

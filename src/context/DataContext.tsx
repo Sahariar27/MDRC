@@ -39,6 +39,7 @@ import {
   initialDownloads
 } from '../data/initialData';
 import { db } from '../lib/firebase';
+import { cleanForFirestore } from '../lib/sanitize';
 import {
   doc,
   getDoc,
@@ -238,13 +239,15 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Generic helper to update a specific slice in Firestore
   const updateFirestoreField = useCallback(async (fieldName: string, value: unknown) => {
     try {
+      const sanitized = cleanForFirestore(value);
       const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
       await setDoc(docRef, {
-        [fieldName]: value,
+        [fieldName]: sanitized,
         updatedAt: new Date().toISOString()
       }, { merge: true });
+      console.log(`[Firestore Success] Persisted ${fieldName} to collection ${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}`);
     } catch (err) {
-      console.error(`Error persisting ${fieldName} to Firestore:`, err);
+      console.error(`[Firestore Failure] Error persisting ${fieldName} to Firestore:`, err);
       throw err;
     }
   }, []);

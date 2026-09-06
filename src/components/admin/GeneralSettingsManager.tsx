@@ -105,70 +105,106 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
     showLatestNews: true
   };
 
-  const handleToggleSection = (key: keyof typeof currentSections) => {
-    updateSiteConfig({
-      sections: {
-        ...currentSections,
-        [key]: !currentSections[key]
-      }
-    });
-    showNotification('Section visibility updated.');
+  const handleToggleSection = async (key: keyof typeof currentSections) => {
+    try {
+      await updateSiteConfig({
+        sections: {
+          ...currentSections,
+          [key]: !currentSections[key]
+        }
+      });
+      showNotification('Section visibility updated.');
+    } catch (err) {
+      console.error('Failed to toggle section:', err);
+      showNotification('Failed to update section visibility in Firebase.');
+    }
   };
 
-  const handleSaveAbout = (e: React.FormEvent) => {
+  const handleSaveAbout = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateSiteConfig({
-      aboutP1: aboutP1.trim(),
-      aboutP2: aboutP2.trim()
-    });
-    showNotification('About MDRC content updated.');
+    try {
+      await updateSiteConfig({
+        aboutP1: aboutP1.trim(),
+        aboutP2: aboutP2.trim()
+      });
+      showNotification('About MDRC content updated.');
+    } catch (err) {
+      console.error('Failed to save about text:', err);
+      showNotification('Failed to update About content in Firebase.');
+    }
   };
 
-  const handleSaveUni = (e: React.FormEvent) => {
+  const handleSaveUni = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateSiteConfig({
-      universityName: uniName.trim(),
-      universityUrl: uniUrl.trim(),
-      universityGenesisUrl: uniGenesisUrl.trim(),
-      syllabusUrl: syllabusUrl.trim()
-    });
-    showNotification('University details and links saved.');
+    try {
+      await updateSiteConfig({
+        universityName: uniName.trim(),
+        universityUrl: uniUrl.trim(),
+        syllabusUrl: syllabusUrl.trim()
+      });
+      showNotification('University details and links saved.');
+    } catch (err) {
+      console.error('Failed to save university info:', err);
+      showNotification('Failed to update university info in Firebase.');
+    }
   };
 
-  const handleSaveContact = (e: React.FormEvent) => {
+  const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateSiteConfig({
-      contactEmail: email.trim(),
-      contactPhone: phone.trim(),
-      campusLocation: location.trim(),
-      footerText: footerText.trim()
-    });
-    showNotification('Contact & Footer information updated.');
+    try {
+      await updateSiteConfig({
+        officialEmail: email.trim(),
+        officialPhone: phone.trim(),
+        campusLocation: location.trim(),
+        footerText: footerText.trim()
+      });
+      showNotification('Contact & Footer information updated.');
+    } catch (err) {
+      console.error('Failed to save contact info:', err);
+      showNotification('Failed to update contact info in Firebase.');
+    }
   };
 
-  const handleSavePayment = (e: React.FormEvent) => {
+  const handleSavePayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    updatePaymentPortal({
-      sbiCollectUrl: sbiUrl.trim(),
-      accountName: accountName.trim(),
-      accountNumber: accountNumber.trim(),
-      ifscCode: ifsc.trim(),
-      bankBranch: bankBranch.trim(),
-      instructions: payInstructions.trim()
-    });
-    showNotification('Fee payment portal settings updated.');
+    try {
+      await updatePaymentPortal({
+        portalUrl: sbiUrl.trim(),
+        bankName: bankBranch.trim() || 'State Bank of India',
+        description: payInstructions.trim()
+      });
+      showNotification('Fee payment portal settings updated.');
+    } catch (err) {
+      console.error('Failed to save payment settings:', err);
+      showNotification('Failed to update payment settings in Firebase.');
+    }
   };
 
-  const handleSaveLibrary = (e: React.FormEvent) => {
+  const handleSaveLibrary = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateLibrary({
-      title: libTitle.trim(),
-      overview: libOverview.trim(),
-      portalUrl: libUrl.trim(),
-      eResources: libResources.split(',').map(r => r.trim()).filter(Boolean),
-      notices: libNotices.split('\n').map(n => n.trim()).filter(Boolean)
-    });
-    showNotification('Library and knowledge commons settings saved.');
+    try {
+      const resourceItems = libResources
+        .split(',')
+        .map(r => r.trim())
+        .filter(Boolean)
+        .map(name => ({
+          name,
+          description: 'E-Resource Access & Research Commons',
+          link: libUrl.trim() || 'https://nagalanduniversity.ac.in/library'
+        }));
+
+      await updateLibrary({
+        title: libTitle.trim(),
+        overview: libOverview.trim(),
+        portalUrl: libUrl.trim(),
+        resources: resourceItems,
+        notices: libNotices.split('\n').map(n => n.trim()).filter(Boolean)
+      });
+      showNotification('Library and knowledge commons settings saved.');
+    } catch (err) {
+      console.error('Failed to save library settings:', err);
+      showNotification('Failed to update library settings in Firebase.');
+    }
   };
 
   return (

@@ -74,31 +74,36 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ showNotification }
     setStatus(item.status);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date.trim()) return;
 
     const payload = {
       title: title.trim(),
       date: date.trim(),
-      time: time.trim() || undefined,
-      venue: venue.trim() || undefined,
+      time: time.trim(),
+      venue: venue.trim(),
       category,
       description: description.trim(),
-      registrationLink: registrationLink.trim() || undefined,
+      registrationLink: registrationLink.trim(),
       status
     };
 
-    if (editingItem) {
-      updateEvent(editingItem.id, payload);
-      showNotification(`Updated event: ${title}`);
-      setEditingItem(null);
-    } else {
-      addEvent(payload);
-      showNotification(`Added new event: ${title}`);
-      setIsAddModalOpen(false);
+    try {
+      if (editingItem) {
+        await updateEvent(editingItem.id, payload);
+        showNotification(`Updated event: ${title}`);
+        setEditingItem(null);
+      } else {
+        await addEvent(payload);
+        showNotification(`Added new event: ${title}`);
+        setIsAddModalOpen(false);
+      }
+      resetForm();
+    } catch (err) {
+      console.error('Failed to save event:', err);
+      showNotification('Failed to save event to Firebase.');
     }
-    resetForm();
   };
 
   const filteredEvents = useMemo(() => {
@@ -447,10 +452,15 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ showNotification }
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  deleteEvent(itemToDelete.id);
-                  showNotification(`Deleted ${itemToDelete.title}`);
-                  setItemToDelete(null);
+                onClick={async () => {
+                  try {
+                    await deleteEvent(itemToDelete.id);
+                    showNotification(`Deleted ${itemToDelete.title}`);
+                    setItemToDelete(null);
+                  } catch (err) {
+                    console.error('Failed to delete event:', err);
+                    showNotification('Failed to delete event from Firebase.');
+                  }
                 }}
                 className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"
               >

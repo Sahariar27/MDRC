@@ -62,7 +62,7 @@ export const AdmissionsResearchManager: React.FC<AdmissionsResearchManagerProps>
   const [itemToDelete, setItemToDelete] = useState<{ type: 'admission' | 'research'; id: string; name: string } | null>(null);
 
   // Handle Admission save
-  const handleSaveAdmission = (e: React.FormEvent) => {
+  const handleSaveAdmission = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!admTitle.trim() || !admDeadline.trim()) return;
 
@@ -72,30 +72,35 @@ export const AdmissionsResearchManager: React.FC<AdmissionsResearchManagerProps>
       eligibility: admEligibility.trim(),
       deadline: admDeadline.trim(),
       status: admStatus,
-      link: admLink.trim() || undefined,
-      prospectusName: admProspectus.trim() || undefined
+      link: admLink.trim(),
+      prospectusName: admProspectus.trim()
     };
 
-    if (editingAdm) {
-      updateAdmission(editingAdm.id, payload);
-      showNotification(`Updated admission notice: ${admTitle}`);
-      setEditingAdm(null);
-    } else {
-      addAdmission(payload);
-      showNotification(`Added admission notice: ${admTitle}`);
-      setIsAddAdmOpen(false);
-    }
+    try {
+      if (editingAdm) {
+        await updateAdmission(editingAdm.id, payload);
+        showNotification(`Updated admission notice: ${admTitle}`);
+        setEditingAdm(null);
+      } else {
+        await addAdmission(payload);
+        showNotification(`Added admission notice: ${admTitle}`);
+        setIsAddAdmOpen(false);
+      }
 
-    setAdmTitle('');
-    setAdmEligibility('');
-    setAdmDeadline('');
-    setAdmStatus('open');
-    setAdmLink('');
-    setAdmProspectus('');
+      setAdmTitle('');
+      setAdmEligibility('');
+      setAdmDeadline('');
+      setAdmStatus('open');
+      setAdmLink('');
+      setAdmProspectus('');
+    } catch (err) {
+      console.error('Failed to save admission:', err);
+      showNotification('Failed to save admission notice to Firebase.');
+    }
   };
 
   // Handle Research save
-  const handleSaveResearch = (e: React.FormEvent) => {
+  const handleSaveResearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resTitle.trim() || !resInvestigator.trim()) return;
 
@@ -104,39 +109,49 @@ export const AdmissionsResearchManager: React.FC<AdmissionsResearchManagerProps>
       investigator: resInvestigator.trim(),
       department: resDept,
       fundingAgency: resAgency.trim(),
-      grantAmount: resGrant.trim() || undefined,
+      grantAmount: resGrant.trim(),
       duration: resDuration.trim(),
       status: resStatus
     };
 
-    if (editingRes) {
-      updateResearchProject(editingRes.id, payload);
-      showNotification(`Updated research project: ${resTitle}`);
-      setEditingRes(null);
-    } else {
-      addResearchProject(payload);
-      showNotification(`Added research project: ${resTitle}`);
-      setIsAddResOpen(false);
-    }
+    try {
+      if (editingRes) {
+        await updateResearchProject(editingRes.id, payload);
+        showNotification(`Updated research project: ${resTitle}`);
+        setEditingRes(null);
+      } else {
+        await addResearchProject(payload);
+        showNotification(`Added research project: ${resTitle}`);
+        setIsAddResOpen(false);
+      }
 
-    setResTitle('');
-    setResInvestigator('');
-    setResAgency('DST-SERB / University Seed Grant');
-    setResGrant('₹ 35,00,000');
-    setResDuration('2025–2028');
-    setResStatus('Ongoing');
+      setResTitle('');
+      setResInvestigator('');
+      setResAgency('DST-SERB / University Seed Grant');
+      setResGrant('₹ 35,00,000');
+      setResDuration('2025–2028');
+      setResStatus('Ongoing');
+    } catch (err) {
+      console.error('Failed to save research project:', err);
+      showNotification('Failed to save research project to Firebase.');
+    }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!itemToDelete) return;
-    if (itemToDelete.type === 'admission') {
-      deleteAdmission(itemToDelete.id);
-      showNotification(`Deleted admission: ${itemToDelete.name}`);
-    } else {
-      deleteResearchProject(itemToDelete.id);
-      showNotification(`Deleted project: ${itemToDelete.name}`);
+    try {
+      if (itemToDelete.type === 'admission') {
+        await deleteAdmission(itemToDelete.id);
+        showNotification(`Deleted admission: ${itemToDelete.name}`);
+      } else {
+        await deleteResearchProject(itemToDelete.id);
+        showNotification(`Deleted project: ${itemToDelete.name}`);
+      }
+      setItemToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete item:', err);
+      showNotification('Failed to delete item from Firebase.');
     }
-    setItemToDelete(null);
   };
 
   return (

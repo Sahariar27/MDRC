@@ -71,7 +71,7 @@ export const AcademicsManager: React.FC<AcademicsManagerProps> = ({ showNotifica
   };
 
   // Syllabus save
-  const handleSaveSyllabus = (e: React.FormEvent) => {
+  const handleSaveSyllabus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sylTitle.trim() || !sylCode.trim()) return;
 
@@ -81,27 +81,32 @@ export const AcademicsManager: React.FC<AcademicsManagerProps> = ({ showNotifica
       code: sylCode.trim(),
       credits: Number(sylCredits) || 120,
       semester: sylSemester.trim(),
-      fileName: sylFileName.trim() || undefined,
-      fileUrl: sylFileUrl.trim() || undefined,
+      fileName: sylFileName.trim(),
+      fileUrl: sylFileUrl.trim(),
       lastUpdated: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     };
 
-    if (editingSyllabus) {
-      updateSyllabusDoc(editingSyllabus.id, payload);
-      showNotification(`Updated syllabus: ${sylTitle}`);
-      setEditingSyllabus(null);
-    } else {
-      addSyllabusDoc(payload);
-      showNotification(`Added syllabus document: ${sylTitle}`);
-      setIsAddSyllabusOpen(false);
-    }
+    try {
+      if (editingSyllabus) {
+        await updateSyllabusDoc(editingSyllabus.id, payload);
+        showNotification(`Updated syllabus: ${sylTitle}`);
+        setEditingSyllabus(null);
+      } else {
+        await addSyllabusDoc(payload);
+        showNotification(`Added syllabus document: ${sylTitle}`);
+        setIsAddSyllabusOpen(false);
+      }
 
-    setSylTitle('');
-    setSylCode('');
-    setSylCredits(120);
-    setSylSemester('Semesters I to VI');
-    setSylFileName('');
-    setSylFileUrl('');
+      setSylTitle('');
+      setSylCode('');
+      setSylCredits(120);
+      setSylSemester('Semesters I to VI');
+      setSylFileName('');
+      setSylFileUrl('');
+    } catch (err) {
+      console.error('Failed to save syllabus:', err);
+      showNotification('Failed to save syllabus to Firebase.');
+    }
   };
 
   const handleSyllabusFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,45 +128,55 @@ export const AcademicsManager: React.FC<AcademicsManagerProps> = ({ showNotifica
   };
 
   // Calendar save
-  const handleSaveCalendar = (e: React.FormEvent) => {
+  const handleSaveCalendar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!calEvent.trim() || !calStart.trim()) return;
 
     const payload = {
       event: calEvent.trim(),
       startDate: calStart.trim(),
-      endDate: calEnd.trim() || undefined,
+      endDate: calEnd.trim(),
       category: calCategory,
       semester: calSemester.trim()
     };
 
-    if (editingCal) {
-      updateCalendarItem(editingCal.id, payload);
-      showNotification(`Updated calendar item: ${calEvent}`);
-      setEditingCal(null);
-    } else {
-      addCalendarItem(payload);
-      showNotification(`Added calendar item: ${calEvent}`);
-      setIsAddCalOpen(false);
-    }
+    try {
+      if (editingCal) {
+        await updateCalendarItem(editingCal.id, payload);
+        showNotification(`Updated calendar item: ${calEvent}`);
+        setEditingCal(null);
+      } else {
+        await addCalendarItem(payload);
+        showNotification(`Added calendar item: ${calEvent}`);
+        setIsAddCalOpen(false);
+      }
 
-    setCalEvent('');
-    setCalStart('');
-    setCalEnd('');
-    setCalCategory('Academic');
-    setCalSemester('All Semesters');
+      setCalEvent('');
+      setCalStart('');
+      setCalEnd('');
+      setCalCategory('Academic');
+      setCalSemester('All Semesters');
+    } catch (err) {
+      console.error('Failed to save calendar item:', err);
+      showNotification('Failed to save calendar item to Firebase.');
+    }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!itemToDelete) return;
-    if (itemToDelete.type === 'syllabus') {
-      deleteSyllabusDoc(itemToDelete.id);
-      showNotification(`Removed syllabus: ${itemToDelete.name}`);
-    } else {
-      deleteCalendarItem(itemToDelete.id);
-      showNotification(`Removed calendar event: ${itemToDelete.name}`);
+    try {
+      if (itemToDelete.type === 'syllabus') {
+        await deleteSyllabusDoc(itemToDelete.id);
+        showNotification(`Removed syllabus: ${itemToDelete.name}`);
+      } else {
+        await deleteCalendarItem(itemToDelete.id);
+        showNotification(`Removed calendar event: ${itemToDelete.name}`);
+      }
+      setItemToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete academic item:', err);
+      showNotification('Failed to delete item from Firebase.');
     }
-    setItemToDelete(null);
   };
 
   return (

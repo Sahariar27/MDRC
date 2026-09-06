@@ -47,14 +47,19 @@ export const SliderImagesManager: React.FC<SliderImagesManagerProps> = ({ showNo
     setEditUrl(slot.imageUrl || '');
   };
 
-  const handleSaveEdit = (id: string) => {
-    updateSliderImage(id, {
-      title: editTitle,
-      caption: editCaption,
-      imageUrl: editUrl
-    });
-    setEditingSlotId(null);
-    showNotification(`Slider image updated.`);
+  const handleSaveEdit = async (id: string) => {
+    try {
+      await updateSliderImage(id, {
+        title: editTitle.trim(),
+        caption: editCaption.trim(),
+        imageUrl: editUrl.trim()
+      });
+      setEditingSlotId(null);
+      showNotification(`Slider image updated.`);
+    } catch (err) {
+      console.error('Failed to update slider image:', err);
+      showNotification(`Failed to save slider update to Firebase.`);
+    }
   };
 
   // Upload direct image
@@ -76,7 +81,7 @@ export const SliderImagesManager: React.FC<SliderImagesManagerProps> = ({ showNo
   };
 
   // Move up/down
-  const handleMove = (index: number, direction: 'up' | 'down') => {
+  const handleMove = async (index: number, direction: 'up' | 'down') => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= sliderImages.length) return;
 
@@ -91,48 +96,68 @@ export const SliderImagesManager: React.FC<SliderImagesManagerProps> = ({ showNo
       slotNumber: idx + 1 < 10 ? `IMG 0${idx + 1}` : `IMG ${idx + 1}`
     }));
 
-    reorderSliderImages(renumbered);
-    showNotification('Slider slot order updated.');
+    try {
+      await reorderSliderImages(renumbered);
+      showNotification('Slider slot order updated.');
+    } catch (err) {
+      console.error('Failed to reorder slider slots:', err);
+      showNotification('Failed to update slot order in Firebase.');
+    }
   };
 
   // Add slot
-  const handleAddSlot = (e: React.FormEvent) => {
+  const handleAddSlot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
     const nextIndex = sliderImages.length + 1;
     const slotNumber = nextIndex < 10 ? `IMG 0${nextIndex}` : `IMG ${nextIndex}`;
 
-    addSliderSlot({
-      slotNumber,
-      title: newTitle.trim(),
-      caption: newCaption.trim() || undefined,
-      imageUrl: newUrl.trim() || undefined
-    });
+    try {
+      await addSliderSlot({
+        slotNumber,
+        title: newTitle.trim(),
+        caption: newCaption.trim(),
+        imageUrl: newUrl.trim()
+      });
 
-    setNewTitle('');
-    setNewCaption('');
-    setNewUrl('');
-    setIsAddingSlot(false);
-    showNotification(`Added ${slotNumber} to homepage slider.`);
+      setNewTitle('');
+      setNewCaption('');
+      setNewUrl('');
+      setIsAddingSlot(false);
+      showNotification(`Added ${slotNumber} to homepage slider.`);
+    } catch (err) {
+      console.error('Failed to add slider slot:', err);
+      showNotification('Failed to add slot to Firebase.');
+    }
   };
 
   // Delete slot
-  const handleDeleteSlot = (slot: SliderImage) => {
+  const handleDeleteSlot = async (slot: SliderImage) => {
     if (sliderImages.length <= 1) {
       alert('The homepage slider requires at least one image slot.');
       return;
     }
     if (window.confirm(`Delete slider slot ${slot.slotNumber} ("${slot.title}")?`)) {
-      deleteSliderSlot(slot.id);
-      showNotification(`Deleted ${slot.slotNumber}`);
+      try {
+        await deleteSliderSlot(slot.id);
+        showNotification(`Deleted ${slot.slotNumber}`);
+      } catch (err) {
+        console.error('Failed to delete slider slot:', err);
+        showNotification('Failed to delete slider slot from Firebase.');
+      }
     }
   };
 
   // Clear to placeholder
-  const handleClearImage = (id: string, slotNumber: string) => {
-    updateSliderImage(id, { imageUrl: '' });
-    showNotification(`Reverted ${slotNumber} to clean numbered slot.`);
+  const handleClearImage = async (id: string, slotNumber: string) => {
+    try {
+      await updateSliderImage(id, { imageUrl: '' });
+      showNotification(`Reverted ${slotNumber} to clean numbered slot.`);
+    } catch (err) {
+      console.error('Failed to clear slider image:', err);
+      showNotification('Failed to update slider in Firebase.');
+    }
   };
 
   return (

@@ -56,7 +56,7 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
   const [itemToDelete, setItemToDelete] = useState<{ type: 'download' | 'gallery'; id: string; name: string } | null>(null);
 
   // Handle Download Save
-  const handleSaveDownload = (e: React.FormEvent) => {
+  const handleSaveDownload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!dlTitle.trim() || !dlFileName.trim()) return;
 
@@ -65,23 +65,28 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
       category: dlCategory,
       fileName: dlFileName.trim(),
       fileSize: dlSize.trim() || '1.0 MB',
-      fileUrl: dlUrl.trim() || undefined,
+      fileUrl: dlUrl.trim(),
       date: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     };
 
-    if (editingDl) {
-      updateDownload(editingDl.id, payload);
-      showNotification(`Updated download: ${dlTitle}`);
-      setEditingDl(null);
-    } else {
-      addDownload(payload);
-      showNotification(`Added download item: ${dlTitle}`);
-      setIsAddDlOpen(false);
-    }
+    try {
+      if (editingDl) {
+        await updateDownload(editingDl.id, payload);
+        showNotification(`Updated download: ${dlTitle}`);
+        setEditingDl(null);
+      } else {
+        await addDownload(payload);
+        showNotification(`Added download item: ${dlTitle}`);
+        setIsAddDlOpen(false);
+      }
 
-    setDlTitle('');
-    setDlFileName('');
-    setDlUrl('');
+      setDlTitle('');
+      setDlFileName('');
+      setDlUrl('');
+    } catch (err) {
+      console.error('Failed to save download:', err);
+      showNotification('Failed to save download document to Firebase.');
+    }
   };
 
   const handleDlFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -104,32 +109,37 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
   };
 
   // Handle Gallery Save
-  const handleSaveGallery = (e: React.FormEvent) => {
+  const handleSaveGallery = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!galTitle.trim()) return;
 
     const payload = {
       title: galTitle.trim(),
       category: galCategory,
-      caption: galCaption.trim() || undefined,
+      caption: galCaption.trim(),
       type: 'image' as const,
       url: galUrl.trim(),
       date: galDate.trim()
     };
 
-    if (editingGal) {
-      updateGalleryItem(editingGal.id, payload);
-      showNotification(`Updated gallery photo: ${galTitle}`);
-      setEditingGal(null);
-    } else {
-      addGalleryItem(payload);
-      showNotification(`Added photo to gallery: ${galTitle}`);
-      setIsAddGalOpen(false);
-    }
+    try {
+      if (editingGal) {
+        await updateGalleryItem(editingGal.id, payload);
+        showNotification(`Updated gallery photo: ${galTitle}`);
+        setEditingGal(null);
+      } else {
+        await addGalleryItem(payload);
+        showNotification(`Added photo to gallery: ${galTitle}`);
+        setIsAddGalOpen(false);
+      }
 
-    setGalTitle('');
-    setGalCaption('');
-    setGalUrl('');
+      setGalTitle('');
+      setGalCaption('');
+      setGalUrl('');
+    } catch (err) {
+      console.error('Failed to save gallery item:', err);
+      showNotification('Failed to save gallery item to Firebase.');
+    }
   };
 
   const handleGalFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -148,16 +158,21 @@ export const DownloadsGalleryManager: React.FC<DownloadsGalleryManagerProps> = (
     }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!itemToDelete) return;
-    if (itemToDelete.type === 'download') {
-      deleteDownload(itemToDelete.id);
-      showNotification(`Deleted download: ${itemToDelete.name}`);
-    } else {
-      deleteGalleryItem(itemToDelete.id);
-      showNotification(`Deleted gallery item: ${itemToDelete.name}`);
+    try {
+      if (itemToDelete.type === 'download') {
+        await deleteDownload(itemToDelete.id);
+        showNotification(`Deleted download: ${itemToDelete.name}`);
+      } else {
+        await deleteGalleryItem(itemToDelete.id);
+        showNotification(`Deleted gallery item: ${itemToDelete.name}`);
+      }
+      setItemToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete item:', err);
+      showNotification('Failed to delete item from Firebase.');
     }
-    setItemToDelete(null);
   };
 
   return (

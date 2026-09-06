@@ -149,15 +149,20 @@ export const MediaManager: React.FC<MediaManagerProps> = ({ showNotification }) 
   };
 
   // Assign to Slider Slot
-  const handleAssignToSlot = (slotNumber: string) => {
+  const handleAssignToSlot = async (slotNumber: string) => {
     if (!assignSliderItem) return;
     const slot = sliderImages.find(s => s.slotNumber === slotNumber);
-    if (slot) {
-      updateSliderImage(slot.id, { imageUrl: assignSliderItem.url });
-      updateMediaItem(assignSliderItem.id, { slotNumber, tag: 'slider' });
-      showNotification(`Assigned "${assignSliderItem.name}" to Homepage Slider ${slotNumber}`);
+    try {
+      if (slot) {
+        await updateSliderImage(slot.id, { imageUrl: assignSliderItem.url });
+        await updateMediaItem(assignSliderItem.id, { slotNumber, tag: 'slider' });
+        showNotification(`Assigned "${assignSliderItem.name}" to Homepage Slider ${slotNumber}`);
+      }
+      setAssignSliderItem(null);
+    } catch (err) {
+      console.error('Failed to assign slider slot:', err);
+      showNotification('Failed to assign slider slot in Firebase.');
     }
-    setAssignSliderItem(null);
   };
 
   // Filtered Media
@@ -620,10 +625,15 @@ export const MediaManager: React.FC<MediaManagerProps> = ({ showNotification }) 
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  deleteMediaItem(itemToDelete.id);
-                  showNotification(`Deleted ${itemToDelete.name}`);
-                  setItemToDelete(null);
+                onClick={async () => {
+                  try {
+                    await deleteMediaItem(itemToDelete.id);
+                    showNotification(`Deleted ${itemToDelete.name}`);
+                    setItemToDelete(null);
+                  } catch (err) {
+                    console.error('Failed to delete media item:', err);
+                    showNotification('Failed to delete media item from Firebase.');
+                  }
                 }}
                 className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white shadow-lg shadow-rose-600/30"
               >

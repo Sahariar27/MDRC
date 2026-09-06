@@ -262,10 +262,15 @@ export const AdminCMS: React.FC = () => {
 
         <div className="flex items-center space-x-2">
           <button
-            onClick={() => {
+            onClick={async () => {
               if (window.confirm('Reset all CMS customizations back to the initial factory default data?')) {
-                resetAllToDefault();
-                showNotification('All sections reset to initial factory data.');
+                try {
+                  await resetAllToDefault();
+                  showNotification('All sections reset to initial factory data.');
+                } catch (err) {
+                  console.error('Reset failed:', err);
+                  showNotification('Failed to reset data in Firebase.');
+                }
               }
             }}
             className="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/[0.06] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
