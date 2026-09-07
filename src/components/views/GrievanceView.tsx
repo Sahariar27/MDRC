@@ -1,9 +1,29 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
-import { ArrowLeft, ShieldCheck, CheckCircle2, AlertCircle, Upload, Send } from 'lucide-react';
+import { GrievanceSubmission } from '../../types';
+import { 
+  ArrowLeft, 
+  ShieldCheck, 
+  CheckCircle2, 
+  AlertCircle, 
+  Upload, 
+  Send, 
+  Search, 
+  Clock, 
+  User, 
+  FileText, 
+  Check, 
+  HelpCircle, 
+  Calendar, 
+  Sparkles, 
+  ExternalLink,
+  ChevronRight,
+  ShieldAlert,
+  X
+} from 'lucide-react';
 
 export const GrievanceView: React.FC = () => {
-  const { submitGrievance, setActiveView } = useData();
+  const { grievances, submitGrievance, setActiveView } = useData();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -19,6 +39,12 @@ export const GrievanceView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Tracking state
+  const [trackRefInput, setTrackRefInput] = useState('');
+  const [trackedGrievance, setTrackedGrievance] = useState<GrievanceSubmission | null>(null);
+  const [trackSearched, setTrackSearched] = useState(false);
+  const [trackError, setTrackError] = useState<string | null>(null);
+
   const categories = [
     'Academic & Curriculum',
     'Laboratory Facility & Equipment',
@@ -29,7 +55,7 @@ export const GrievanceView: React.FC = () => {
     'Other Institutional Matters'
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -55,9 +81,9 @@ export const GrievanceView: React.FC = () => {
       return;
     }
 
-    setIsSubmitting(true);
-    setTimeout(() => {
-      const ref = submitGrievance({
+    try {
+      setIsSubmitting(true);
+      const ref = await submitGrievance({
         name: formData.name,
         email: formData.email,
         contact: formData.contact,
@@ -68,8 +94,13 @@ export const GrievanceView: React.FC = () => {
       });
 
       setSubmittedRef(ref);
+      setTrackRefInput(ref);
+    } catch (err) {
+      console.error('Failed to submit grievance:', err);
+      setError('Failed to record grievance. Please try again.');
+    } finally {
       setIsSubmitting(false);
-    }, 600);
+    }
   };
 
   const handleSimulatedFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,6 +112,34 @@ export const GrievanceView: React.FC = () => {
     }
   };
 
+  const handleTrackSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTrackError(null);
+    setTrackSearched(true);
+
+    const query = trackRefInput.trim();
+    if (!query) {
+      setTrackError('Please enter a tracking reference number or registered email.');
+      setTrackedGrievance(null);
+      return;
+    }
+
+    // Lookup in grievances
+    const found = grievances.find(
+      g => g.referenceId.toLowerCase() === query.toLowerCase() ||
+           g.email.toLowerCase() === query.toLowerCase() ||
+           g.id.toLowerCase() === query.toLowerCase()
+    );
+
+    if (found) {
+      setTrackedGrievance(found);
+      setTrackError(null);
+    } else {
+      setTrackedGrievance(null);
+      setTrackError(`No grievance record found matching "${query}". Please check the reference ID.`);
+    }
+  };
+
   return (
     <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
       {/* Back Button */}
@@ -89,7 +148,7 @@ export const GrievanceView: React.FC = () => {
           setActiveView('home');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white mb-6 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white mb-6 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Back to Home</span>
@@ -136,11 +195,11 @@ export const GrievanceView: React.FC = () => {
               {submittedRef}
             </span>
             <p className="text-[11px] text-slate-400 mt-2">
-              Please quote this reference number in all subsequent communications.
+              Please quote this reference number in all subsequent communications or use the tracking tool below to check progress anytime.
             </p>
           </div>
 
-          <div className="pt-4 flex items-center justify-center gap-3">
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => {
                 setSubmittedRef(null);
@@ -160,10 +219,21 @@ export const GrievanceView: React.FC = () => {
             </button>
             <button
               onClick={() => {
+                const element = document.getElementById('track-grievance-section');
+                if (element) {
+                  element.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+              className="px-5 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 text-xs font-semibold text-blue-200 transition-all cursor-pointer"
+            >
+              Track This Grievance Below
+            </button>
+            <button
+              onClick={() => {
                 setActiveView('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="px-5 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 text-xs font-semibold text-blue-200 transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-slate-300 transition-all cursor-pointer"
             >
               Return to Homepage
             </button>
@@ -327,6 +397,241 @@ export const GrievanceView: React.FC = () => {
           </div>
         </form>
       )}
+
+      {/* TRACK YOUR GRIEVANCE SECTION */}
+      <div id="track-grievance-section" className="mt-12 pt-10 border-t border-white/[0.12]">
+        <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/50 border border-blue-500/20 shadow-xl backdrop-blur-xl space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 text-blue-400 flex items-center justify-center flex-shrink-0">
+                <Search className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                  Track Your Grievance Status
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Enter your tracking identification number (e.g., <span className="font-mono text-blue-300">NU/MDRC/GR-2026-XXXX</span>) or registered email to check live redressal progress.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleTrackSubmit} className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={trackRefInput}
+                  onChange={(e) => setTrackRefInput(e.target.value)}
+                  placeholder="Enter Reference Tracking ID (e.g. NU/MDRC/GR-2026-0041)"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/50 border border-white/15 text-slate-100 placeholder-slate-500 text-xs sm:text-sm font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer flex-shrink-0"
+              >
+                <Search className="w-4 h-4" />
+                <span>Track Status</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Tracking Result Alert/Error */}
+          {trackError && (
+            <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-3 animate-in fade-in duration-200">
+              <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-rose-200">Grievance Not Found</p>
+                <p className="text-slate-400 mt-0.5">{trackError}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Tracked Ticket Details Card */}
+          {trackedGrievance && (
+            <div className="p-6 rounded-2xl bg-black/40 border border-white/10 space-y-6 animate-in fade-in zoom-in-95 duration-200">
+              {/* Status Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
+                    Grievance Reference Number
+                  </span>
+                  <span className="font-mono text-base sm:text-lg font-black text-blue-300 select-all block mt-0.5">
+                    {trackedGrievance.referenceId}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                    trackedGrievance.status === 'Resolved'
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : trackedGrievance.status === 'Under Review'
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                      : 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
+                  }`}>
+                    {trackedGrievance.status === 'Resolved' && <CheckCircle2 className="w-3.5 h-3.5" />}
+                    {trackedGrievance.status === 'Under Review' && <Clock className="w-3.5 h-3.5" />}
+                    {trackedGrievance.status === 'Pending' && <Clock className="w-3.5 h-3.5" />}
+                    <span>{trackedGrievance.status}</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Progress Stepper */}
+              <div className="py-2">
+                <div className="grid grid-cols-3 gap-2 relative">
+                  {/* Step 1 */}
+                  <div className="flex flex-col items-center text-center space-y-1.5">
+                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-xs font-bold">
+                      <Check className="w-4 h-4" />
+                    </div>
+                    <span className="text-[11px] font-semibold text-white">Lodged & Recorded</span>
+                    <span className="text-[10px] text-slate-400">
+                      {new Date(trackedGrievance.submittedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+
+                  {/* Step 2 */}
+                  <div className="flex flex-col items-center text-center space-y-1.5">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border ${
+                      trackedGrievance.status === 'Under Review' || trackedGrievance.status === 'Resolved'
+                        ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
+                        : 'bg-white/5 border-white/10 text-slate-500'
+                    }`}>
+                      {trackedGrievance.status === 'Under Review' || trackedGrievance.status === 'Resolved' ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        '2'
+                      )}
+                    </div>
+                    <span className={`text-[11px] font-semibold ${
+                      trackedGrievance.status === 'Under Review' || trackedGrievance.status === 'Resolved'
+                        ? 'text-white'
+                        : 'text-slate-500'
+                    }`}>
+                      Committee Review
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      {trackedGrievance.status === 'Pending' ? 'In Queue' : 'Assigned'}
+                    </span>
+                  </div>
+
+                  {/* Step 3 */}
+                  <div className="flex flex-col items-center text-center space-y-1.5">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border ${
+                      trackedGrievance.status === 'Resolved'
+                        ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
+                        : 'bg-white/5 border-white/10 text-slate-500'
+                    }`}>
+                      {trackedGrievance.status === 'Resolved' ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        '3'
+                      )}
+                    </div>
+                    <span className={`text-[11px] font-semibold ${
+                      trackedGrievance.status === 'Resolved' ? 'text-emerald-300' : 'text-slate-500'
+                    }`}>
+                      Final Resolution
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      {trackedGrievance.resolvedAt ? new Date(trackedGrievance.resolvedAt).toLocaleDateString() : 'Pending action'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submission Information Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs">
+                <div>
+                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Complainant / Representative</span>
+                  <span className="text-white font-medium mt-0.5 block">{trackedGrievance.name}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Category</span>
+                  <span className="text-white font-medium mt-0.5 block">{trackedGrievance.category}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Registered Contact</span>
+                  <span className="text-white font-medium mt-0.5 block">{trackedGrievance.email}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Assigned Officer</span>
+                  <span className="text-slate-300 font-medium mt-0.5 block">
+                    {trackedGrievance.assignedOfficer || 'Coordinator & Grievance Cell'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Grievance Subject & Content */}
+              <div>
+                <span className="text-xs font-bold text-slate-300 block mb-1">
+                  Subject: {trackedGrievance.subject}
+                </span>
+                <p className="p-3.5 rounded-xl bg-slate-950/60 border border-white/10 text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+                  {trackedGrievance.message}
+                </p>
+              </div>
+
+              {/* Resolution Report / Admin Outcome */}
+              {trackedGrievance.resolutionNotes ? (
+                <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <h4 className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
+                      Official Committee Resolution & Action Taken
+                    </h4>
+                  </div>
+                  <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line bg-black/40 p-3 rounded-xl border border-emerald-500/20">
+                    {trackedGrievance.resolutionNotes}
+                  </p>
+
+                  {/* Resolution Image if attached */}
+                  {trackedGrievance.resolutionImageUrl && (
+                    <div className="pt-2">
+                      <span className="text-[11px] font-semibold text-slate-300 block mb-1.5">
+                        Resolution Evidence / Verification Photo:
+                      </span>
+                      <img 
+                        src={trackedGrievance.resolutionImageUrl} 
+                        alt="Resolution Verification" 
+                        className="max-h-60 rounded-xl border border-emerald-500/30 object-contain bg-black/50"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
+
+                  {trackedGrievance.resolutionAttachmentName && (
+                    <div className="p-2.5 rounded-xl bg-black/30 border border-emerald-500/20 flex items-center justify-between text-xs text-emerald-300">
+                      <span className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-emerald-400" />
+                        <span>{trackedGrievance.resolutionAttachmentName}</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400">Resolution Document</span>
+                    </div>
+                  )}
+
+                  {trackedGrievance.resolvedAt && (
+                    <div className="text-[10px] text-slate-400 pt-1">
+                      Resolved on: {new Date(trackedGrievance.resolvedAt).toLocaleString()}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-blue-950/20 border border-blue-500/20 text-xs text-blue-200 flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                  <span>
+                    This grievance is currently undergoing active investigation by the committee. Any official resolution notes and evidence will appear here upon completion.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

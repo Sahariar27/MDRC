@@ -109,6 +109,8 @@ interface DataContextType {
   grievances: GrievanceSubmission[];
   submitGrievance: (submission: Omit<GrievanceSubmission, 'id' | 'referenceId' | 'submittedAt' | 'status'>) => Promise<string>;
   updateGrievanceStatus: (id: string, status: 'Pending' | 'Under Review' | 'Resolved') => Promise<void>;
+  updateGrievance: (id: string, updates: Partial<GrievanceSubmission>) => Promise<void>;
+  deleteGrievance: (id: string) => Promise<void>;
   activeView: ActiveView;
   setActiveView: (view: ActiveView) => void;
   academicTab: string;
@@ -684,7 +686,32 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const updateGrievanceStatus = async (id: string, status: 'Pending' | 'Under Review' | 'Resolved') => {
-    const updated = grievances.map(g => g.id === id ? { ...g, status } : g);
+    const updated = grievances.map(g => g.id === id ? { 
+      ...g, 
+      status,
+      resolvedAt: status === 'Resolved' && !g.resolvedAt ? new Date().toISOString() : g.resolvedAt
+    } : g);
+    setGrievances(updated);
+    await updateFirestoreField('grievances', updated);
+  };
+
+  const updateGrievance = async (id: string, updates: Partial<GrievanceSubmission>) => {
+    const updated = grievances.map(g => {
+      if (g.id === id) {
+        const next = { ...g, ...updates };
+        if (updates.status === 'Resolved' && !next.resolvedAt) {
+          next.resolvedAt = new Date().toISOString();
+        }
+        return next;
+      }
+      return g;
+    });
+    setGrievances(updated);
+    await updateFirestoreField('grievances', updated);
+  };
+
+  const deleteGrievance = async (id: string) => {
+    const updated = grievances.filter(g => g.id !== id);
     setGrievances(updated);
     await updateFirestoreField('grievances', updated);
   };
@@ -778,6 +805,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         grievances,
         submitGrievance,
         updateGrievanceStatus,
+        updateGrievance,
+        deleteGrievance,
         activeView,
         setActiveView,
         academicTab,

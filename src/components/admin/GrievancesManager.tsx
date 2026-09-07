@@ -12,7 +12,13 @@ import {
   Search,
   Check,
   Eye,
-  X
+  X,
+  Edit3,
+  Image as ImageIcon,
+  Save,
+  Trash2,
+  Upload,
+  ShieldCheck
 } from 'lucide-react';
 
 interface GrievancesManagerProps {
@@ -20,18 +26,21 @@ interface GrievancesManagerProps {
 }
 
 export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotification }) => {
-  const { grievances, updateGrievanceStatus } = useData();
+  const { grievances, updateGrievanceStatus, updateGrievance, deleteGrievance } = useData();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'Pending' | 'Under Review' | 'Resolved'>('all');
   const [viewingGrievance, setViewingGrievance] = useState<GrievanceSubmission | null>(null);
+  const [editingGrievance, setEditingGrievance] = useState<GrievanceSubmission | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const filtered = grievances.filter(g => {
     const matchesSearch =
       g.referenceId.toLowerCase().includes(searchQuery.toLowerCase()) ||
       g.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       g.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      g.category.toLowerCase().includes(searchQuery.toLowerCase());
+      g.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (g.email && g.email.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const matchesStatus = statusFilter === 'all' || g.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -44,9 +53,75 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
       if (viewingGrievance && viewingGrievance.id === id) {
         setViewingGrievance(prev => prev ? { ...prev, status: newStatus } : null);
       }
+      if (editingGrievance && editingGrievance.id === id) {
+        setEditingGrievance(prev => prev ? { ...prev, status: newStatus } : null);
+      }
     } catch (err) {
       console.error('Failed to update grievance status:', err);
       showNotification('Failed to update status in Firebase.');
+    }
+  };
+
+  const handleOpenEdit = (g: GrievanceSubmission) => {
+    setEditingGrievance({
+      ...g,
+      resolutionNotes: g.resolutionNotes || '',
+      resolutionImageUrl: g.resolutionImageUrl || '',
+      assignedOfficer: g.assignedOfficer || 'Coordinator, MDRC & Redressal Cell'
+    });
+    setViewingGrievance(null);
+  };
+
+  const handleSaveResolution = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingGrievance) return;
+
+    try {
+      setIsSaving(true);
+      await updateGrievance(editingGrievance.id, {
+        status: editingGrievance.status,
+        resolutionNotes: editingGrievance.resolutionNotes,
+        resolutionImageUrl: editingGrievance.resolutionImageUrl,
+        assignedOfficer: editingGrievance.assignedOfficer,
+        resolutionAttachmentName: editingGrievance.resolutionAttachmentName
+      });
+
+      showNotification(`Resolution saved for ticket #${editingGrievance.referenceId}`);
+      setEditingGrievance(null);
+    } catch (err) {
+      console.error('Failed to save grievance resolution:', err);
+      showNotification('Failed to save resolution to Firebase.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string, refId: string) => {
+    if (confirm(`Are you sure you want to delete grievance ticket ${refId}? This action is irreversible.`)) {
+      try {
+        await deleteGrievance(id);
+        showNotification(`Deleted ticket #${refId}`);
+        if (viewingGrievance?.id === id) setViewingGrievance(null);
+        if (editingGrievance?.id === id) setEditingGrievance(null);
+      } catch (err) {
+        console.error('Failed to delete grievance:', err);
+        showNotification('Failed to delete grievance ticket.');
+      }
+    }
+  };
+
+  const handleResolutionImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditingGrievance(prev => prev ? {
+          ...prev,
+          resolutionImageUrl: reader.result as string,
+          resolutionAttachmentName: file.name
+        } : null);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -68,7 +143,7 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
               Grievance & Redressal Desk
             </h3>
             <p className="text-xs text-slate-400 mt-1">
-              Review submitted student and scholar grievances, track resolution milestones, and access attached evidence.
+              Review submitted student and scholar grievances, update status, add resolution notes and photos, or dispatch committee outcomes.
             </p>
           </div>
         </div>
@@ -79,7 +154,7 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by ticket #, student name, subject..."
+              placeholder="Search by ticket #, student name, email, subject..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-xl bg-black/30 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
@@ -136,6 +211,12 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
                     }`}>
                       {g.status}
                     </span>
+                    {g.resolutionNotes && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                        <Check className="w-3 h-3" />
+                        Resolution Logged
+                      </span>
+                    )}
                   </div>
 
                   <h4 className="text-sm font-bold text-white tracking-tight">
@@ -150,6 +231,10 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
                     <span className="flex items-center gap-1 text-slate-300">
                       <User className="w-3 h-3 text-slate-400" />
                       {g.name}
+                    </span>
+                    <span className="flex items-center gap-1 text-slate-400">
+                      <Mail className="w-3 h-3 text-slate-500" />
+                      {g.email}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3 text-slate-500" />
@@ -182,6 +267,22 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
                   >
                     <Eye className="w-4 h-4" />
                   </button>
+
+                  <button
+                    onClick={() => handleOpenEdit(g)}
+                    className="p-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 hover:text-blue-100 transition-colors cursor-pointer"
+                    title="Edit Resolution & Details"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => handleDelete(g.id, g.referenceId)}
+                    className="p-2 rounded-xl bg-rose-600/10 hover:bg-rose-600/30 text-rose-400 hover:text-rose-200 transition-colors cursor-pointer"
+                    title="Delete Ticket"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             );
@@ -192,7 +293,7 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
       {/* VIEW MODAL */}
       {viewingGrievance && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-xl rounded-2xl bg-slate-900 border border-white/20 p-6 shadow-2xl space-y-4 text-slate-100">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-white/20 p-6 shadow-2xl space-y-4 text-slate-100">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
               <div>
                 <span className="font-mono text-xs font-bold text-blue-400 block">
@@ -246,6 +347,30 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
               </div>
             )}
 
+            {/* Resolution Display if present */}
+            {viewingGrievance.resolutionNotes && (
+              <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 space-y-2">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <span className="text-xs font-bold text-emerald-300 uppercase">Resolution Report</span>
+                </div>
+                <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line bg-black/40 p-3 rounded-lg border border-emerald-500/20">
+                  {viewingGrievance.resolutionNotes}
+                </p>
+                {viewingGrievance.resolutionImageUrl && (
+                  <div className="pt-2">
+                    <span className="text-[11px] text-slate-400 block mb-1">Verification / Evidence Photo:</span>
+                    <img 
+                      src={viewingGrievance.resolutionImageUrl} 
+                      alt="Resolution" 
+                      className="max-h-48 rounded-lg border border-emerald-500/30 object-contain bg-black/50"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="flex items-center justify-between pt-3 border-t border-white/10">
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-400">Status:</span>
@@ -260,14 +385,181 @@ export const GrievancesManager: React.FC<GrievancesManagerProps> = ({ showNotifi
                 </select>
               </div>
 
-              <button
-                onClick={() => setViewingGrievance(null)}
-                className="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer"
-              >
-                Close
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleOpenEdit(viewingGrievance)}
+                  className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Resolution</span>
+                </button>
+                <button
+                  onClick={() => setViewingGrievance(null)}
+                  className="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* EDIT / RESOLUTION MODAL */}
+      {editingGrievance && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <form
+            onSubmit={handleSaveResolution}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-blue-500/30 p-6 shadow-2xl space-y-4 text-slate-100"
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
+              <div>
+                <span className="font-mono text-xs font-bold text-blue-400 block">
+                  Edit Grievance & Resolution • #{editingGrievance.referenceId}
+                </span>
+                <h3 className="text-base font-bold text-white mt-0.5">
+                  {editingGrievance.subject}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingGrievance(null)}
+                className="p-1 rounded text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Status & Officer Assignment */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  Grievance Status
+                </label>
+                <select
+                  value={editingGrievance.status}
+                  onChange={e => setEditingGrievance(prev => prev ? { ...prev, status: e.target.value as any } : null)}
+                  className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer"
+                >
+                  <option value="Pending">Pending (Awaiting Committee)</option>
+                  <option value="Under Review">Under Review (Investigation In Progress)</option>
+                  <option value="Resolved">Resolved / Closed (Action Completed)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  Assigned Officer / Authority
+                </label>
+                <input
+                  type="text"
+                  value={editingGrievance.assignedOfficer || ''}
+                  onChange={e => setEditingGrievance(prev => prev ? { ...prev, assignedOfficer: e.target.value } : null)}
+                  placeholder="e.g., Prof. Incharge, MDRC Redressal Cell"
+                  className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            {/* Resolution Text Area */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                Resolution Notes & Official Action Taken
+              </label>
+              <textarea
+                rows={4}
+                value={editingGrievance.resolutionNotes || ''}
+                onChange={e => setEditingGrievance(prev => prev ? { ...prev, resolutionNotes: e.target.value } : null)}
+                placeholder="Detail the steps taken, findings by the committee, repair/maintenance logs, or institutional decisions provided to the applicant..."
+                className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-blue-500 resize-y"
+              ></textarea>
+              <span className="text-[11px] text-slate-400 mt-1 block">
+                This resolution statement will be viewable by the applicant when tracking their reference number.
+              </span>
+            </div>
+
+            {/* Resolution Image URL or File Upload */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                Resolution Image / Evidence URL (or upload photo)
+              </label>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={editingGrievance.resolutionImageUrl || ''}
+                  onChange={e => setEditingGrievance(prev => prev ? { ...prev, resolutionImageUrl: e.target.value } : null)}
+                  placeholder="Paste image URL (https://...) or choose file below"
+                  className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-blue-500"
+                />
+                
+                <div className="flex items-center gap-3">
+                  <label 
+                    htmlFor="resolution-img-upload"
+                    className="cursor-pointer px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition-colors"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Upload Image File</span>
+                  </label>
+                  <input
+                    id="resolution-img-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleResolutionImageUpload}
+                    className="hidden"
+                  />
+                  {editingGrievance.resolutionImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingGrievance(prev => prev ? { ...prev, resolutionImageUrl: '' } : null)}
+                      className="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                    >
+                      Clear Image
+                    </button>
+                  )}
+                </div>
+
+                {editingGrievance.resolutionImageUrl && (
+                  <div className="p-2 rounded-xl bg-black/40 border border-white/10 max-w-xs">
+                    <img 
+                      src={editingGrievance.resolutionImageUrl} 
+                      alt="Preview" 
+                      className="max-h-36 rounded-lg object-contain mx-auto"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-4 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => handleDelete(editingGrievance.id, editingGrievance.referenceId)}
+                className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Ticket</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingGrievance(null)}
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-xs font-semibold text-white flex items-center gap-1.5 shadow-lg shadow-blue-600/20 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isSaving ? 'Saving...' : 'Save Resolution'}</span>
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
     </div>

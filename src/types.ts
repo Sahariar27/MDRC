@@ -174,6 +174,11 @@ export interface GrievanceSubmission {
   attachmentName?: string;
   submittedAt: string;
   status: 'Pending' | 'Under Review' | 'Resolved';
+  resolutionNotes?: string;
+  resolutionImageUrl?: string;
+  resolutionAttachmentName?: string;
+  resolvedAt?: string;
+  assignedOfficer?: string;
 }
 
 export interface LibraryData {
