@@ -216,6 +216,13 @@ export interface EmailEntry {
   subtitle?: string;
 }
 
+export interface SocialLinks {
+  facebook?: string;
+  twitter?: string;
+  youtube?: string;
+  instagram?: string;
+}
+
 export interface SiteConfig {
   centreName: string;
   subTitle: string;
@@ -233,11 +240,13 @@ export interface SiteConfig {
   syllabusUrl?: string;
   footerText?: string;
   officeHours?: string;
+  socialLinks?: SocialLinks;
   sections?: {
     showSlider?: boolean;
     showQuickAccess?: boolean;
     showLatestNews?: boolean;
     showHeroIntro?: boolean;
+    showSocialLinks?: boolean;
   };
 }
 

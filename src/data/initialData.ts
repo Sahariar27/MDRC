@@ -62,11 +62,18 @@ export const initialSiteConfig: SiteConfig = {
     }
   ],
   syllabusUrl: "https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus",
+  socialLinks: {
+    facebook: "",
+    twitter: "",
+    youtube: "",
+    instagram: ""
+  },
   sections: {
     showHeroIntro: true,
     showSlider: true,
     showQuickAccess: true,
-    showLatestNews: true
+    showLatestNews: true,
+    showSocialLinks: true
   }
 };
 

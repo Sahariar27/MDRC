@@ -12,7 +12,11 @@ import {
   Eye,
   EyeOff,
   SlidersHorizontal,
-  Info
+  Info,
+  Share2,
+  Facebook,
+  Youtube,
+  Instagram
 } from 'lucide-react';
 
 interface GeneralSettingsManagerProps {
@@ -44,6 +48,12 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
   const [phone, setPhone] = useState(siteConfig?.officialPhone || siteConfig?.contactPhone || '+91 (369) 2268271');
   const [location, setLocation] = useState(siteConfig?.campusLocation || 'Lumami, Zunheboto District, Nagaland — 798627');
   const [footerText, setFooterText] = useState(siteConfig?.footerText || '© 2026 Multi-Disciplinary Research Centre (MDRC), Nagaland University.');
+
+  // Social Links
+  const [facebookUrl, setFacebookUrl] = useState(siteConfig?.socialLinks?.facebook || '');
+  const [twitterUrl, setTwitterUrl] = useState(siteConfig?.socialLinks?.twitter || '');
+  const [youtubeUrl, setYoutubeUrl] = useState(siteConfig?.socialLinks?.youtube || '');
+  const [instagramUrl, setInstagramUrl] = useState(siteConfig?.socialLinks?.instagram || '');
 
   // Payment Portal
   const [sbiUrl, setSbiUrl] = useState(paymentPortal?.portalUrl || paymentPortal?.sbiCollectUrl || '');
@@ -82,6 +92,10 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
       setPhone(siteConfig.officialPhone || siteConfig.contactPhone || '+91 (369) 2268271');
       setLocation(siteConfig.campusLocation || 'Lumami, Zunheboto District, Nagaland — 798627');
       setFooterText(siteConfig.footerText || '© 2026 Multi-Disciplinary Research Centre (MDRC), Nagaland University.');
+      setFacebookUrl(siteConfig.socialLinks?.facebook || '');
+      setTwitterUrl(siteConfig.socialLinks?.twitter || '');
+      setYoutubeUrl(siteConfig.socialLinks?.youtube || '');
+      setInstagramUrl(siteConfig.socialLinks?.instagram || '');
     }
   }, [siteConfig]);
 
@@ -114,7 +128,8 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
     showHeroIntro: true,
     showSlider: true,
     showQuickAccess: true,
-    showLatestNews: true
+    showLatestNews: true,
+    showSocialLinks: true
   };
 
   const handleToggleSection = async (key: keyof typeof currentSections) => {
@@ -129,6 +144,24 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
     } catch (err) {
       console.error('Failed to toggle section:', err);
       showNotification('Failed to update section visibility in Firebase.');
+    }
+  };
+
+  const handleSaveSocial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await updateSiteConfig({
+        socialLinks: {
+          facebook: facebookUrl.trim(),
+          twitter: twitterUrl.trim(),
+          youtube: youtubeUrl.trim(),
+          instagram: instagramUrl.trim()
+        }
+      });
+      showNotification('Official social media links updated successfully.');
+    } catch (err) {
+      console.error('Failed to save social links:', err);
+      showNotification('Failed to update social links in Firebase.');
     }
   };
 
@@ -366,7 +399,7 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           <button
             onClick={() => handleToggleSection('showHeroIntro')}
             className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between h-28 cursor-pointer ${
@@ -434,10 +467,121 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
               {currentSections.showLatestNews ? 'Enabled on Homepage' : 'Hidden'}
             </span>
           </button>
+
+          <button
+            onClick={() => handleToggleSection('showSocialLinks')}
+            className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between h-28 cursor-pointer ${
+              currentSections.showSocialLinks !== false
+                ? 'bg-blue-600/20 border-blue-500/40 text-white'
+                : 'bg-black/30 border-white/10 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Social Links Bar</span>
+              {currentSections.showSocialLinks !== false ? <Eye className="w-4 h-4 text-blue-400" /> : <EyeOff className="w-4 h-4 text-slate-500" />}
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {currentSections.showSocialLinks !== false ? 'Enabled on Homepage' : 'Hidden'}
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* 4. Payment Portal & Fee Gateway */}
+      {/* 4. Official Social Media Channels & Links */}
+      <form onSubmit={handleSaveSocial} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-5">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+          <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <Share2 className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+              Public Presence &amp; Outreach
+            </span>
+            <h3 className="text-lg font-bold text-white">
+              Official Social Media Links (Main Page "SOCIAL" Section)
+            </h3>
+          </div>
+        </div>
+
+        <p className="text-xs text-slate-300 leading-relaxed">
+          Configure the official destination URLs for the circular social buttons on the main page (Facebook, X, YouTube, Instagram). You can leave them blank or update them anytime:
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-slate-300 flex items-center gap-2 mb-1.5">
+              <Facebook className="w-4 h-4 text-blue-400" />
+              <span>Facebook Page URL</span>
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. https://facebook.com/mdrcnagaland (leave blank if none)"
+              value={facebookUrl}
+              onChange={e => setFacebookUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 flex items-center gap-2 mb-1.5">
+              <span className="font-mono font-bold text-sm text-slate-200 leading-none">𝕏</span>
+              <span>X (formerly Twitter) Profile URL</span>
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. https://x.com/mdrcnagaland (leave blank if none)"
+              value={twitterUrl}
+              onChange={e => setTwitterUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 flex items-center gap-2 mb-1.5">
+              <Youtube className="w-4 h-4 text-red-400" />
+              <span>YouTube Channel URL</span>
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. https://youtube.com/@mdrcnagaland (leave blank if none)"
+              value={youtubeUrl}
+              onChange={e => setYoutubeUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-300 flex items-center gap-2 mb-1.5">
+              <Instagram className="w-4 h-4 text-pink-400" />
+              <span>Instagram Profile URL</span>
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. https://instagram.com/mdrcnagaland (leave blank if none)"
+              value={instagramUrl}
+              onChange={e => setInstagramUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+          <span className="text-[11px] text-slate-400">
+            {(!facebookUrl && !twitterUrl && !youtubeUrl && !instagramUrl) 
+              ? "All links are currently blank. Visitors clicking the circular icons will not be redirected away."
+              : "Configured links will open in a new tab when clicked by visitors."}
+          </span>
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/30 flex items-center justify-center gap-1.5 cursor-pointer flex-shrink-0"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Save Social Media Links</span>
+          </button>
+        </div>
+      </form>
+
+      {/* 5. Payment Portal & Fee Gateway */}
       <form onSubmit={handleSavePayment} className="p-6 rounded-2xl bg-slate-900/60 border border-white/[0.08] shadow-xl space-y-4">
         <div className="flex items-center gap-3 pb-3 border-b border-white/10">
           <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">

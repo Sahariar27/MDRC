@@ -10,6 +10,7 @@ import { HeroIntro } from './components/HeroIntro';
 import { ImageSlider } from './components/ImageSlider';
 import { QuickAccess } from './components/QuickAccess';
 import { LatestNews } from './components/LatestNews';
+import { SocialLinksSection } from './components/SocialLinksSection';
 import { Footer } from './components/Footer';
 
 import { CoordinatorView } from './components/views/CoordinatorView';
@@ -90,6 +91,9 @@ const AppContent: React.FC = () => {
 
             {/* SECTION 6: LATEST NEWS (01, 02, 03... SERIAL-WISE) */}
             {siteConfig.sections?.showLatestNews !== false && <LatestNews />}
+
+            {/* SECTION 7: OFFICIAL SOCIAL CHANNELS */}
+            {siteConfig.sections?.showSocialLinks !== false && <SocialLinksSection />}
           </>
         )}
 
