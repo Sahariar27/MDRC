@@ -120,6 +120,8 @@ interface DataContextType {
   setIsMenuOpen: (open: boolean) => void;
   isFirebaseConnected: boolean;
   isLoadingData: boolean;
+  isInitialLoading: boolean;
+  hasLocalCache: boolean;
   syncStatus: string;
 }
 
@@ -174,12 +176,24 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(true);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
+  const [hasLocalCache, setHasLocalCache] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && !!localStorage.getItem('mdrc_store_siteConfig');
+    } catch {
+      return false;
+    }
+  });
   const [syncStatus, setSyncStatus] = useState<string>('Live with Firestore');
 
   // Real-time listener to Firestore & cross-tab sync
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     let channel: BroadcastChannel | null = null;
+
+    // Safety timeout: ensure loading screen dismisses even under extreme network latency
+    const safetyTimeout = setTimeout(() => {
+      setIsLoadingData(false);
+    }, 2000);
 
     // Listen to BroadcastChannel for instant cross-tab synchronization
     try {
@@ -217,6 +231,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         // Setup real-time listener for instant bidirectional sync
         unsubscribe = onSnapshot(docRef, async (snap) => {
+          clearTimeout(safetyTimeout);
           if (snap.exists()) {
             const data = snap.data();
             if (data.siteConfig) { setSiteConfig(data.siteConfig); setCachedState('siteConfig', data.siteConfig); }
@@ -237,6 +252,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (data.galleryItems) { setGalleryItems(data.galleryItems); setCachedState('galleryItems', data.galleryItems); }
             if (data.downloads) { setDownloads(data.downloads); setCachedState('downloads', data.downloads); }
 
+            setHasLocalCache(true);
             setIsFirebaseConnected(true);
             setIsLoadingData(false);
             setSyncStatus('Live with Firestore');
@@ -267,9 +283,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             } catch (seedErr) {
               console.warn('Initial seed note:', seedErr);
             }
+            setHasLocalCache(true);
             setIsLoadingData(false);
           }
         }, (err) => {
+          clearTimeout(safetyTimeout);
           console.warn('Firestore real-time connection state:', err);
           setIsFirebaseConnected(true);
           setIsLoadingData(false);
@@ -277,6 +295,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
 
       } catch (err) {
+        clearTimeout(safetyTimeout);
         console.warn('Firestore initial setup notice:', err);
         setIsFirebaseConnected(true);
         setIsLoadingData(false);
@@ -287,6 +306,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setupFirestoreSync();
 
     return () => {
+      clearTimeout(safetyTimeout);
       if (unsubscribe) unsubscribe();
       if (channel) {
         try { channel.close(); } catch (e) {}
@@ -750,6 +770,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsMenuOpen,
         isFirebaseConnected,
         isLoadingData,
+        isInitialLoading: isLoadingData && !hasLocalCache,
+        hasLocalCache,
         syncStatus
       }}
     >
