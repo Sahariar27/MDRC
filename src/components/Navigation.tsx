@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 export const Navigation: React.FC = () => {
-  const { isMenuOpen, setIsMenuOpen, activeView, setActiveView, setAcademicTab, paymentPortal, siteConfig } = useData();
+  const { isMenuOpen, setIsMenuOpen, activeView, navigateTo, navigateBack, setAcademicTab, paymentPortal, siteConfig } = useData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -49,14 +49,11 @@ export const Navigation: React.FC = () => {
   }, [isMenuOpen]);
 
   const handleNavClick = (view: ActiveView, tab?: string) => {
-    setActiveView(view);
-    if (tab) {
-      setAcademicTab(tab);
-    } else if (view === 'academics') {
-      setAcademicTab('all');
+    if (view === 'home') {
+      navigateBack();
+    } else {
+      navigateTo(view, tab);
     }
-    setIsMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navCategories = [

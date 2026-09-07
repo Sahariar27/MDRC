@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode, useCallback } from 'react';
 import {
   SliderImage,
   NewsItem,
@@ -113,6 +113,8 @@ interface DataContextType {
   deleteGrievance: (id: string) => Promise<void>;
   activeView: ActiveView;
   setActiveView: (view: ActiveView) => void;
+  navigateTo: (view: ActiveView, tab?: string, sourceElementId?: string) => void;
+  navigateBack: () => void;
   academicTab: string;
   setAcademicTab: (tab: string) => void;
   selectedNewsItem: NewsItem | null;
@@ -172,10 +174,79 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(() => getCachedState('galleryItems', initialGalleryItems));
   const [downloads, setDownloads] = useState<DownloadDocument[]>(() => getCachedState('downloads', initialDownloads));
 
-  const [activeView, setActiveView] = useState<ActiveView>('home');
+  const [activeView, setActiveViewRaw] = useState<ActiveView>('home');
   const [academicTab, setAcademicTab] = useState<string>('all');
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Scroll restoration tracking refs
+  const savedHomeScrollYRef = useRef<number>(0);
+  const savedSourceElementIdRef = useRef<string | null>(null);
+  const shouldRestoreScrollRef = useRef<boolean>(false);
+
+  // Navigate to any view while automatically recording scroll position if leaving home
+  const navigateTo = useCallback((view: ActiveView, tab?: string, sourceElementId?: string) => {
+    if (activeView === 'home') {
+      savedHomeScrollYRef.current = window.scrollY;
+      savedSourceElementIdRef.current = sourceElementId || null;
+    }
+    if (tab) {
+      setAcademicTab(tab);
+    }
+    setActiveViewRaw(view);
+    setIsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeView]);
+
+  // Navigate back to home and restore previous scroll position
+  const navigateBack = useCallback(() => {
+    shouldRestoreScrollRef.current = true;
+    setActiveViewRaw('home');
+    setIsMenuOpen(false);
+  }, []);
+
+  // Standard setActiveView wrapper with intelligent scroll tracking
+  const setActiveView = useCallback((view: ActiveView) => {
+    if (view === 'home') {
+      if (activeView !== 'home') {
+        shouldRestoreScrollRef.current = true;
+      }
+    } else {
+      if (activeView === 'home') {
+        savedHomeScrollYRef.current = window.scrollY;
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    setActiveViewRaw(view);
+  }, [activeView]);
+
+  // Restore scroll position when returning to home view
+  useEffect(() => {
+    if (activeView === 'home' && shouldRestoreScrollRef.current) {
+      shouldRestoreScrollRef.current = false;
+      const targetY = savedHomeScrollYRef.current;
+      const sourceId = savedSourceElementIdRef.current;
+
+      const performScroll = () => {
+        if (sourceId) {
+          const el = document.getElementById(sourceId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+        if (targetY > 0) {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      };
+
+      requestAnimationFrame(() => {
+        performScroll();
+        setTimeout(performScroll, 60);
+        setTimeout(performScroll, 160);
+      });
+    }
+  }, [activeView]);
   const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(true);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
   const [hasLocalCache, setHasLocalCache] = useState<boolean>(() => {
@@ -809,6 +880,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         deleteGrievance,
         activeView,
         setActiveView,
+        navigateTo,
+        navigateBack,
         academicTab,
         setAcademicTab,
         selectedNewsItem,

@@ -24,7 +24,7 @@ interface SubjectSyllabus {
 }
 
 export const SyllabusView: React.FC = () => {
-  const { setActiveView, siteConfig } = useData();
+  const { navigateBack, siteConfig } = useData();
   const [searchQuery, setSearchQuery] = useState('');
 
   const subjects: SubjectSyllabus[] = [
@@ -101,10 +101,7 @@ export const SyllabusView: React.FC = () => {
       {/* Back Button */}
       <button
         id="btn-back-home-syllabus"
-        onClick={() => {
-          setActiveView('home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onClick={navigateBack}
         className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white mb-6 px-3.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer"
       >
         <ArrowLeft className="w-3.5 h-3.5" />

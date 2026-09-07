@@ -3,17 +3,14 @@ import { useData } from '../../context/DataContext';
 import { ArrowLeft, CreditCard, ExternalLink, ShieldCheck } from 'lucide-react';
 
 export const PaymentPortalView: React.FC = () => {
-  const { paymentPortal, setActiveView } = useData();
+  const { paymentPortal, navigateBack } = useData();
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
       {/* Back Button */}
       <button
-        onClick={() => {
-          setActiveView('home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white mb-6 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] transition-colors"
+        onClick={navigateBack}
+        className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white mb-6 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Back to Home</span>

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export const QuickAccess: React.FC = () => {
-  const { setActiveView, setAcademicTab } = useData();
+  const { navigateTo } = useData();
 
   // Exactly 7 items requested
   const quickItems = [
@@ -22,70 +22,49 @@ export const QuickAccess: React.FC = () => {
       title: 'Coordinator Desk',
       description: 'Official message & leadership profile',
       icon: <Building2 className="w-5 h-5 text-blue-400" />,
-      action: () => {
-        setActiveView('coordinator');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      action: () => navigateTo('coordinator', undefined, 'qa-coordinator')
     },
     {
       id: 'qa-academics',
       title: 'Undergraduate Programmes',
       description: 'B.Sc. across all 5 science disciplines',
       icon: <GraduationCap className="w-5 h-5 text-emerald-400" />,
-      action: () => {
-        setActiveView('undergraduate');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      action: () => navigateTo('undergraduate', undefined, 'qa-academics')
     },
     {
       id: 'qa-forms',
       title: 'Forms',
       description: 'Official university & institutional forms',
       icon: <FileText className="w-5 h-5 text-cyan-400" />,
-      action: () => {
-        setActiveView('downloads');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      action: () => navigateTo('downloads', undefined, 'qa-forms')
     },
     {
       id: 'qa-faculty',
       title: 'Know Your Faculties',
       description: 'Faculty profiles, expertise & academic directories',
       icon: <Users className="w-5 h-5 text-indigo-400" />,
-      action: () => {
-        setActiveView('faculty');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      action: () => navigateTo('faculty', undefined, 'qa-faculty')
     },
     {
       id: 'qa-admissions',
       title: 'Admissions & Eligibility',
       description: 'Seat intake & qualification guidelines',
       icon: <FileText className="w-5 h-5 text-rose-400" />,
-      action: () => {
-        setActiveView('admissions');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      action: () => navigateTo('admissions', undefined, 'qa-admissions')
     },
     {
       id: 'qa-downloads',
       title: 'Syllabus',
       description: 'Departmental syllabus & NEP curriculum',
       icon: <FolderDown className="w-5 h-5 text-amber-400" />,
-      action: () => {
-        setActiveView('syllabus');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      action: () => navigateTo('syllabus', undefined, 'qa-downloads')
     },
     {
       id: 'qa-payment',
       title: 'Fee Payment Portal',
       description: 'Official university fee & dues gateway',
       icon: <CreditCard className="w-5 h-5 text-emerald-300" />,
-      action: () => {
-        setActiveView('payment-portal');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
+      action: () => navigateTo('payment-portal', undefined, 'qa-payment'),
       isHighlight: true
     }
   ];
