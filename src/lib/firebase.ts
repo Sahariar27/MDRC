@@ -27,11 +27,12 @@ const databaseId =
     ? config.firestoreDatabaseId
     : undefined;
 
-// Initialize Firestore with robust persistence and connection options
+// Initialize Firestore with robust persistence and iframe-compatible settings
 let firestoreDb;
 try {
   const firestoreSettings = {
     ignoreUndefinedProperties: true,
+    experimentalForceLongPolling: true,
     localCache: persistentLocalCache({
       tabManager: persistentMultipleTabManager()
     })

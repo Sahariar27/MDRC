@@ -70,8 +70,8 @@ export const QuickAccess: React.FC = () => {
     },
     {
       id: 'qa-downloads',
-      title: 'Syllabi & Documents',
-      description: 'FYUGP syllabus repository & downloads',
+      title: 'Syllabus',
+      description: 'Departmental syllabus & NEP curriculum',
       icon: <FolderDown className="w-5 h-5 text-amber-400" />,
       action: () => {
         setActiveView('syllabus');
