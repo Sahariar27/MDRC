@@ -30,11 +30,10 @@ export const QuickAccess: React.FC = () => {
     {
       id: 'qa-academics',
       title: 'Undergraduate Programmes',
-      description: 'B.Sc. Honours & Research curriculum',
+      description: 'B.Sc. across all 5 science disciplines',
       icon: <GraduationCap className="w-5 h-5 text-emerald-400" />,
       action: () => {
-        setActiveView('academics');
-        setAcademicTab('programmes');
+        setActiveView('undergraduate');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },

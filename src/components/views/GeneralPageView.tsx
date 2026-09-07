@@ -251,15 +251,12 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType, view
           {current.sections.map((sec, idx) => (
             <div
               key={idx}
-              className="p-6 rounded-2xl bg-slate-900/40 border border-white/[0.08] hover:border-white/[0.12] transition-all shadow-lg"
+              className="p-5 rounded-2xl bg-slate-900/40 border border-white/[0.08] hover:border-white/[0.12] transition-all shadow-lg"
             >
-              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-2 flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
                 {sec.title}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pl-3.5 border-l border-white/10">
-                {sec.desc}
-              </p>
             </div>
           ))}
         </div>

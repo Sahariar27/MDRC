@@ -20,6 +20,7 @@ import { PaymentPortalView } from './components/views/PaymentPortalView';
 import { DepartmentsView } from './components/views/DepartmentsView';
 import { SyllabusView } from './components/views/SyllabusView';
 import { AcademicsView } from './components/views/AcademicsView';
+import { UndergraduateView } from './components/views/UndergraduateView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
@@ -88,6 +89,7 @@ const AppContent: React.FC = () => {
         {activeView === 'payment-portal' && <PaymentPortalView />}
         {activeView === 'departments' && <DepartmentsView />}
         {activeView === 'syllabus' && <SyllabusView />}
+        {activeView === 'undergraduate' && <UndergraduateView />}
         {activeView === 'academics' && <AcademicsView />}
         
         {/* Generic standard institutional views */}

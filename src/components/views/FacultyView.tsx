@@ -254,12 +254,6 @@ export const FacultyView: React.FC = () => {
                     </span>
                   </div>
 
-                  {faculty.specialisation && (
-                    <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                      {faculty.specialisation}
-                    </p>
-                  )}
-
                   {/* Email & Phone */}
                   <div className="pt-2 space-y-1">
                     {faculty.email && (

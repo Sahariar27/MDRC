@@ -224,6 +224,7 @@ export type ActiveView =
   | 'grievances'
   | 'syllabus'
   | 'departments'
+  | 'undergraduate'
   | 'library'
   | 'payment-portal'
   | 'academics'

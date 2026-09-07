@@ -78,7 +78,7 @@ export const Navigation: React.FC = () => {
       title: 'ACADEMICS',
       icon: <GraduationCap className="w-4 h-4 text-emerald-400" />,
       items: [
-        { label: 'Undergraduate Programmes', action: () => handleNavClick('academics', 'programmes') },
+        { label: 'Undergraduate Programmes', action: () => handleNavClick('undergraduate') },
         { label: 'B.Sc. (Honours)', action: () => handleNavClick('academics', 'bsc-honours') },
         { label: 'B.Sc. (Honours with Research)', action: () => handleNavClick('academics', 'bsc-research') },
         { label: 'Academic Structure & Exit Options', action: () => handleNavClick('academics', 'exit-options') },
