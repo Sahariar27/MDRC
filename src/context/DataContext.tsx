@@ -117,6 +117,8 @@ interface DataContextType {
   navigateBack: () => void;
   academicTab: string;
   setAcademicTab: (tab: string) => void;
+  selectedDepartment: string;
+  setSelectedDepartment: (dept: string) => void;
   selectedNewsItem: NewsItem | null;
   setSelectedNewsItem: (item: NewsItem | null) => void;
   resetAllToDefault: () => Promise<void>;
@@ -176,6 +178,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const [activeView, setActiveViewRaw] = useState<ActiveView>('home');
   const [academicTab, setAcademicTab] = useState<string>('all');
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('Chemistry');
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -192,6 +195,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     if (tab) {
       setAcademicTab(tab);
+      if (view === 'departments') {
+        setSelectedDepartment(tab);
+      }
     }
     setActiveViewRaw(view);
     setIsMenuOpen(false);
@@ -378,18 +384,24 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           }
         }, (err) => {
           clearTimeout(safetyTimeout);
-          console.warn('Firestore real-time connection state:', err);
-          setIsFirebaseConnected(true);
+          // Graceful handling of transient offline/unavailable network states
+          setIsFirebaseConnected(false);
           finishLoading(true);
-          setSyncStatus('Live Sync Active');
+          setSyncStatus('Operating in Offline / Cached Mode');
+
+          // Schedule reconnection attempt after brief delay
+          setTimeout(() => {
+            if (!unsubscribe) {
+              setupFirestoreSync();
+            }
+          }, 5000);
         });
 
       } catch (err) {
         clearTimeout(safetyTimeout);
-        console.warn('Firestore initial setup notice:', err);
-        setIsFirebaseConnected(true);
+        setIsFirebaseConnected(false);
         finishLoading(true);
-        setSyncStatus('Live Sync Active');
+        setSyncStatus('Operating in Offline / Cached Mode');
       }
     };
 
@@ -884,6 +896,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         navigateBack,
         academicTab,
         setAcademicTab,
+        selectedDepartment,
+        setSelectedDepartment,
         selectedNewsItem,
         setSelectedNewsItem,
         resetAllToDefault,

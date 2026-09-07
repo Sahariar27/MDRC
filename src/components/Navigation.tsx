@@ -89,9 +89,6 @@ export const Navigation: React.FC = () => {
       items: [
         { label: 'Coordinator', action: () => handleNavClick('coordinator') },
         { label: 'Teaching Faculty', action: () => handleNavClick('faculty') },
-        { label: 'Research Staff', action: () => handleNavClick('faculty') },
-        { label: 'Administrative Staff', action: () => handleNavClick('faculty') },
-        { label: 'Technical Staff', action: () => handleNavClick('faculty') },
       ]
     },
     {
@@ -99,12 +96,11 @@ export const Navigation: React.FC = () => {
       title: 'DEPARTMENTS & DISCIPLINES',
       icon: <Layers className="w-4 h-4 text-purple-400" />,
       items: [
-        { label: 'Botany', action: () => handleNavClick('departments') },
-        { label: 'Chemistry', action: () => handleNavClick('departments') },
-        { label: 'Mathematics', action: () => handleNavClick('departments') },
-        { label: 'Physics', action: () => handleNavClick('departments') },
-        { label: 'Zoology', action: () => handleNavClick('departments') },
-        { label: 'Interdisciplinary Labs', action: () => handleNavClick('departments') },
+        { label: 'Botany', action: () => handleNavClick('departments', 'Botany') },
+        { label: 'Chemistry', action: () => handleNavClick('departments', 'Chemistry') },
+        { label: 'Mathematics', action: () => handleNavClick('departments', 'Mathematics') },
+        { label: 'Physics', action: () => handleNavClick('departments', 'Physics') },
+        { label: 'Zoology', action: () => handleNavClick('departments', 'Zoology') },
       ]
     },
     {

@@ -25,12 +25,13 @@ const databaseId =
     ? config.firestoreDatabaseId
     : undefined;
 
-// Initialize Firestore with resilient auto-detect polling and undefined property handling
+// Initialize Firestore with resilient long-polling and undefined property handling
 let firestoreDb;
 try {
   const firestoreSettings = {
     ignoreUndefinedProperties: true,
-    experimentalAutoDetectLongPolling: true
+    experimentalForceLongPolling: true,
+    useFetchStreams: false
   };
 
   firestoreDb = databaseId 
