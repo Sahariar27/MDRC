@@ -201,16 +201,35 @@ export interface PaymentPortalData {
   helpline?: string;
 }
 
+export interface ContactEntry {
+  id: string;
+  role: string;
+  phone: string;
+  subtitle?: string;
+  category?: string;
+}
+
+export interface EmailEntry {
+  id: string;
+  label: string;
+  email: string;
+  subtitle?: string;
+}
+
 export interface SiteConfig {
   centreName: string;
   subTitle: string;
   universityName: string;
   universityUrl: string;
+  universityGenesisUrl?: string;
   aboutP1: string;
   aboutP2: string;
   officialEmail: string;
   officialPhone: string;
   campusLocation: string;
+  campusAddress?: string;
+  contactsList?: ContactEntry[];
+  emailsList?: EmailEntry[];
   syllabusUrl?: string;
   footerText?: string;
   officeHours?: string;

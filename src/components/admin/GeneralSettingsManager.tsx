@@ -168,6 +168,7 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
         officialEmail: email.trim(),
         officialPhone: phone.trim(),
         campusLocation: location.trim(),
+        campusAddress: location.trim(),
         footerText: footerText.trim()
       });
       showNotification('Contact & Footer information updated.');

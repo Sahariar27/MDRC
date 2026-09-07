@@ -24,11 +24,43 @@ export const initialSiteConfig: SiteConfig = {
   subTitle: "MULTI-DISCIPLINARY RESEARCH CENTRE",
   universityName: "NAGALAND UNIVERSITY",
   universityUrl: "https://nagalanduniversity.ac.in/about/genesis",
+  universityGenesisUrl: "https://nagalanduniversity.ac.in/about/genesis",
   aboutP1: "The Multidisciplinary Research Centre (MDRC) serves as a dynamic environment for fostering progress in research, innovation, product development, and the practical application of science and technology.",
   aboutP2: "The MDRC has been established with an aim for Multidisciplinary collaboration among faculty and students which can lead to innovative research breakthrough. It also aims to bridge the gap between research and practical application by actively engaging in cutting-edge research and development endeavour.",
   officialEmail: "mdrc@nagalanduniversity.ac.in",
   officialPhone: "+91 9170707089",
   campusLocation: "Nagaland University, Headquarters: Lumami, Zunheboto District, Nagaland — 798627, India",
+  campusAddress: "MDRC Building , Nagaland University, Headquarters: Lumami, Zunheboto District, Nagaland — 798627, India",
+  contactsList: [
+    {
+      id: "c-rep",
+      role: "Student Representative",
+      phone: "+91 7047020490",
+      subtitle: "Student Leadership",
+      category: "student"
+    },
+    {
+      id: "c-inch",
+      role: "Centre Incharge / Co-ordinator",
+      phone: "+91 9170707089",
+      subtitle: "Centre Leadership",
+      category: "coordinator"
+    }
+  ],
+  emailsList: [
+    {
+      id: "e-off",
+      label: "Official Mail",
+      email: "mdrc@nagalanduniversity.ac.in",
+      subtitle: "Institutional"
+    },
+    {
+      id: "e-oth",
+      label: "Other Mail",
+      email: "contact@mdrc.in",
+      subtitle: "General Inquiries"
+    }
+  ],
   syllabusUrl: "https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus",
   sections: {
     showHeroIntro: true,

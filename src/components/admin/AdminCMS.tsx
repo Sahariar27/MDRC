@@ -12,6 +12,7 @@ import {
   BookOpen,
   GraduationCap,
   Download,
+  Phone,
   Settings,
   AlertCircle,
   RefreshCw,
@@ -34,6 +35,7 @@ import { DepartmentsManager } from './DepartmentsManager';
 import { AcademicsManager } from './AcademicsManager';
 import { AdmissionsResearchManager } from './AdmissionsResearchManager';
 import { DownloadsGalleryManager } from './DownloadsGalleryManager';
+import { ContactsManager } from './ContactsManager';
 import { GeneralSettingsManager } from './GeneralSettingsManager';
 import { GrievancesManager } from './GrievancesManager';
 
@@ -51,6 +53,7 @@ export const AdminCMS: React.FC = () => {
     downloads,
     galleryItems,
     grievances,
+    siteConfig,
     resetAllToDefault,
     setActiveView,
     isFirebaseConnected,
@@ -76,6 +79,7 @@ export const AdminCMS: React.FC = () => {
     | 'academics'
     | 'admissions'
     | 'downloads'
+    | 'contacts'
     | 'general'
     | 'grievances';
 
@@ -215,6 +219,7 @@ export const AdminCMS: React.FC = () => {
     { id: 'academics', label: 'Syllabus & Calendar', icon: BookOpen, count: syllabusDocs.length },
     { id: 'admissions', label: 'Admissions & Research', icon: GraduationCap, count: admissions.length + researchProjects.length },
     { id: 'downloads', label: 'Downloads & Gallery', icon: Download, count: downloads.length + galleryItems.length },
+    { id: 'contacts', label: 'Contacts & Address', icon: Phone, count: (siteConfig.contactsList?.length || 2) + (siteConfig.emailsList?.length || 2) },
     { id: 'general', label: 'General & Settings', icon: Settings },
     { id: 'grievances', label: 'Grievance Desk', icon: AlertCircle, count: grievances.filter(g => g.status !== 'resolved').length }
   ];
@@ -362,6 +367,10 @@ export const AdminCMS: React.FC = () => {
 
         {activeTab === 'downloads' && (
           <DownloadsGalleryManager showNotification={showNotification} />
+        )}
+
+        {activeTab === 'contacts' && (
+          <ContactsManager showNotification={showNotification} />
         )}
 
         {activeTab === 'general' && (

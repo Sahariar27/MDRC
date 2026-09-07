@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
+import { initialSiteConfig } from '../../data/initialData';
+import { ContactEntry, EmailEntry } from '../../types';
 import { ArrowLeft, Phone, Mail, MapPin, User, Copy, Check, ShieldCheck } from 'lucide-react';
 
 interface ContactViewProps {
@@ -10,11 +12,24 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
   const { navigateBack, siteConfig, coordinator } = useData();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const studentRepPhone = "+91 7047020490";
-  const centreInchargePhone = coordinator?.contact || siteConfig?.officialPhone || "+91 9170707089";
-  const officialMail = "mdrc@nagalanduniversity.ac.in";
-  const otherMail = "contact@mdrc.in";
-  const campusAddress = "MDRC Building , Nagaland University, Headquarters: Lumami, Zunheboto District, Nagaland — 798627, India";
+  // Dynamic Contact Numbers
+  const contacts: ContactEntry[] = siteConfig?.contactsList && siteConfig.contactsList.length > 0
+    ? siteConfig.contactsList
+    : initialSiteConfig.contactsList || [
+        { id: 'c-rep', role: 'Student Representative', phone: '+91 7047020490', subtitle: 'Student Leadership', category: 'student' },
+        { id: 'c-inch', role: 'Centre Incharge / Co-ordinator', phone: coordinator?.contact || siteConfig?.officialPhone || '+91 9170707089', subtitle: 'Centre Leadership', category: 'coordinator' }
+      ];
+
+  // Dynamic Email IDs
+  const emails: EmailEntry[] = siteConfig?.emailsList && siteConfig.emailsList.length > 0
+    ? siteConfig.emailsList
+    : initialSiteConfig.emailsList || [
+        { id: 'e-off', label: 'Official Mail', email: siteConfig?.officialEmail || 'mdrc@nagalanduniversity.ac.in', subtitle: 'Institutional' },
+        { id: 'e-oth', label: 'Other Mail', email: 'contact@mdrc.in', subtitle: 'General Inquiries' }
+      ];
+
+  // Dynamic Campus Address
+  const campusAddress = siteConfig?.campusAddress || siteConfig?.campusLocation || initialSiteConfig.campusAddress || "MDRC Building , Nagaland University, Headquarters: Lumami, Zunheboto District, Nagaland — 798627, India";
 
   const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
@@ -109,69 +124,45 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
 
         {/* Contacts Grid Only */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Student Representative */}
-          <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-teal-500/30 transition-all">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                <User className="w-5 h-5" />
+          {contacts.map((contact, idx) => (
+            <div
+              key={contact.id || idx}
+              className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-teal-500/30 transition-all"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400">
+                  {idx % 2 === 0 ? <User className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold text-teal-400 uppercase tracking-wider block">
+                    {contact.subtitle || 'Official Contact'}
+                  </span>
+                  <h3 className="text-base font-bold text-white">{contact.role}</h3>
+                </div>
               </div>
-              <div>
-                <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider block">
-                  Student Representative
-                </span>
-                <h3 className="text-base font-bold text-white">Student Representative</h3>
-              </div>
-            </div>
 
-            <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
-              <a
-                href={`tel:${studentRepPhone.replace(/\s+/g, '')}`}
-                className="text-sm font-semibold text-white hover:text-blue-400 transition-colors flex items-center gap-2"
-              >
-                <Phone className="w-4 h-4 text-blue-400" />
-                <span>{studentRepPhone}</span>
-              </a>
-              <button
-                onClick={() => handleCopy(studentRepPhone, 'rep')}
-                className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Copy phone number"
-              >
-                {copiedKey === 'rep' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Centre Incharge / Co-ordinator */}
-          <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-teal-500/30 transition-all">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-[11px] font-bold text-teal-400 uppercase tracking-wider block">
-                  Centre Leadership
-                </span>
-                <h3 className="text-base font-bold text-white">Centre Incharge / Co-ordinator</h3>
+              <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
+                <a
+                  href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                  className="text-sm font-semibold text-white hover:text-teal-400 transition-colors flex items-center gap-2"
+                >
+                  <Phone className="w-4 h-4 text-teal-400" />
+                  <span>{contact.phone}</span>
+                </a>
+                <button
+                  onClick={() => handleCopy(contact.phone, `ic-${contact.id || idx}`)}
+                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  title="Copy phone number"
+                >
+                  {copiedKey === `ic-${contact.id || idx}` ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
               </div>
             </div>
-
-            <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
-              <a
-                href={`tel:${centreInchargePhone.replace(/\s+/g, '')}`}
-                className="text-sm font-semibold text-white hover:text-teal-400 transition-colors flex items-center gap-2"
-              >
-                <Phone className="w-4 h-4 text-teal-400" />
-                <span>{centreInchargePhone}</span>
-              </a>
-              <button
-                onClick={() => handleCopy(centreInchargePhone, 'inch')}
-                className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Copy phone number"
-              >
-                {copiedKey === 'inch' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     );
@@ -210,69 +201,54 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Student Representative */}
-            <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-blue-500/30 transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                  <User className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider block">
-                    Student Representative
-                  </span>
-                  <h3 className="text-base font-bold text-white">Student Representative</h3>
-                </div>
-              </div>
+            {contacts.map((contact, idx) => {
+              const isEven = idx % 2 === 0;
+              const badgeColor = isEven ? 'text-blue-400' : 'text-teal-400';
+              const iconBg = isEven ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' : 'bg-teal-500/10 border-teal-500/20 text-teal-400';
+              const borderHover = isEven ? 'hover:border-blue-500/30' : 'hover:border-teal-500/30';
+              const textHover = isEven ? 'hover:text-blue-400' : 'hover:text-teal-400';
+              const phoneIconColor = isEven ? 'text-blue-400' : 'text-teal-400';
 
-              <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
-                <a
-                  href={`tel:${studentRepPhone.replace(/\s+/g, '')}`}
-                  className="text-sm font-semibold text-white hover:text-blue-400 transition-colors flex items-center gap-2"
+              return (
+                <div
+                  key={contact.id || idx}
+                  className={`p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg ${borderHover} transition-all`}
                 >
-                  <Phone className="w-4 h-4 text-blue-400" />
-                  <span>{studentRepPhone}</span>
-                </a>
-                <button
-                  onClick={() => handleCopy(studentRepPhone, 'c-rep')}
-                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
-                  title="Copy phone number"
-                >
-                  {copiedKey === 'c-rep' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${iconBg}`}>
+                      {isEven ? <User className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
+                    </div>
+                    <div>
+                      <span className={`text-[11px] font-bold ${badgeColor} uppercase tracking-wider block`}>
+                        {contact.subtitle || 'Contact Person'}
+                      </span>
+                      <h3 className="text-base font-bold text-white">{contact.role}</h3>
+                    </div>
+                  </div>
 
-            {/* Centre Incharge / Co-ordinator */}
-            <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-teal-500/30 transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400">
-                  <ShieldCheck className="w-5 h-5" />
+                  <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
+                    <a
+                      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                      className={`text-sm font-semibold text-white ${textHover} transition-colors flex items-center gap-2`}
+                    >
+                      <Phone className={`w-4 h-4 ${phoneIconColor}`} />
+                      <span>{contact.phone}</span>
+                    </a>
+                    <button
+                      onClick={() => handleCopy(contact.phone, `main-c-${contact.id || idx}`)}
+                      className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
+                      title="Copy phone number"
+                    >
+                      {copiedKey === `main-c-${contact.id || idx}` ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[11px] font-bold text-teal-400 uppercase tracking-wider block">
-                    Centre Leadership
-                  </span>
-                  <h3 className="text-base font-bold text-white">Centre Incharge / Co-ordinator</h3>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
-                <a
-                  href={`tel:${centreInchargePhone.replace(/\s+/g, '')}`}
-                  className="text-sm font-semibold text-white hover:text-teal-400 transition-colors flex items-center gap-2"
-                >
-                  <Phone className="w-4 h-4 text-teal-400" />
-                  <span>{centreInchargePhone}</span>
-                </a>
-                <button
-                  onClick={() => handleCopy(centreInchargePhone, 'c-inch')}
-                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
-                  title="Copy phone number"
-                >
-                  {copiedKey === 'c-inch' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
 
@@ -286,69 +262,54 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Official Mail */}
-            <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-blue-500/30 transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider block">
-                    Institutional
-                  </span>
-                  <h3 className="text-base font-bold text-white">Official Mail</h3>
-                </div>
-              </div>
+            {emails.map((emailItem, idx) => {
+              const isFirst = idx === 0;
+              const badgeColor = isFirst ? 'text-blue-400' : 'text-indigo-400';
+              const iconBg = isFirst ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' : 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400';
+              const borderHover = isFirst ? 'hover:border-blue-500/30' : 'hover:border-indigo-500/30';
+              const textHover = isFirst ? 'hover:text-blue-400' : 'hover:text-indigo-400';
+              const mailIconColor = isFirst ? 'text-blue-400' : 'text-indigo-400';
 
-              <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
-                <a
-                  href={`mailto:${officialMail}`}
-                  className="text-sm font-semibold text-white hover:text-blue-400 transition-colors flex items-center gap-2 break-all"
+              return (
+                <div
+                  key={emailItem.id || idx}
+                  className={`p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg ${borderHover} transition-all`}
                 >
-                  <Mail className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                  <span className="truncate">{officialMail}</span>
-                </a>
-                <button
-                  onClick={() => handleCopy(officialMail, 'c-offmail')}
-                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer flex-shrink-0 ml-2"
-                  title="Copy email"
-                >
-                  {copiedKey === 'c-offmail' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${iconBg}`}>
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className={`text-[11px] font-bold ${badgeColor} uppercase tracking-wider block`}>
+                        {emailItem.subtitle || 'Official Mail'}
+                      </span>
+                      <h3 className="text-base font-bold text-white">{emailItem.label}</h3>
+                    </div>
+                  </div>
 
-            {/* Other Mail */}
-            <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-4 shadow-lg hover:border-blue-500/30 transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                  <Mail className="w-5 h-5" />
+                  <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
+                    <a
+                      href={`mailto:${emailItem.email}`}
+                      className={`text-sm font-semibold text-white ${textHover} transition-colors flex items-center gap-2 break-all`}
+                    >
+                      <Mail className={`w-4 h-4 ${mailIconColor} flex-shrink-0`} />
+                      <span className="truncate">{emailItem.email}</span>
+                    </a>
+                    <button
+                      onClick={() => handleCopy(emailItem.email, `main-e-${emailItem.id || idx}`)}
+                      className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer flex-shrink-0 ml-2"
+                      title="Copy email"
+                    >
+                      {copiedKey === `main-e-${emailItem.id || idx}` ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider block">
-                    General Inquiries
-                  </span>
-                  <h3 className="text-base font-bold text-white">Other Mail</h3>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-black/20 border border-white/[0.04] flex items-center justify-between">
-                <a
-                  href={`mailto:${otherMail}`}
-                  className="text-sm font-semibold text-white hover:text-indigo-400 transition-colors flex items-center gap-2 break-all"
-                >
-                  <Mail className="w-4 h-4 text-indigo-400 flex-shrink-0" />
-                  <span className="truncate">{otherMail}</span>
-                </a>
-                <button
-                  onClick={() => handleCopy(otherMail, 'c-othmail')}
-                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer flex-shrink-0 ml-2"
-                  title="Copy email"
-                >
-                  {copiedKey === 'c-othmail' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
 
@@ -379,10 +340,10 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
                 {campusAddress}
               </p>
               <button
-                onClick={() => handleCopy(campusAddress, 'c-addr')}
+                onClick={() => handleCopy(campusAddress, 'main-c-addr')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] transition-colors cursor-pointer self-start sm:self-auto flex-shrink-0"
               >
-                {copiedKey === 'c-addr' ? (
+                {copiedKey === 'main-c-addr' ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
                     <span className="text-emerald-400">Copied</span>
