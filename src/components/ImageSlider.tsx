@@ -4,7 +4,7 @@ import { useData } from '../context/DataContext';
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 
 export const ImageSlider: React.FC = () => {
-  const { sliderImages } = useData();
+  const { sliderImages, isInitialLoading } = useData();
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const touchStartX = useRef<number | null>(null);
@@ -54,6 +54,40 @@ export const ImageSlider: React.FC = () => {
     touchStartX.current = null;
     touchEndX.current = null;
   };
+
+  // Skeleton loading state for fresh browsers while fetching initial records
+  if (isInitialLoading) {
+    return (
+      <section 
+        id="section-image-slider-skeleton" 
+        className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16"
+        aria-label="Loading Campus & Laboratory Showcase"
+      >
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950/80 border border-white/[0.08] shadow-[0_12px_44px_0_rgba(0,0,0,0.6)]">
+          <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] min-h-[300px] sm:min-h-[380px] flex items-center justify-center overflow-hidden bg-slate-900/60 animate-pulse">
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] opacity-40" />
+            <div className="relative z-10 flex flex-col items-center text-center p-6">
+              <div className="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400/60 flex items-center justify-center mb-4">
+                <ImageIcon className="w-7 h-7 animate-pulse" />
+              </div>
+              <div className="h-4 w-32 bg-slate-800/80 rounded-full mb-3" />
+              <div className="h-5 w-56 bg-slate-800/60 rounded-full mb-2" />
+              <div className="h-3 w-40 bg-slate-800/40 rounded-full" />
+            </div>
+          </div>
+          <div className="px-4 sm:px-6 py-3.5 bg-slate-950/90 border-t border-white/[0.06] flex items-center justify-between gap-4">
+            <div className="h-4 w-16 bg-slate-800/60 rounded" />
+            <div className="flex space-x-2">
+              <div className="w-6 h-1.5 bg-blue-500/40 rounded-full" />
+              <div className="w-2 h-1.5 bg-slate-800 rounded-full" />
+              <div className="w-2 h-1.5 bg-slate-800 rounded-full" />
+            </div>
+            <div className="h-3 w-28 bg-slate-800/40 rounded" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (total === 0) return null;
 

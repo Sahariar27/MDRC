@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const LatestNews: React.FC = () => {
-  const { newsItems, newsList } = useData();
+  const { newsItems, newsList, isInitialLoading } = useData();
   const [activeModalItem, setActiveModalItem] = useState<NewsItem | null>(null);
 
   const rawList = Array.isArray(newsList) ? newsList : (Array.isArray(newsItems) ? newsItems : []);
@@ -66,7 +66,34 @@ export const LatestNews: React.FC = () => {
         </span>
       </div>
 
-      {sortedNews.length === 0 ? (
+      {isInitialLoading ? (
+        <div className="space-y-4" aria-label="Loading latest notices">
+          {[1, 2, 3].map((skeletonIdx) => (
+            <div
+              key={`news-skeleton-${skeletonIdx}`}
+              className="p-5 sm:p-6 rounded-2xl bg-slate-900/40 border border-white/[0.07] animate-pulse space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-5 w-10 bg-blue-500/20 rounded" />
+                  <div className="h-5 w-48 sm:w-72 bg-slate-800/80 rounded" />
+                </div>
+                {skeletonIdx === 1 && (
+                  <div className="h-6 w-24 bg-blue-500/10 rounded-full" />
+                )}
+              </div>
+              <div className="h-3 w-32 bg-slate-800/50 rounded pl-0 sm:pl-9" />
+              <div className="space-y-1.5 pl-0 sm:pl-9">
+                <div className="h-3.5 w-full bg-slate-800/40 rounded" />
+                <div className="h-3.5 w-4/5 bg-slate-800/30 rounded" />
+              </div>
+              <div className="pt-1 pl-0 sm:pl-9">
+                <div className="h-4 w-20 bg-blue-500/20 rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : sortedNews.length === 0 ? (
         <div className="p-8 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-center text-slate-400">
           <p className="text-sm">No news or notices currently published.</p>
         </div>

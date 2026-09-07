@@ -22,10 +22,9 @@ import { SyllabusView } from './components/views/SyllabusView';
 import { AcademicsView } from './components/views/AcademicsView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
-import { InstitutionalLoader } from './components/InstitutionalLoader';
 
 const AppContent: React.FC = () => {
-  const { activeView, setActiveView, siteConfig, isInitialLoading } = useData();
+  const { activeView, setActiveView, siteConfig } = useData();
 
   useEffect(() => {
     const handleUrlRoute = () => {
@@ -45,9 +44,6 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#06090e] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200 relative overflow-x-hidden font-sans">
-      {/* First-load synchronization screen for fresh browsers / devices */}
-      <InstitutionalLoader isLoading={isInitialLoading} />
-
       {/* Background Blueprint Grid Layer */}
       <div 
         className="fixed inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none -z-10" 
