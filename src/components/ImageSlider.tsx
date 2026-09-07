@@ -127,7 +127,6 @@ export const ImageSlider: React.FC = () => {
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                 </div>
               ) : (
                 /* Empty Placeholder Canvas */
