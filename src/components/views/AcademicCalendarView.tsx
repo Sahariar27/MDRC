@@ -1,6 +1,7 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
-import { ArrowLeft, Calendar, Clock, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Calendar, AlertCircle } from 'lucide-react';
+import { AnimatedClock } from '../AnimatedClock';
 
 export const AcademicCalendarView: React.FC = () => {
   const { navigateBack } = useData();
@@ -33,8 +34,8 @@ export const AcademicCalendarView: React.FC = () => {
       {/* Main Status Container */}
       <div className="p-8 sm:p-10 rounded-3xl bg-slate-900/60 border border-white/[0.08] backdrop-blur-md shadow-2xl relative overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-          <div className="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center flex-shrink-0 text-orange-400">
-            <Clock className="w-7 h-7" />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center flex-shrink-0 shadow-lg shadow-orange-500/10 relative overflow-hidden">
+            <AnimatedClock className="w-10 h-10 sm:w-11 sm:h-11" />
           </div>
 
           <div className="space-y-2">
