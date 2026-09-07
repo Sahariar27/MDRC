@@ -202,20 +202,20 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Baseline: Legal & Standards */}
-        <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-y-2 sm:gap-x-6 w-full sm:w-auto text-center sm:text-left">
             <span>© {new Date().getFullYear()} MDRC, Nagaland University. All rights reserved.</span>
-            <span className="hidden sm:inline text-slate-700">|</span>
+            <span className="hidden sm:inline text-slate-700" aria-hidden="true">|</span>
             <button 
               id="footer-btn-privacy-policy"
               onClick={() => handleLink('privacy-policy')}
-              className="hover:text-slate-200 transition-colors cursor-pointer"
+              className="hover:text-slate-200 transition-colors cursor-pointer underline-offset-4 hover:underline mx-auto sm:mx-0 py-0.5"
             >
               Privacy Policy
             </button>
           </div>
 
-          <div className="text-slate-400 font-mono text-[10px]">
+          <div className="text-slate-400 font-mono text-[10px] text-center sm:text-right w-full sm:w-auto">
             <span>HQ: Lumami • Nagaland, India</span>
           </div>
         </div>
