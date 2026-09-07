@@ -4,7 +4,7 @@ import {
   Building2, 
   GraduationCap, 
   FlaskConical, 
-  BookOpen, 
+  Users, 
   CreditCard, 
   FileText, 
   FolderDown, 
@@ -49,12 +49,12 @@ export const QuickAccess: React.FC = () => {
       }
     },
     {
-      id: 'qa-library',
-      title: 'Library & Reading Room',
-      description: 'Academic texts, e-resources & facilities',
-      icon: <BookOpen className="w-5 h-5 text-indigo-400" />,
+      id: 'qa-faculty',
+      title: 'Know Your Faculties',
+      description: 'Faculty profiles, expertise & academic directories',
+      icon: <Users className="w-5 h-5 text-indigo-400" />,
       action: () => {
-        setActiveView('library');
+        setActiveView('faculty');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
