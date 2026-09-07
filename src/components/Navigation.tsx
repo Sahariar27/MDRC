@@ -8,9 +8,7 @@ import {
   ExternalLink, 
   ShieldCheck, 
   GraduationCap, 
-  FlaskConical, 
   Users, 
-  BookOpen, 
   FileText, 
   Calendar, 
   Phone, 
@@ -125,32 +123,6 @@ export const Navigation: React.FC = () => {
         { label: 'Academic Calendar', action: () => handleNavClick('academic-calendar') },
         { label: 'Prospectus & Brochures', action: () => handleNavClick('prospectus') },
         { label: 'Application Forms & Proformas', action: () => handleNavClick('downloads') },
-      ]
-    },
-    {
-      id: 'facilities',
-      title: 'INFRASTRUCTURE & FACILITIES',
-      icon: <BookOpen className="w-4 h-4 text-indigo-400" />,
-      items: [
-        { label: 'Central Instrumentation Facility', action: () => handleNavClick('facilities') },
-        { label: 'Laboratories', action: () => handleNavClick('facilities') },
-        { label: 'MDRC Library & Reading Room', action: () => handleNavClick('library') },
-        { label: 'Computing & IT Facilities', action: () => handleNavClick('facilities') },
-        { label: 'Seminar Halls & Classrooms', action: () => handleNavClick('facilities') },
-        { label: 'Hostel & Student Amenities', action: () => handleNavClick('facilities') },
-      ]
-    },
-    {
-      id: 'research',
-      title: 'RESEARCH',
-      icon: <FlaskConical className="w-4 h-4 text-cyan-400" />,
-      items: [
-        { label: 'Research Overview', action: () => handleNavClick('research') },
-        { label: 'Research Projects', action: () => handleNavClick('research') },
-        { label: 'Publications', action: () => handleNavClick('research') },
-        { label: 'Research Facilities', action: () => handleNavClick('research') },
-        { label: 'Collaborations', action: () => handleNavClick('research') },
-        { label: 'Innovation & Development', action: () => handleNavClick('research') },
       ]
     },
     {
