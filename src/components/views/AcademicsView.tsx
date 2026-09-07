@@ -18,18 +18,53 @@ import {
 } from 'lucide-react';
 
 export const AcademicsView: React.FC = () => {
-  const { navigateBack, academicTab, setAcademicTab, siteConfig } = useData();
+  const { navigateBack, academicTab, siteConfig } = useData();
 
   const syllabusPortalUrl = siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus';
 
-  // Available tabs
-  const tabs = [
-    { id: 'all', label: 'All Academics' },
-    { id: 'exit-options', label: 'NEP Exit Options (1 to 4 Years)' },
-    { id: 'bsc-honours', label: 'B.Sc. (Honours) — 3 Years' },
-    { id: 'bsc-research', label: 'B.Sc. (Honours with Research) — 4 Years & Ph.D.' },
-    { id: 'programmes', label: 'All 5 Disciplines' },
-  ];
+  // Dynamic header metadata per active tab
+  const getHeaderMeta = () => {
+    switch (academicTab) {
+      case 'bsc-honours':
+        return {
+          badge: '3-Year Degree Track • NEP 2020 FYUGP',
+          badgeColor: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+          title: 'B.Sc. (Honours) — 3 Years',
+          description: 'Comprehensive 3-year (6 semesters, 120 credits) undergraduate science degree with foundational core disciplines, laboratory practicals, skill enhancement, and direct eligibility for conventional 2-year Master\'s (M.Sc.) programmes.'
+        };
+      case 'bsc-research':
+        return {
+          badge: '4-Year Research Track & Doctoral Pathway • NEP 2020 FYUGP',
+          badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+          title: 'B.Sc. (Honours with Research) — 4 Years & Ph.D.',
+          description: 'Advanced four-year undergraduate research degree comprising eight semesters and 160 credits, incorporating a 12-credit supervised thesis, Central Instrumentation Facility (CIF) access, and direct pathway to Ph.D. programmes under UGC regulations.'
+        };
+      case 'exit-options':
+        return {
+          badge: 'NEP 2020 Framework • Academic Bank of Credits',
+          badgeColor: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+          title: 'Academic Structure & NEP Exit Options (1 to 4 Years)',
+          description: 'National Education Policy (NEP 2020) framework providing flexible multi-entry and multi-exit opportunities with certified credentials at every stage of undergraduate study.'
+        };
+      case 'programmes':
+        return {
+          badge: 'Departmental Disciplines • MDRC',
+          badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+          title: 'Undergraduate Science Disciplines (All 5 Departments)',
+          description: 'Explore all five core scientific disciplines offered under the undergraduate science curriculum at MDRC: Botany, Chemistry, Mathematics, Physics, and Zoology.'
+        };
+      case 'all':
+      default:
+        return {
+          badge: 'Academic Overview • MDRC Nagaland University',
+          badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+          title: 'Academic Overview',
+          description: 'Comprehensive overview of all academic pathways, NEP 2020 multiple exit options, 3-Year Honours, 4-Year Honours with Research (Ph.D. pathway), and all 5 Departmental Science Disciplines at Multi-Disciplinary Research Centre.'
+        };
+    }
+  };
+
+  const headerMeta = getHeaderMeta();
 
   // NEP Exit Options data
   const nepExitOptions = [
@@ -158,38 +193,16 @@ export const AcademicsView: React.FC = () => {
       {/* Header */}
       <div className="mb-6 pb-5 border-b border-white/[0.08]">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">
-            Academics & Curricula
+          <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider border ${headerMeta.badgeColor}`}>
+            {headerMeta.badge}
           </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span className="text-xs text-slate-400 font-medium">NEP 2020 FYUGP</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-          Academic Structure & Undergraduate Programmes
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+          {headerMeta.title}
         </h1>
         <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed max-w-3xl">
-          Approved curriculum schemes, flexible multiple entry-exit options, 3-year B.Sc. (Honours), 4-year B.Sc. (Honours with Research) with direct Ph.D. pathways, and multidisciplinary science disciplines at MDRC, Nagaland University.
+          {headerMeta.description}
         </p>
-      </div>
-
-      {/* Tab Filter Navigation */}
-      <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] mb-8 overflow-x-auto no-scrollbar">
-        {tabs.map((tab) => {
-          const isActive = academicTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setAcademicTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide whitespace-nowrap transition-all cursor-pointer flex-shrink-0 ${
-                isActive
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
       </div>
 
       <div className="space-y-10">
@@ -198,11 +211,11 @@ export const AcademicsView: React.FC = () => {
           <section id="nep-exit-options" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/[0.06]">
               <div>
-                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block">
                   NEP 2020 Framework
                 </span>
                 <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-emerald-400" />
+                  <Layers className="w-5 h-5 text-amber-400" />
                   Multiple Entry & Exit Options (Undergraduate Science)
                 </h2>
               </div>
@@ -212,7 +225,7 @@ export const AcademicsView: React.FC = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              In accordance with the National Education Policy (NEP 2020), students enrolled in undergraduate programmes at MDRC enjoy progressive flexibility with certified exit qualifications and seamless lateral re-entry:
+              In accordance with the National Education Policy (NEP 2020), students enrolled in undergraduate science programmes at MDRC enjoy progressive flexibility with certified exit qualifications and seamless lateral re-entry:
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -250,6 +263,24 @@ export const AcademicsView: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
+
+            {/* Additional NEP Policy Guidance Box */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3 mt-4">
+              <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                Key NEP 2020 Implementation Rules at Nagaland University
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
+                <div className="p-3 rounded-xl bg-black/20 border border-white/[0.04]">
+                  <strong className="text-white block mb-1">Academic Bank of Credits (ABC) ID:</strong>
+                  All accumulated course credits are securely deposited in the National ABC digital repository for seamless transfer and institutional mobility.
+                </div>
+                <div className="p-3 rounded-xl bg-black/20 border border-white/[0.04]">
+                  <strong className="text-white block mb-1">Lateral Re-entry Window:</strong>
+                  Students who exit with a Certificate or Diploma may re-enter into the next semester within an active validity period of 3 years.
+                </div>
+              </div>
             </div>
           </section>
         )}
@@ -504,27 +535,29 @@ export const AcademicsView: React.FC = () => {
         )}
       </div>
 
-      {/* Official Nagaland University Syllabus Portal Banner */}
-      <div className="mt-12 p-6 rounded-2xl bg-gradient-to-r from-blue-950/30 via-slate-900 to-emerald-950/30 border border-blue-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-        <div className="space-y-1 text-center sm:text-left">
-          <h4 className="text-sm font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
-            <ExternalLink className="w-4 h-4 text-blue-400" />
-            Official Nagaland University NEP FYUGP Syllabus Portal
-          </h4>
-          <p className="text-xs text-slate-300 max-w-xl">
-            Download semester-wise approved curricula, subject codes, and course credits directly from the university's central repository.
-          </p>
+      {/* Official Nagaland University Syllabus Portal Banner (Shown on All Academics Overview & Disciplines) */}
+      {(academicTab === 'all' || academicTab === 'programmes') && (
+        <div className="mt-12 p-6 rounded-2xl bg-gradient-to-r from-blue-950/30 via-slate-900 to-emerald-950/30 border border-blue-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+          <div className="space-y-1 text-center sm:text-left">
+            <h4 className="text-sm font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
+              <ExternalLink className="w-4 h-4 text-blue-400" />
+              Official Nagaland University NEP FYUGP Syllabus Portal
+            </h4>
+            <p className="text-xs text-slate-300 max-w-xl">
+              Download semester-wise approved curricula, subject codes, and course credits directly from the university's central repository.
+            </p>
+          </div>
+          <a
+            href={syllabusPortalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/20 whitespace-nowrap flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>Open Syllabus Portal</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
-        <a
-          href={syllabusPortalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/20 whitespace-nowrap flex items-center gap-1.5 cursor-pointer"
-        >
-          <span>Open Syllabus Portal</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
-      </div>
+      )}
     </div>
   );
 };
