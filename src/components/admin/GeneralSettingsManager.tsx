@@ -40,24 +40,33 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
   const [syllabusUrl, setSyllabusUrl] = useState(siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus');
 
   // Contact Details
-  const [email, setEmail] = useState(siteConfig?.contactEmail || 'mdrc@nagalanduniversity.ac.in');
-  const [phone, setPhone] = useState(siteConfig?.contactPhone || '+91 (369) 2268271');
+  const [email, setEmail] = useState(siteConfig?.officialEmail || siteConfig?.contactEmail || 'mdrc@nagalanduniversity.ac.in');
+  const [phone, setPhone] = useState(siteConfig?.officialPhone || siteConfig?.contactPhone || '+91 (369) 2268271');
   const [location, setLocation] = useState(siteConfig?.campusLocation || 'Lumami, Zunheboto District, Nagaland — 798627');
   const [footerText, setFooterText] = useState(siteConfig?.footerText || '© 2026 Multi-Disciplinary Research Centre (MDRC), Nagaland University.');
 
   // Payment Portal
-  const [sbiUrl, setSbiUrl] = useState(paymentPortal?.sbiCollectUrl || '');
-  const [accountName, setAccountName] = useState(paymentPortal?.accountName || '');
+  const [sbiUrl, setSbiUrl] = useState(paymentPortal?.portalUrl || paymentPortal?.sbiCollectUrl || '');
+  const [accountName, setAccountName] = useState(paymentPortal?.bankName || paymentPortal?.accountName || 'State Bank of India');
   const [accountNumber, setAccountNumber] = useState(paymentPortal?.accountNumber || '');
   const [ifsc, setIfsc] = useState(paymentPortal?.ifscCode || '');
-  const [bankBranch, setBankBranch] = useState(paymentPortal?.bankBranch || '');
-  const [payInstructions, setPayInstructions] = useState(paymentPortal?.instructions || '');
+  const [bankBranch, setBankBranch] = useState(paymentPortal?.bankName || paymentPortal?.bankBranch || 'State Bank of India');
+  const [payInstructions, setPayInstructions] = useState(paymentPortal?.description || paymentPortal?.instructions || '');
 
   // Library
   const [libTitle, setLibTitle] = useState(library?.title || '');
   const [libOverview, setLibOverview] = useState(library?.overview || '');
   const [libUrl, setLibUrl] = useState(library?.portalUrl || '');
-  const [libResources, setLibResources] = useState((library?.eResources || []).join(', '));
+  const [libResources, setLibResources] = useState(() => {
+    if (!library) return '';
+    if (Array.isArray(library.resources)) {
+      return library.resources.map((r: any) => typeof r === 'string' ? r : r.name).join(', ');
+    }
+    if (Array.isArray(library.eResources)) {
+      return library.eResources.join(', ');
+    }
+    return '';
+  });
   const [libNotices, setLibNotices] = useState((library?.notices || []).join('\n'));
 
   // Sync state when context data loads from Firestore
@@ -69,8 +78,8 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
       setUniUrl(siteConfig.universityUrl || 'https://nagalanduniversity.ac.in');
       setUniGenesisUrl(siteConfig.universityGenesisUrl || 'https://nagalanduniversity.ac.in/genesis');
       setSyllabusUrl(siteConfig.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus');
-      setEmail(siteConfig.contactEmail || 'mdrc@nagalanduniversity.ac.in');
-      setPhone(siteConfig.contactPhone || '+91 (369) 2268271');
+      setEmail(siteConfig.officialEmail || siteConfig.contactEmail || 'mdrc@nagalanduniversity.ac.in');
+      setPhone(siteConfig.officialPhone || siteConfig.contactPhone || '+91 (369) 2268271');
       setLocation(siteConfig.campusLocation || 'Lumami, Zunheboto District, Nagaland — 798627');
       setFooterText(siteConfig.footerText || '© 2026 Multi-Disciplinary Research Centre (MDRC), Nagaland University.');
     }
@@ -78,12 +87,12 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
 
   useEffect(() => {
     if (paymentPortal) {
-      setSbiUrl(paymentPortal.sbiCollectUrl || '');
-      setAccountName(paymentPortal.accountName || '');
+      setSbiUrl(paymentPortal.portalUrl || paymentPortal.sbiCollectUrl || '');
+      setAccountName(paymentPortal.bankName || paymentPortal.accountName || 'State Bank of India');
       setAccountNumber(paymentPortal.accountNumber || '');
       setIfsc(paymentPortal.ifscCode || '');
-      setBankBranch(paymentPortal.bankBranch || '');
-      setPayInstructions(paymentPortal.instructions || '');
+      setBankBranch(paymentPortal.bankName || paymentPortal.bankBranch || 'State Bank of India');
+      setPayInstructions(paymentPortal.description || paymentPortal.instructions || '');
     }
   }, [paymentPortal]);
 
@@ -92,7 +101,10 @@ export const GeneralSettingsManager: React.FC<GeneralSettingsManagerProps> = ({ 
       setLibTitle(library.title || '');
       setLibOverview(library.overview || '');
       setLibUrl(library.portalUrl || '');
-      setLibResources((library.eResources || []).join(', '));
+      const resList = Array.isArray(library.resources)
+        ? library.resources.map((r: any) => typeof r === 'string' ? r : r.name)
+        : (Array.isArray(library.eResources) ? library.eResources : []);
+      setLibResources(resList.join(', '));
       setLibNotices((library.notices || []).join('\n'));
     }
   }, [library]);

@@ -22,11 +22,11 @@ const databaseId =
     ? config.firestoreDatabaseId
     : undefined;
 
-// Initialize Firestore with ignoreUndefinedProperties and auto-detect long polling enabled for robust iframe/proxy connectivity
+// Initialize Firestore with ignoreUndefinedProperties and forced long polling enabled for robust iframe/proxy connectivity
 let firestoreDb;
 const firestoreSettings = {
   ignoreUndefinedProperties: true,
-  experimentalAutoDetectLongPolling: true,
+  experimentalForceLongPolling: true,
 };
 
 try {

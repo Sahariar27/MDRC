@@ -1,71 +1,69 @@
-import React, { useState, useEffect, useRef, TouchEvent } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useData } from '../context/DataContext';
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 
 export const ImageSlider: React.FC = () => {
   const { sliderImages } = useData();
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
 
   const total = sliderImages.length;
-  const currentImage = sliderImages[currentIndex] || sliderImages[0];
 
-  // Auto sliding
+  // Auto-advance every 5 seconds unless hovered/focused
   useEffect(() => {
     if (isPaused || total <= 1) return;
 
-    intervalRef.current = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % total);
-    }, 5500);
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % total);
+    }, 5000);
 
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [currentIndex, isPaused, total]);
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % total);
-  };
+    return () => clearInterval(interval);
+  }, [isPaused, total]);
 
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + total) % total);
+    setCurrentIndex((prevIndex) => (prevIndex - 1 + total) % total);
   };
 
-  const handleTouchStart = (e: TouchEvent) => {
-    setIsPaused(true);
-    setTouchStart(e.targetTouches[0].clientX);
+  const handleNext = () => {
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % total);
   };
 
-  const handleTouchMove = (e: TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = () => {
-    setIsPaused(false);
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    if (isLeftSwipe) {
-      handleNext();
-    } else if (isRightSwipe) {
-      handlePrev();
+    if (touchStartX.current !== null && touchEndX.current !== null) {
+      const distance = touchStartX.current - touchEndX.current;
+      const isSwipe = Math.abs(distance) > 50;
+      if (isSwipe) {
+        if (distance > 0) {
+          handleNext();
+        } else {
+          handlePrev();
+        }
+      }
     }
-
-    setTouchStart(null);
-    setTouchEnd(null);
+    touchStartX.current = null;
+    touchEndX.current = null;
   };
+
+  if (total === 0) return null;
+
+  const currentImage = sliderImages[currentIndex];
 
   return (
     <section 
       id="section-image-slider" 
       className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16"
-      aria-label="Homepage Feature Image Carousel"
+      aria-label="Campus & Laboratory Image Showcase"
     >
       {/* Slider Frame */}
       <div 

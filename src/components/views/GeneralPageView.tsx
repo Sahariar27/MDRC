@@ -5,15 +5,42 @@ import { ArrowLeft, Info, ExternalLink, Download, FileText } from 'lucide-react'
 import { FormsSection } from './FormsSection';
 
 interface GeneralPageViewProps {
-  viewType: 'research' | 'admissions' | 'downloads' | 'gallery' | 'contact' | 'academics';
+  viewType?: 'research' | 'admissions' | 'downloads' | 'gallery' | 'contact' | 'academics' | 'facilities' | string;
+  viewKey?: string;
 }
 
-export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) => {
+export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType, viewKey }) => {
   const { siteConfig, setActiveView, downloads } = useData();
+
+  const activeKey = (viewType || viewKey || 'research') as string;
 
   const otherDownloads = downloads.filter(d => !d.id.startsWith('form-'));
 
-  const viewConfigs = {
+  const viewConfigs: Record<string, { tag: string; title: string; subtitle: string; notice: string; sections: { title: string; desc: string }[] }> = {
+    facilities: {
+      tag: "Infrastructure & Resources",
+      title: "MDRC Infrastructure & Facilities",
+      subtitle: "State-of-the-art research instrumentation, high-performance computing, and student amenities.",
+      notice: "Central Instrumentation Facility (CIF) slots and laboratory spaces are allocated based on approved research protocols and scheduled requisitions.",
+      sections: [
+        {
+          title: "Central Instrumentation Facility (CIF)",
+          desc: "Equipped with advanced analytical instrumentation including UV-Vis and FTIR Spectrophotometers, High-Performance Liquid Chromatography (HPLC), Gas Chromatography-Mass Spectrometry (GC-MS), and Atomic Absorption Spectrophotometry for interdisciplinary chemical and biological characterization."
+        },
+        {
+          title: "Advanced Computing & IT Infrastructure",
+          desc: "Dedicated computing clusters, high-speed campus fiber backbone (NKN), computational biology software environments, and scientific data processing suites accessible to enrolled scholars and faculty."
+        },
+        {
+          title: "Interdisciplinary Wet & Dry Laboratories",
+          desc: "Specialized laboratories for plant tissue culture, molecular genetics, materials synthesis, precision electronics, and ecological sample processing adhering to rigorous institutional safety standards."
+        },
+        {
+          title: "MDRC Central Library & Reading Room",
+          desc: "Comprehensive repository of core disciplinary textbooks, international peer-reviewed journals, e-resource terminals (INFLIBNET / UGC-eShodhSindhu), and collaborative research study cubicles."
+        }
+      ]
+    },
     research: {
       tag: "Research & Development",
       title: "Research Initiatives & Facilities",
@@ -136,7 +163,7 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType }) =>
     }
   };
 
-  const current = viewConfigs[viewType] || viewConfigs.research;
+  const current = viewConfigs[activeKey] || viewConfigs.research;
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">

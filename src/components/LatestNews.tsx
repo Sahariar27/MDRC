@@ -2,50 +2,50 @@ import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
 import { NewsItem } from '../types';
 import { 
-  Pin, 
   Calendar, 
   ArrowRight, 
-  FileText, 
+  Pin, 
   ExternalLink, 
-  X, 
-  Download 
+  FileText, 
+  Download, 
+  X 
 } from 'lucide-react';
 
 export const LatestNews: React.FC = () => {
-  const { newsItems } = useData();
+  const { newsItems, newsList } = useData();
   const [activeModalItem, setActiveModalItem] = useState<NewsItem | null>(null);
 
-  // Serial-wise display, newest news at top
-  // Only published items (or items without draft status)
-  // Pinned items prioritized, then newest
-  const sortedNews = [...newsItems]
-    .filter(item => item.status !== 'draft')
-    .sort((a, b) => {
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      return 0; // maintain newest-first order as stored in array
-    });
+  const rawList = Array.isArray(newsList) ? newsList : (Array.isArray(newsItems) ? newsItems : []);
 
-  const handleDownloadAttachment = (name: string, url?: string) => {
-    if (url && (url.startsWith('data:') || url.startsWith('http') || url.startsWith('blob:'))) {
+  // Sort: pinned first, then by serial number ascending
+  const sortedNews = [...rawList].sort((a, b) => {
+    if (a.isPinned && !b.isPinned) return -1;
+    if (!a.isPinned && b.isPinned) return 1;
+    return a.serialNumber - b.serialNumber;
+  });
+
+  const handleDownloadAttachment = (filename: string, fileData?: string) => {
+    if (!fileData) {
+      // Create a fallback informational text file download
+      const blob = new Blob([`Nagaland University - MDRC Official Document\nReference: ${filename}\nDate: ${new Date().toLocaleDateString()}`], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = name || 'MDRC_Notice_Document.pdf';
+      link.download = filename.endsWith('.txt') || filename.endsWith('.pdf') ? filename : `${filename}.txt`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    } else {
-      // Create a fallback text/pdf download blob
-      const blob = new Blob([`Official Notice Document: ${name}\nMulti-Disciplinary Research Centre (MDRC), Nagaland University.\n\nDate: ${new Date().toLocaleDateString()}`], { type: 'text/plain;charset=utf-8' });
-      const downloadUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.download = name || 'MDRC_Official_Notice.txt';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(downloadUrl);
+      URL.revokeObjectURL(url);
+      return;
     }
+
+    // Direct download data/blob or URL
+    const link = document.createElement('a');
+    link.href = fileData;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (

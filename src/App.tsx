@@ -43,14 +43,20 @@ const AppContent: React.FC = () => {
   }, [setActiveView]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07090e] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200 relative overflow-x-hidden font-sans">
-      {/* Subtle Ambient Lighting (No particles, no neon, no 3D) */}
+    <div className="min-h-screen flex flex-col bg-[#06090e] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200 relative overflow-x-hidden font-sans">
+      {/* Background Blueprint Grid Layer */}
       <div 
-        className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-blue-600/[0.04] blur-[120px] rounded-full pointer-events-none -z-10" 
+        className="fixed inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none -z-10" 
+        aria-hidden="true" 
+      />
+      
+      {/* Subtle ambient light glows */}
+      <div 
+        className="fixed top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10" 
         aria-hidden="true" 
       />
       <div 
-        className="fixed top-1/3 right-0 w-[400px] h-[300px] bg-emerald-500/[0.02] blur-[100px] rounded-full pointer-events-none -z-10" 
+        className="fixed top-1/3 right-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none -z-10" 
         aria-hidden="true" 
       />
 
@@ -83,24 +89,32 @@ const AppContent: React.FC = () => {
         {activeView === 'departments' && <DepartmentsView />}
         {activeView === 'syllabus' && <SyllabusView />}
         {activeView === 'academics' && <AcademicsView />}
-        {activeView === 'research' && <GeneralPageView viewType="research" />}
-        {activeView === 'admissions' && <GeneralPageView viewType="admissions" />}
-        {activeView === 'downloads' && <GeneralPageView viewType="downloads" />}
-        {activeView === 'gallery' && <GeneralPageView viewType="gallery" />}
-        {activeView === 'contact' && <GeneralPageView viewType="contact" />}
+        
+        {/* Generic standard institutional views */}
+        {(activeView === 'admissions' || 
+          activeView === 'facilities' || 
+          activeView === 'research' || 
+          activeView === 'downloads' || 
+          activeView === 'contact') && (
+          <GeneralPageView viewKey={activeView} />
+        )}
+
+        {/* CMS / Admin View */}
         {activeView === 'admin' && <AdminCMS />}
       </main>
 
-      {/* SECTION 24: FOOTER */}
+      {/* Footer is visible on all views */}
       <Footer />
     </div>
   );
 };
 
-export default function App() {
+export function App() {
   return (
     <DataProvider>
       <AppContent />
     </DataProvider>
   );
 }
+
+export default App;

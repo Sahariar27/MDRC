@@ -56,6 +56,7 @@ interface DataContextType {
   deleteSliderSlot: (id: string) => Promise<void>;
   reorderSliderImages: (newOrder: SliderImage[]) => Promise<void>;
   newsItems: NewsItem[];
+  newsList: NewsItem[];
   addNewsItem: (item: Omit<NewsItem, 'id' | 'serialNumber'>) => Promise<void>;
   updateNewsItem: (id: string, updates: Partial<NewsItem>) => Promise<void>;
   deleteNewsItem: (id: string) => Promise<void>;
@@ -175,9 +176,40 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
   const [syncStatus, setSyncStatus] = useState<string>('Live with Firestore');
 
-  // Real-time listener to Firestore
+  // Real-time listener to Firestore & cross-tab sync
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
+    let channel: BroadcastChannel | null = null;
+
+    // Listen to BroadcastChannel for instant cross-tab synchronization
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        channel = new BroadcastChannel('mdrc_sync_channel');
+        channel.onmessage = (event) => {
+          const { fieldName, value } = event.data || {};
+          if (!fieldName || value === undefined) return;
+          if (fieldName === 'siteConfig') { setSiteConfig(value); setCachedState('siteConfig', value); }
+          if (fieldName === 'sliderImages') { setSliderImages(value); setCachedState('sliderImages', value); }
+          if (fieldName === 'newsItems') { setNewsItems(value); setCachedState('newsItems', value); }
+          if (fieldName === 'coordinator') { setCoordinator(value); setCachedState('coordinator', value); }
+          if (fieldName === 'facultyList') { setFacultyList(value); setCachedState('facultyList', value); }
+          if (fieldName === 'departments') { setDepartments(value); setCachedState('departments', value); }
+          if (fieldName === 'library') { setLibrary(value); setCachedState('library', value); }
+          if (fieldName === 'paymentPortal') { setPaymentPortal(value); setCachedState('paymentPortal', value); }
+          if (fieldName === 'grievances') { setGrievances(value); setCachedState('grievances', value); }
+          if (fieldName === 'events') { setEvents(value); setCachedState('events', value); }
+          if (fieldName === 'mediaItems') { setMediaItems(value); setCachedState('mediaItems', value); }
+          if (fieldName === 'syllabusDocs') { setSyllabusDocs(value); setCachedState('syllabusDocs', value); }
+          if (fieldName === 'calendarItems') { setCalendarItems(value); setCachedState('calendarItems', value); }
+          if (fieldName === 'admissions') { setAdmissions(value); setCachedState('admissions', value); }
+          if (fieldName === 'researchProjects') { setResearchProjects(value); setCachedState('researchProjects', value); }
+          if (fieldName === 'galleryItems') { setGalleryItems(value); setCachedState('galleryItems', value); }
+          if (fieldName === 'downloads') { setDownloads(value); setCachedState('downloads', value); }
+        };
+      }
+    } catch (bcErr) {
+      console.debug('BroadcastChannel not supported or restricted:', bcErr);
+    }
 
     const setupFirestoreSync = () => {
       try {
@@ -256,37 +288,42 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     return () => {
       if (unsubscribe) unsubscribe();
+      if (channel) {
+        try { channel.close(); } catch (e) {}
+      }
     };
   }, []);
 
-  // Generic helper to update a specific slice in Firestore
+  // Generic helper to update a specific slice in Firestore and cache
   const updateFirestoreField = useCallback(async (fieldName: string, value: unknown) => {
     // 1. Immediately cache locally
     setCachedState(fieldName, value);
 
-    // 2. Persist to Firestore in background without blocking UI
+    // 2. Broadcast to other open tabs on this device
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel('mdrc_sync_channel');
+        bc.postMessage({ fieldName, value });
+        bc.close();
+      }
+    } catch (e) {}
+
+    // 3. Persist to Firestore cloud server and wait for confirmation
     try {
       const sanitized = cleanForFirestore(value);
       const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
       
-      // Fire and handle persistence
-      setDoc(docRef, {
+      await setDoc(docRef, {
         [fieldName]: sanitized,
         updatedAt: new Date().toISOString()
-      }, { merge: true }).then(() => {
-        console.log(`[Firestore Success] Persisted ${fieldName} to Firestore`);
-      }).catch((err) => {
-        console.warn(`[Firestore Persistence Note] Failed to persist ${fieldName}:`, err);
-      });
+      }, { merge: true });
 
-      // Also persist to independent slice document for extra durability
+      // Also update dedicated slice doc in background
       const sliceDocRef = doc(db, FIRESTORE_COLLECTION, fieldName);
       setDoc(sliceDocRef, {
         data: sanitized,
         updatedAt: new Date().toISOString()
-      }, { merge: true }).catch((sliceErr) => {
-        console.debug('Slice write note:', sliceErr);
-      });
+      }, { merge: true }).catch(() => {});
     } catch (err) {
       console.warn(`[Firestore Setup Note] ${fieldName}:`, err);
     }
@@ -649,6 +686,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         deleteSliderSlot,
         reorderSliderImages,
         newsItems,
+        newsList: newsItems || [],
         addNewsItem,
         updateNewsItem,
         deleteNewsItem,

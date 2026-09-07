@@ -30,7 +30,7 @@ export const Navigation: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 10);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -103,80 +103,71 @@ export const Navigation: React.FC = () => {
     {
       id: 'faculty',
       title: 'FACULTY & STAFF',
-      icon: <Users className="w-4 h-4 text-indigo-400" />,
+      icon: <Users className="w-4 h-4 text-amber-400" />,
       items: [
-        { label: 'Faculty Details', action: () => handleNavClick('faculty') },
         { label: 'Coordinator', action: () => handleNavClick('coordinator') },
+        { label: 'Teaching Faculty', action: () => handleNavClick('faculty') },
+        { label: 'Research Staff', action: () => handleNavClick('faculty') },
+        { label: 'Administrative Staff', action: () => handleNavClick('faculty') },
+        { label: 'Technical Staff', action: () => handleNavClick('faculty') },
       ]
     },
     {
-      id: 'students',
-      title: 'STUDENTS',
-      icon: <BookOpen className="w-4 h-4 text-teal-400" />,
+      id: 'departments',
+      title: 'DEPARTMENTS & DISCIPLINES',
+      icon: <Layers className="w-4 h-4 text-purple-400" />,
       items: [
-        { label: 'Student Information', action: () => handleNavClick('academics') },
-        { label: 'Academic Calendar', action: () => handleNavClick('academics') },
-        { label: 'Syllabi', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
-        { label: 'Forms', action: () => handleNavClick('downloads') },
-        { label: 'Notices', action: () => handleNavClick('home') },
-        { label: 'Examination Information', action: () => handleNavClick('academics') },
+        { label: 'Botany', action: () => handleNavClick('departments') },
+        { label: 'Chemistry', action: () => handleNavClick('departments') },
+        { label: 'Mathematics', action: () => handleNavClick('departments') },
+        { label: 'Physics', action: () => handleNavClick('departments') },
+        { label: 'Zoology', action: () => handleNavClick('departments') },
+        { label: 'Interdisciplinary Labs', action: () => handleNavClick('departments') },
+      ]
+    },
+    {
+      id: 'facilities',
+      title: 'INFRASTRUCTURE & FACILITIES',
+      icon: <BookOpen className="w-4 h-4 text-indigo-400" />,
+      items: [
+        { label: 'Central Instrumentation Facility', action: () => handleNavClick('facilities') },
+        { label: 'Laboratories', action: () => handleNavClick('facilities') },
+        { label: 'MDRC Library & Reading Room', action: () => handleNavClick('library') },
+        { label: 'Computing & IT Facilities', action: () => handleNavClick('facilities') },
+        { label: 'Seminar Halls & Classrooms', action: () => handleNavClick('facilities') },
+        { label: 'Hostel & Student Amenities', action: () => handleNavClick('facilities') },
       ]
     },
     {
       id: 'admissions',
       title: 'ADMISSIONS',
-      icon: <Calendar className="w-4 h-4 text-blue-300" />,
+      icon: <FileText className="w-4 h-4 text-rose-400" />,
       items: [
-        { label: 'Programmes', action: () => handleNavClick('admissions') },
-        { label: 'Eligibility', action: () => handleNavClick('admissions') },
-        { label: 'Admission Process', action: () => handleNavClick('admissions') },
+        { label: 'Admission Guidelines & Eligibility', action: () => handleNavClick('admissions') },
+        { label: 'Seat Matrix & Intake', action: () => handleNavClick('admissions') },
         { label: 'Important Dates', action: () => handleNavClick('admissions') },
-        { label: 'Admission Notifications', action: () => handleNavClick('admissions') },
-        { label: 'Fee Structure', action: () => handleNavClick('admissions') },
-        { label: 'Required Documents', action: () => handleNavClick('admissions') },
-        { label: 'Merit Lists', action: () => handleNavClick('admissions') },
-        { label: 'FAQs', action: () => handleNavClick('admissions') },
-      ]
-    },
-    {
-      id: 'news',
-      title: 'NEWS & EVENTS',
-      icon: <FileText className="w-4 h-4 text-amber-400" />,
-      items: [
-        { label: 'Latest News', action: () => handleNavClick('home') },
-        { label: 'Announcements', action: () => handleNavClick('home') },
-        { label: 'Notices', action: () => handleNavClick('home') },
-        { label: 'Events', action: () => handleNavClick('home') },
-        { label: 'Workshops', action: () => handleNavClick('research') },
-        { label: 'Seminars', action: () => handleNavClick('research') },
-        { label: 'Training Programmes', action: () => handleNavClick('research') },
-      ]
-    },
-    {
-      id: 'gallery',
-      title: 'GALLERY',
-      icon: <Layers className="w-4 h-4 text-violet-400" />,
-      items: [
-        { label: 'Photo Gallery', action: () => handleNavClick('gallery') },
-        { label: 'Video Gallery', action: () => handleNavClick('gallery') },
+        { label: 'Fee Structure', action: () => handleNavClick('payment-portal') },
+        { label: 'Online Fee Payment Gateway', action: () => handleNavClick('payment-portal') },
+        { label: 'How to Apply', action: () => handleNavClick('admissions') },
       ]
     },
     {
       id: 'downloads',
-      title: 'DOWNLOADS',
-      icon: <FolderDown className="w-4 h-4 text-emerald-300" />,
+      title: 'NOTICES & DOWNLOADS',
+      icon: <FolderDown className="w-4 h-4 text-orange-400" />,
       items: [
-        { label: 'Forms', action: () => handleNavClick('downloads') },
-        { label: 'Prospectus', action: () => handleNavClick('downloads') },
-        { label: 'Notifications', action: () => handleNavClick('home') },
-        { label: 'Academic Documents', action: () => handleNavClick('downloads') },
-        { label: 'Reports', action: () => handleNavClick('downloads') },
+        { label: 'Official Notifications', action: () => handleNavClick('home') },
+        { label: 'Academic Calendar', action: () => handleNavClick('downloads') },
+        { label: 'Prospectus & Brochures', action: () => handleNavClick('downloads') },
+        { label: 'Application Forms & Proformas', action: () => handleNavClick('downloads') },
+        { label: 'Syllabus PDF Repository', action: () => handleNavClick('syllabus') },
+        { label: 'Research Guidelines', action: () => handleNavClick('downloads') },
       ]
     },
     {
       id: 'contact',
-      title: 'CONTACT',
-      icon: <Phone className="w-4 h-4 text-rose-400" />,
+      title: 'CONTACT & HELP',
+      icon: <Phone className="w-4 h-4 text-teal-400" />,
       items: [
         { label: 'Contact MDRC', action: () => handleNavClick('contact') },
         { label: 'Location', action: () => handleNavClick('contact') },
@@ -191,20 +182,20 @@ export const Navigation: React.FC = () => {
       {/* Sticky Top Navigation Bar */}
       <header 
         id="mdrc-top-navigation"
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-200 ${
           isScrolled 
-            ? 'bg-[#07090e]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_4px_30px_rgba(0,0,0,0.6)] py-3' 
-            : 'bg-transparent py-4 sm:py-5 border-b border-white/[0.03]'
+            ? 'bg-slate-950/90 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/40' 
+            : 'bg-slate-950/60 backdrop-blur-sm border-b border-white/[0.05]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
           {/* Brand / Logo */}
           <button 
             id="brand-logo-btn"
             onClick={() => handleNavClick('home')}
-            className="flex items-center space-x-3 text-left group focus:outline-none focus:ring-2 focus:ring-blue-500/50 rounded-lg p-1"
+            className="flex items-center space-x-3 text-left group focus:outline-none focus:ring-2 focus:ring-blue-500/50 rounded-xl p-1"
           >
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 shadow-md shadow-black/40 ring-1 ring-white/20 group-hover:ring-blue-400/50 transition-all flex-shrink-0 overflow-hidden flex items-center justify-center">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 shadow-md ring-1 ring-white/20 group-hover:ring-blue-400 transition-all flex-shrink-0 overflow-hidden flex items-center justify-center">
               <img
                 src="/assets/img/mdrc-logo.png"
                 alt="Nagaland University MDRC Logo"
@@ -215,7 +206,7 @@ export const Navigation: React.FC = () => {
             <div className="flex flex-col">
               <span className="font-bold tracking-tight text-white text-base sm:text-lg flex items-center gap-1.5">
                 MDRC
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
               </span>
               <span className="text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide uppercase">
                 Nagaland University
@@ -224,14 +215,14 @@ export const Navigation: React.FC = () => {
           </button>
 
           {/* Desktop Minimal Access Buttons */}
-          <nav className="hidden lg:flex items-center space-x-1 sm:space-x-2">
+          <nav className="hidden lg:flex items-center space-x-1">
             <button
               id="desktop-nav-home"
               onClick={() => handleNavClick('home')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                 activeView === 'home' 
-                  ? 'text-white bg-white/[0.08] border border-white/10 shadow-sm' 
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                  ? 'text-white bg-white/10 shadow-sm' 
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
               Home
@@ -239,10 +230,10 @@ export const Navigation: React.FC = () => {
             <button
               id="desktop-nav-coordinator"
               onClick={() => handleNavClick('coordinator')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                 activeView === 'coordinator' 
-                  ? 'text-white bg-white/[0.08] border border-white/10 shadow-sm' 
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                  ? 'text-white bg-white/10 shadow-sm' 
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
               Coordinator
@@ -250,10 +241,10 @@ export const Navigation: React.FC = () => {
             <button
               id="desktop-nav-faculty"
               onClick={() => handleNavClick('faculty')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                 activeView === 'faculty' 
-                  ? 'text-white bg-white/[0.08] border border-white/10 shadow-sm' 
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                  ? 'text-white bg-white/10 shadow-sm' 
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
               Faculty
@@ -261,10 +252,10 @@ export const Navigation: React.FC = () => {
             <button
               id="desktop-nav-grievance"
               onClick={() => handleNavClick('grievances')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                 activeView === 'grievances' 
-                  ? 'text-white bg-white/[0.08] border border-white/10 shadow-sm' 
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                  ? 'text-white bg-white/10 shadow-sm' 
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
               Grievance
@@ -272,10 +263,10 @@ export const Navigation: React.FC = () => {
             <button
               id="desktop-nav-payment"
               onClick={() => handleNavClick('payment-portal')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-1.5 ${
                 activeView === 'payment-portal' 
-                  ? 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 shadow-sm' 
-                  : 'text-slate-300 hover:text-emerald-300 hover:bg-white/[0.04]'
+                  ? 'text-emerald-300 bg-emerald-950/40 border border-emerald-500/30' 
+                  : 'text-slate-300 hover:text-emerald-300 hover:bg-emerald-950/20'
               }`}
             >
               <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
@@ -283,27 +274,23 @@ export const Navigation: React.FC = () => {
             </button>
           </nav>
 
-          {/* Right Action: 3-line Hamburger Menu Button */}
-          <div className="flex items-center space-x-2">
+          {/* Right Action: Full Hamburger / Mega Menu Button */}
+          <div className="flex items-center space-x-3">
             <button
               id="hamburger-menu-toggle-btn"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label={isMenuOpen ? "Close navigation menu" : "Open full navigation menu"}
-              className="relative p-2.5 sm:px-3 sm:py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] active:bg-white/[0.12] border border-white/[0.1] text-slate-100 flex items-center gap-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400/50 shadow-sm"
+              className="relative px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] active:bg-white/[0.14] border border-white/[0.1] text-slate-100 flex items-center gap-2.5 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400/50 shadow-sm"
             >
               {isMenuOpen ? (
                 <>
                   <X className="w-5 h-5 text-slate-200" />
-                  <span className="hidden sm:inline text-xs font-medium tracking-wider uppercase text-slate-300">Close</span>
+                  <span className="hidden sm:inline text-xs font-semibold tracking-wider uppercase text-slate-200">Close</span>
                 </>
               ) : (
                 <>
-                  <div className="flex flex-col justify-center items-center w-5 h-5 space-y-1">
-                    <span className="block w-5 h-0.5 bg-slate-200 rounded-full transition-transform"></span>
-                    <span className="block w-4 h-0.5 bg-slate-200 rounded-full transition-transform ml-auto"></span>
-                    <span className="block w-5 h-0.5 bg-slate-200 rounded-full transition-transform"></span>
-                  </div>
-                  <span className="hidden sm:inline text-xs font-semibold tracking-wider uppercase text-slate-300">Menu</span>
+                  <Menu className="w-5 h-5 text-slate-200" />
+                  <span className="hidden sm:inline text-xs font-semibold tracking-wider uppercase text-slate-200">Menu</span>
                 </>
               )}
             </button>
@@ -311,111 +298,94 @@ export const Navigation: React.FC = () => {
         </div>
       </header>
 
-      {/* Full-Screen Glass Navigation Panel */}
+      {/* Full-Screen Glassmorphic Navigation Panel */}
       {isMenuOpen && (
         <div 
-          id="fullscreen-glass-menu"
-          className="fixed inset-0 z-50 flex flex-col bg-[#07090e]/95 backdrop-blur-2xl text-slate-100 overflow-y-auto animate-in fade-in duration-200"
+          id="mega-navigation-overlay"
+          className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col animate-in fade-in duration-200 overflow-y-auto"
         >
-          {/* Header inside Menu */}
-          <div className="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 sm:py-5 border-b border-white/[0.08] bg-[#07090e]/80 backdrop-blur-md">
+          {/* Header Inside Menu */}
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 border-b border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-600/30 border border-blue-500/30 flex items-center justify-center text-blue-300 font-bold">
-                M
+              <div className="w-9 h-9 rounded-full bg-white p-0.5 overflow-hidden flex items-center justify-center">
+                <img
+                  src="/assets/img/mdrc-logo.png"
+                  alt="Nagaland University MDRC Logo"
+                  className="w-full h-full object-contain rounded-full"
+                  referrerPolicy="no-referrer"
+                />
               </div>
               <div>
-                <h2 className="font-bold text-base text-white tracking-tight">MDRC Navigation</h2>
-                <p className="text-xs text-slate-400">Multi-Disciplinary Research Centre • Nagaland University</p>
+                <h2 className="text-white font-bold text-base tracking-tight leading-none">MDRC Navigation</h2>
+                <p className="text-slate-400 text-xs font-normal mt-0.5">Nagaland University Official Portal</p>
               </div>
             </div>
 
             <button
-              id="close-menu-panel-btn"
               onClick={() => setIsMenuOpen(false)}
-              className="p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 transition-colors focus:outline-none"
+              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer"
               aria-label="Close menu"
             >
-              <X className="w-5 h-5" />
+              <X className="w-6 h-6" />
             </button>
           </div>
 
-          {/* Quick Direct Links Ribbon */}
-          <div className="px-4 sm:px-8 py-3 bg-white/[0.02] border-b border-white/[0.04] flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-slate-400 text-xs font-medium mr-2">Quick Jump:</span>
-            <button
-              onClick={() => handleNavClick('home')}
-              className="px-3 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white transition-colors"
-            >
-              Home
-            </button>
-            <button
-              onClick={() => handleNavClick('coordinator')}
-              className="px-3 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white transition-colors"
-            >
-              Coordinator
-            </button>
-            <button
-              onClick={() => handleNavClick('faculty')}
-              className="px-3 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white transition-colors"
-            >
-              Faculty Details
-            </button>
-            <button
-              onClick={() => handleNavClick('syllabus')}
-              className="px-3 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white transition-colors"
-            >
-              Syllabus
-            </button>
-            <button
-              onClick={() => handleNavClick('grievances')}
-              className="px-3 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white transition-colors"
-            >
-              Grievances Form
-            </button>
-            <button
-              onClick={() => handleNavClick('payment-portal')}
-              className="px-3 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 transition-colors flex items-center gap-1"
-            >
-              <CreditCard className="w-3 h-3" />
-              Payment Portal
-            </button>
-            <a
-              href="https://nagalanduniversity.ac.in/about/genesis"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 transition-colors flex items-center gap-1"
-            >
-              Nagaland University Genesis
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-
-          {/* Navigation Grid (Hierarchical Tree) */}
-          <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {navCategories.map((category) => (
-                <div 
-                  key={category.id}
-                  className="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 sm:p-5 hover:border-white/[0.12] transition-colors"
+          {/* Quick Access Top Strip Inside Overlay */}
+          <div className="bg-slate-900/60 border-b border-white/[0.05] py-3 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-slate-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Central Multi-Disciplinary Research Centre</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => handleNavClick('payment-portal')}
+                  className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 font-medium transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center space-x-2.5 mb-3 pb-2.5 border-b border-white/[0.06]">
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>Fee Payment Gateway</span>
+                </button>
+                <a
+                  href={siteConfig.universityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium transition-colors"
+                >
+                  <span>University Genesis</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Categories Grid */}
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {navCategories.map((cat) => (
+                <div 
+                  key={cat.id} 
+                  className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-white/[0.12] transition-all space-y-3"
+                >
+                  <div className="flex items-center space-x-2.5 pb-2 border-b border-white/[0.06]">
                     <div className="p-1.5 rounded-lg bg-white/[0.04]">
-                      {category.icon}
+                      {cat.icon}
                     </div>
                     <h3 className="text-xs font-bold tracking-widest text-slate-200 uppercase">
-                      {category.title}
+                      {cat.title}
                     </h3>
                   </div>
 
-                  <ul className="space-y-1">
-                    {category.items.map((item, idx) => (
+                  <ul className="space-y-1.5">
+                    {cat.items.map((item, idx) => (
                       <li key={idx}>
                         <button
                           onClick={item.action}
-                          className="w-full text-left px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/[0.06] active:bg-white/[0.09] transition-all flex items-center justify-between group"
+                          className="w-full text-left py-1.5 px-2.5 rounded-lg text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center justify-between group transition-colors cursor-pointer"
                         >
-                          <span className="truncate">{item.label}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all opacity-70" />
+                          <span className="group-hover:translate-x-1 transition-transform">
+                            {item.label}
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300 transition-colors flex-shrink-0" />
                         </button>
                       </li>
                     ))}
@@ -423,18 +393,32 @@ export const Navigation: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
 
-            {/* Bottom Footer inside Menu */}
-            <div className="mt-8 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-              <p>
-                Multi-Disciplinary Research Centre • Nagaland University, Lumami
-              </p>
-              <div className="flex items-center space-x-3">
-                <button
-                  onClick={() => setIsMenuOpen(false)}
-                  className="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition-colors cursor-pointer"
+          {/* Bottom Footer inside Menu */}
+          <div className="border-t border-white/[0.08] bg-slate-950/80 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+              <p>© {new Date().getFullYear()} MDRC, Nagaland University. All rights reserved.</p>
+              <div className="flex items-center space-x-4">
+                <button 
+                  onClick={() => handleNavClick('coordinator')} 
+                  className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Return to Page
+                  Coordinator's Desk
+                </button>
+                <span>•</span>
+                <button 
+                  onClick={() => handleNavClick('grievances')} 
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Grievance Redressal
+                </button>
+                <span>•</span>
+                <button 
+                  onClick={() => handleNavClick('contact')} 
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Contact Info
                 </button>
               </div>
             </div>

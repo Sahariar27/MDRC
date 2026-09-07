@@ -1,82 +1,86 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
 import { 
-  UserCheck, 
-  AlertCircle, 
-  FileCode2, 
-  Users, 
-  Layers, 
+  Building2, 
+  GraduationCap, 
+  FlaskConical, 
   BookOpen, 
-  CreditCard,
-  ChevronRight
+  CreditCard, 
+  FileText, 
+  FolderDown, 
+  ChevronRight,
+  Sparkles
 } from 'lucide-react';
 
 export const QuickAccess: React.FC = () => {
-  const { setActiveView, departments } = useData();
+  const { setActiveView, setAcademicTab } = useData();
 
+  // Exactly 7 items requested
   const quickItems = [
     {
       id: 'qa-coordinator',
-      title: 'About Coordinator',
-      description: 'Administration, leadership & official contacts',
-      icon: <UserCheck className="w-5 h-5 text-blue-400" />,
+      title: 'Coordinator Desk',
+      description: 'Official message & leadership profile',
+      icon: <Building2 className="w-5 h-5 text-blue-400" />,
       action: () => {
         setActiveView('coordinator');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     {
-      id: 'qa-grievances',
-      title: 'Grievances Form',
-      description: 'Confidential academic & campus redressal',
-      icon: <AlertCircle className="w-5 h-5 text-rose-400" />,
+      id: 'qa-academics',
+      title: 'Undergraduate Programmes',
+      description: 'B.Sc. Honours & Research curriculum',
+      icon: <GraduationCap className="w-5 h-5 text-emerald-400" />,
       action: () => {
-        setActiveView('grievances');
+        setActiveView('academics');
+        setAcademicTab('programmes');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     {
-      id: 'qa-syllabus',
-      title: 'Syllabus',
-      description: 'Undergraduate & research curriculum frameworks',
-      icon: <FileCode2 className="w-5 h-5 text-emerald-400" />,
+      id: 'qa-research',
+      title: 'Research & Facilities',
+      description: 'Interdisciplinary research & instrumentation',
+      icon: <FlaskConical className="w-5 h-5 text-cyan-400" />,
       action: () => {
-        window.open('https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus', '_blank', 'noopener,noreferrer');
-      }
-    },
-    {
-      id: 'qa-faculty',
-      title: 'Faculty Details',
-      description: 'Specialisations, research leads & directories',
-      icon: <Users className="w-5 h-5 text-indigo-400" />,
-      action: () => {
-        setActiveView('faculty');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    },
-    {
-      id: 'qa-departments',
-      title: 'Total Departments',
-      description: `${departments.length} interdisciplinary divisions collaborating`,
-      icon: <Layers className="w-5 h-5 text-amber-400" />,
-      action: () => {
-        setActiveView('departments');
+        setActiveView('research');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     {
       id: 'qa-library',
-      title: 'Library',
-      description: 'Digital repositories, journals & consortiums',
-      icon: <BookOpen className="w-5 h-5 text-cyan-400" />,
+      title: 'Library & Reading Room',
+      description: 'Academic texts, e-resources & facilities',
+      icon: <BookOpen className="w-5 h-5 text-indigo-400" />,
       action: () => {
         setActiveView('library');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     {
+      id: 'qa-admissions',
+      title: 'Admissions & Eligibility',
+      description: 'Seat intake & qualification guidelines',
+      icon: <FileText className="w-5 h-5 text-rose-400" />,
+      action: () => {
+        setActiveView('admissions');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    {
+      id: 'qa-downloads',
+      title: 'Syllabi & Documents',
+      description: 'FYUGP syllabus repository & downloads',
+      icon: <FolderDown className="w-5 h-5 text-amber-400" />,
+      action: () => {
+        setActiveView('syllabus');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    {
       id: 'qa-payment',
-      title: 'Payment Portal',
+      title: 'Fee Payment Portal',
       description: 'Official university fee & dues gateway',
       icon: <CreditCard className="w-5 h-5 text-emerald-300" />,
       action: () => {

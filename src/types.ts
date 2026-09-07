@@ -228,6 +228,7 @@ export type ActiveView =
   | 'payment-portal'
   | 'academics'
   | 'research'
+  | 'facilities'
   | 'admissions'
   | 'downloads'
   | 'gallery'
