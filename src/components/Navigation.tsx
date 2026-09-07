@@ -109,12 +109,11 @@ export const Navigation: React.FC = () => {
       title: 'ADMISSIONS',
       icon: <FileText className="w-4 h-4 text-rose-400" />,
       items: [
-        { label: 'Admission Guidelines & Eligibility', action: () => handleNavClick('admissions') },
-        { label: 'Seat Matrix & Intake', action: () => handleNavClick('admissions') },
-        { label: 'Important Dates', action: () => handleNavClick('admissions') },
-        { label: 'Fee Structure', action: () => handleNavClick('payment-portal') },
+        { label: 'Admission Guidelines & Eligibility', action: () => handleNavClick('admission-guidelines') },
+        { label: 'Seat Matrix & Intake', action: () => handleNavClick('seat-matrix') },
+        { label: 'Fee Structures', action: () => handleNavClick('fee-structure') },
         { label: 'Online Fee Payment Gateway', action: () => handleNavClick('payment-portal') },
-        { label: 'How to Apply', action: () => handleNavClick('admissions') },
+        { label: 'How to Apply', action: () => handleNavClick('how-to-apply') },
       ]
     },
     {

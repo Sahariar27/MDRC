@@ -27,6 +27,10 @@ import { ContactView } from './components/views/ContactView';
 import { NewsNoticeView } from './components/views/NewsNoticeView';
 import { AcademicCalendarView } from './components/views/AcademicCalendarView';
 import { ProspectusView } from './components/views/ProspectusView';
+import { AdmissionGuidelinesView } from './components/views/AdmissionGuidelinesView';
+import { SeatMatrixView } from './components/views/SeatMatrixView';
+import { FeeStructureView } from './components/views/FeeStructureView';
+import { HowToApplyView } from './components/views/HowToApplyView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
@@ -106,9 +110,14 @@ const AppContent: React.FC = () => {
         {activeView === 'academic-calendar' && <AcademicCalendarView />}
         {activeView === 'prospectus' && <ProspectusView />}
         
+        {/* Dedicated Admissions Views */}
+        {(activeView === 'admission-guidelines' || activeView === 'admissions') && <AdmissionGuidelinesView />}
+        {activeView === 'seat-matrix' && <SeatMatrixView />}
+        {activeView === 'fee-structure' && <FeeStructureView />}
+        {activeView === 'how-to-apply' && <HowToApplyView />}
+        
         {/* Generic standard institutional views */}
-        {(activeView === 'admissions' || 
-          activeView === 'facilities' || 
+        {(activeView === 'facilities' || 
           activeView === 'research' || 
           activeView === 'downloads' || 
           activeView === 'forms') && (

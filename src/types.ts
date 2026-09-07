@@ -267,4 +267,8 @@ export type ActiveView =
   | 'notices'
   | 'academic-calendar'
   | 'prospectus'
+  | 'admission-guidelines'
+  | 'seat-matrix'
+  | 'fee-structure'
+  | 'how-to-apply'
   | 'admin';

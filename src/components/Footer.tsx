@@ -112,7 +112,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => handleLink('admissions')}
+                  onClick={() => handleLink('admission-guidelines')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Admissions

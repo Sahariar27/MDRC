@@ -50,7 +50,7 @@ export const QuickAccess: React.FC = () => {
       title: 'Admissions & Eligibility',
       description: 'Seat intake & qualification guidelines',
       icon: <FileText className="w-5 h-5 text-rose-400" />,
-      action: () => navigateTo('admissions', undefined, 'qa-admissions')
+      action: () => navigateTo('admission-guidelines', undefined, 'qa-admissions')
     },
     {
       id: 'qa-downloads',
