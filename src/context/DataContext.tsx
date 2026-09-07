@@ -190,9 +190,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     let unsubscribe: (() => void) | undefined;
     let channel: BroadcastChannel | null = null;
     const startTime = Date.now();
-    const MIN_LOADING_TIME_MS = 1500; // 1.5s buffer to ensure fresh Firestore data streams completely
+    const MIN_LOADING_TIME_MS = 1500; // 1.5s minimum smooth loading display
+    let hasReceivedFirestoreData = false;
 
-    const finishLoading = () => {
+    const finishLoading = (force = false) => {
+      if (!force && !hasReceivedFirestoreData) {
+        return; // Wait until Firestore snapshot actually delivers the live data
+      }
       const elapsed = Date.now() - startTime;
       const remaining = Math.max(0, MIN_LOADING_TIME_MS - elapsed);
       setTimeout(() => {
@@ -200,10 +204,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }, remaining);
     };
 
-    // Safety timeout: ensure loading state dismisses even under extreme network latency
+    // Extended safety timeout: only dismiss if Firestore fails to connect within 8 seconds
     const safetyTimeout = setTimeout(() => {
-      finishLoading();
-    }, 3000);
+      if (!hasReceivedFirestoreData) {
+        finishLoading(true);
+      }
+    }, 8000);
 
     // Listen to BroadcastChannel for instant cross-tab synchronization
     try {
@@ -242,6 +248,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // Setup real-time listener for instant bidirectional sync
         unsubscribe = onSnapshot(docRef, async (snap) => {
           clearTimeout(safetyTimeout);
+          hasReceivedFirestoreData = true;
           if (snap.exists()) {
             const data = snap.data();
             if (data.siteConfig) { setSiteConfig(data.siteConfig); setCachedState('siteConfig', data.siteConfig); }
@@ -300,7 +307,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           clearTimeout(safetyTimeout);
           console.warn('Firestore real-time connection state:', err);
           setIsFirebaseConnected(true);
-          finishLoading();
+          finishLoading(true);
           setSyncStatus('Live Sync Active');
         });
 
@@ -308,7 +315,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         clearTimeout(safetyTimeout);
         console.warn('Firestore initial setup notice:', err);
         setIsFirebaseConnected(true);
-        finishLoading();
+        finishLoading(true);
         setSyncStatus('Live Sync Active');
       }
     };
