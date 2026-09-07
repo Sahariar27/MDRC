@@ -165,8 +165,8 @@ export const Navigation: React.FC = () => {
       icon: <Phone className="w-4 h-4 text-teal-400" />,
       items: [
         { label: 'Contact MDRC', action: () => handleNavClick('contact') },
-        { label: 'Location', action: () => handleNavClick('contact') },
-        { label: 'Important Contacts', action: () => handleNavClick('contact') },
+        { label: 'Location', action: () => handleNavClick('location') },
+        { label: 'Important Contacts', action: () => handleNavClick('important-contacts') },
         { label: 'Feedback & Grievance', action: () => handleNavClick('grievances') },
       ]
     }

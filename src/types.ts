@@ -242,4 +242,6 @@ export type ActiveView =
   | 'forms'
   | 'gallery'
   | 'contact'
+  | 'location'
+  | 'important-contacts'
   | 'admin';

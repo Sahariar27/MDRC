@@ -23,6 +23,7 @@ import { AcademicsView } from './components/views/AcademicsView';
 import { UndergraduateView } from './components/views/UndergraduateView';
 import { AboutMDRCView } from './components/views/AboutMDRCView';
 import { VisionMissionView } from './components/views/VisionMissionView';
+import { ContactView } from './components/views/ContactView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
@@ -95,14 +96,16 @@ const AppContent: React.FC = () => {
         {activeView === 'syllabus' && <SyllabusView />}
         {activeView === 'undergraduate' && <UndergraduateView />}
         {activeView === 'academics' && <AcademicsView />}
+        {activeView === 'contact' && <ContactView mode="contact" />}
+        {activeView === 'location' && <ContactView mode="location" />}
+        {activeView === 'important-contacts' && <ContactView mode="important-contacts" />}
         
         {/* Generic standard institutional views */}
         {(activeView === 'admissions' || 
           activeView === 'facilities' || 
           activeView === 'research' || 
           activeView === 'downloads' || 
-          activeView === 'forms' || 
-          activeView === 'contact') && (
+          activeView === 'forms') && (
           <GeneralPageView viewKey={activeView} />
         )}
 
