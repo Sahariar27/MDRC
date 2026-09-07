@@ -11,7 +11,8 @@ import {
   Phone,
   CheckCircle2,
   FileText,
-  Info
+  Info,
+  Languages
 } from 'lucide-react';
 
 interface SyllabusDetail {
@@ -220,17 +221,6 @@ export const DepartmentsView: React.FC = () => {
   // Normalize current selected department
   const currentDeptKey = (selectedDepartment || 'Botany').toLowerCase();
 
-  // Find current department item
-  const currentDept =
-    departments.find(d => d.name.toLowerCase().includes(currentDeptKey) || d.id.toLowerCase().includes(currentDeptKey)) ||
-    departments[0] || {
-      id: 'dept-chemistry',
-      name: 'Department of Chemistry',
-      code: 'DEPT-CHEM',
-      disciplines: ['Chemistry', 'Organic Synthesis', 'Green Chemistry', 'Materials Science'],
-      overview: 'Fostering academic excellence and advanced research in materials synthesis, environmental electrochemistry, corrosion inhibition, and natural products.'
-    };
-
   // Helper to match faculty members to current department
   const getDeptKey = (name: string) => {
     const n = name.toLowerCase();
@@ -239,10 +229,32 @@ export const DepartmentsView: React.FC = () => {
     if (n.includes('math')) return 'mathematics';
     if (n.includes('phys')) return 'physics';
     if (n.includes('zool')) return 'zoology';
+    if (n.includes('eng')) return 'english';
     return n;
   };
 
+  const englishFallback = {
+    id: 'dept-english',
+    name: 'Department of English',
+    code: 'DEPT-ENG',
+    disciplines: ['Ability Enhancement Courses (AEC)', 'Skill Enhancement Courses (SEC)', 'Language Courses (3 & 2 Credits)', 'Academic & Scientific Writing'],
+    overview: 'The Department of English supports foundational and professional communicative proficiencies across all science streams at the Multi-Disciplinary Research Centre.'
+  };
+
+  // Find current department item
+  let currentDept =
+    departments.find(d => d.name.toLowerCase().includes(currentDeptKey) || d.id.toLowerCase().includes(currentDeptKey));
+
+  if (!currentDept && currentDeptKey.includes('eng')) {
+    currentDept = englishFallback;
+  }
+
+  if (!currentDept) {
+    currentDept = departments[0] || englishFallback;
+  }
+
   const currentKey = getDeptKey(currentDept.name);
+  const isEnglishDept = currentKey === 'english';
 
   // Filter faculty strictly for this department EXCLUDING Centre Incharge / Coordinator
   const deptFaculty = facultyList.filter(fac => {
@@ -297,10 +309,17 @@ export const DepartmentsView: React.FC = () => {
             </div>
 
             <div className="self-start sm:self-auto">
-              <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold inline-flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4" />
-                <span>NEP FYUGP (3 & 4 Years)</span>
-              </span>
+              {isEnglishDept ? (
+                <span className="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/20 text-xs font-bold inline-flex items-center gap-1.5">
+                  <Languages className="w-4 h-4" />
+                  <span>AEC, SEC & Language (3 & 2 Credits)</span>
+                </span>
+              ) : (
+                <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold inline-flex items-center gap-1.5">
+                  <GraduationCap className="w-4 h-4" />
+                  <span>NEP FYUGP (3 & 4 Years)</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -382,157 +401,270 @@ export const DepartmentsView: React.FC = () => {
           )}
         </section>
 
-        {/* 2. MIDDLE SECTION: LITTLE DETAILS OF THE DEPARTMENT */}
-        <section className="p-6 sm:p-7 rounded-2xl bg-slate-900/40 border border-white/[0.08] shadow-lg space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-white/[0.06]">
-            <div className="p-2 rounded-xl bg-blue-600/10 text-blue-400 border border-blue-500/20">
-              <Info className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
-                Department Overview
-              </span>
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                About the Department
-              </h2>
-            </div>
-          </div>
+        {/* CONDITIONAL RENDERING: FOR ENGLISH VS OTHER DEPARTMENTS */}
+        {isEnglishDept ? (
+          <div className="space-y-8">
+            {/* Academic Scope & Interdisciplinary Course Structure */}
+            <section className="p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-blue-500/20 shadow-xl space-y-6 relative overflow-hidden">
+              <div className="flex items-start gap-4">
+                <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex-shrink-0">
+                  <Info className="w-6 h-6" />
+                </div>
+                <div className="space-y-2">
+                  <span className="px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20 text-xs font-semibold">
+                    Academic Scope & Course Structure
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    Undergraduate Curriculum Framework
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-100 font-medium leading-relaxed">
+                    English department doesn&apos;t offer any B.Sc. course. It is included in other subjects like Botany, Chemistry, Mathematics, Physics, and Zoology for SEC, AEC, and Language 3 &amp; 2 credit courses.
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Under the National Education Policy (NEP) Four-Year Undergraduate Programme (FYUGP), English serves as a foundational communicative, literary, and research-writing pillar across all undergraduate science streams at the Multi-Disciplinary Research Centre.
+                  </p>
+                </div>
+              </div>
 
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            {currentDept.overview}
-          </p>
+              {/* Grid: Science Subjects Included & Course Structure */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                {/* Science Disciplines Included */}
+                <div className="p-5 rounded-2xl bg-slate-950/60 border border-white/[0.06] space-y-3">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400 block">
+                    Included in Other Subjects:
+                  </span>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    English coursework is integrated into the degree curriculum of students in all science disciplines:
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {['Botany', 'Chemistry', 'Mathematics', 'Physics', 'Zoology'].map((subj) => (
+                      <span
+                        key={subj}
+                        className="px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-300 text-xs font-semibold border border-blue-500/20"
+                      >
+                        {subj}
+                      </span>
+                    ))}
+                  </div>
+                </div>
 
-          <div className="pt-2">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
-              Affiliated Disciplines & Research Thrust:
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {currentDept.disciplines.map((d, idx) => (
-                <span
-                  key={idx}
-                  className="px-3 py-1.5 rounded-xl bg-white/[0.04] text-slate-200 text-xs font-medium border border-white/[0.08]"
+                {/* Course Categories & Credits */}
+                <div className="p-5 rounded-2xl bg-slate-950/60 border border-white/[0.06] space-y-3">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">
+                    Course Categories &amp; Credit Modules:
+                  </span>
+                  <ul className="space-y-2 text-xs text-slate-300">
+                    <li className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0" />
+                      <span><strong>Ability Enhancement Courses (AEC):</strong> English language comprehension, grammar, and communicative foundations.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0" />
+                      <span><strong>Skill Enhancement Courses (SEC):</strong> Professional scientific writing, presentation techniques, and report drafting.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0" />
+                      <span><strong>Language Courses (3 &amp; 2 Credits):</strong> Prescribed 3-credit and 2-credit modules across foundational semesters.</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            {/* Official Nagaland University Full Syllabus Link */}
+            <section className="p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-white/[0.08] hover:border-white/[0.14] transition-all shadow-xl space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5 max-w-2xl">
+                  <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+                    Central University Repository
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold text-white">
+                    Official Full Syllabus of Nagaland University
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Access the official, full syllabus repository for all undergraduate disciplines, multiple exit regulations, detailed credit allocation, and approved university ordinances on the official Nagaland University portal.
+                  </p>
+                </div>
+
+                <a
+                  href={syllabusPortalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs tracking-wide shadow-lg shadow-amber-500/20 flex items-center gap-2 flex-shrink-0 transition-all cursor-pointer"
                 >
-                  {d}
-                </span>
-              ))}
-            </div>
+                  <span>Open Official Full Syllabus</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <div className="pt-3 border-t border-white/[0.06] flex items-center gap-2 text-xs text-slate-400">
+                <span className="font-semibold text-slate-300">Official Portal Link:</span>
+                <a
+                  href={syllabusPortalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-400 hover:underline truncate"
+                >
+                  {syllabusPortalUrl}
+                </a>
+              </div>
+            </section>
           </div>
-        </section>
-
-        {/* 3. BOTTOM SECTION: SYLLABUS FOR THIS DEPARTMENT & ALL OTHER SYLLABI */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <BookOpen className="w-4 h-4" />
+        ) : (
+          <>
+            {/* 2. MIDDLE SECTION: LITTLE DETAILS OF THE DEPARTMENT */}
+            <section className="p-6 sm:p-7 rounded-2xl bg-slate-900/40 border border-white/[0.08] shadow-lg space-y-4">
+              <div className="flex items-center gap-2 pb-3 border-b border-white/[0.06]">
+                <div className="p-2 rounded-xl bg-blue-600/10 text-blue-400 border border-blue-500/20">
+                  <Info className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold text-blue-400 uppercase tracking-widest block">
+                    Department Overview
+                  </span>
+                  <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                    About the Department
+                  </h2>
+                </div>
               </div>
-              <div>
-                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-widest block">
-                  Curriculum & Syllabi
+
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {currentDept.overview}
+              </p>
+
+              <div className="pt-2">
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+                  Affiliated Disciplines & Research Thrust:
                 </span>
-                <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                  Syllabus for {currentDept.name}
-                </h2>
-              </div>
-            </div>
-          </div>
-
-          {/* Department Specific Syllabus Card */}
-          <div className="p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-slate-900/80 to-blue-950/30 border border-blue-500/20 shadow-xl space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="px-2.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 font-mono text-[11px] font-bold border border-blue-500/30">
-                  {syllabusInfo.code}
-                </span>
-                <h3 className="text-base sm:text-lg font-bold text-white mt-1.5">
-                  B.Sc. {currentDept.name.replace('Department of ', '')} Curriculum & Syllabus Framework
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  {syllabusInfo.credits} • {syllabusInfo.duration}
-                </p>
-              </div>
-
-              {/* DIRECT VIEW SYLLABUS BUTTON(S) */}
-              <div className="flex items-center gap-2 flex-wrap">
-                {syllabusInfo.pdfOptions ? (
-                  syllabusInfo.pdfOptions.map((opt, idx) => (
-                    <a
+                <div className="flex flex-wrap gap-2">
+                  {currentDept.disciplines.map((d, idx) => (
+                    <span
                       key={idx}
-                      href={opt.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] text-slate-200 text-xs font-medium border border-white/[0.08]"
                     >
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>{opt.label}</span>
-                      <ExternalLink className="w-3 h-3 text-blue-200" />
-                    </a>
-                  ))
-                ) : (
+                      {d}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* 3. BOTTOM SECTION: SYLLABUS FOR THIS DEPARTMENT & ALL OTHER SYLLABI */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-widest block">
+                      Curriculum & Syllabi
+                    </span>
+                    <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                      Syllabus for {currentDept.name}
+                    </h2>
+                  </div>
+                </div>
+              </div>
+
+              {/* Department Specific Syllabus Card */}
+              <div className="p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-slate-900/80 to-blue-950/30 border border-blue-500/20 shadow-xl space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 font-mono text-[11px] font-bold border border-blue-500/30">
+                      {syllabusInfo.code}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-bold text-white mt-1.5">
+                      B.Sc. {currentDept.name.replace('Department of ', '')} Curriculum & Syllabus Framework
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {syllabusInfo.credits} • {syllabusInfo.duration}
+                    </p>
+                  </div>
+
+                  {/* DIRECT VIEW SYLLABUS BUTTON(S) */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {syllabusInfo.pdfOptions ? (
+                      syllabusInfo.pdfOptions.map((opt, idx) => (
+                        <a
+                          key={idx}
+                          href={opt.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>{opt.label}</span>
+                          <ExternalLink className="w-3 h-3 text-blue-200" />
+                        </a>
+                      ))
+                    ) : (
+                      <a
+                        href={syllabusInfo.directPdfUrl || syllabusPortalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer"
+                      >
+                        <FileText className="w-4 h-4" />
+                        <span>View Syllabus</span>
+                        <ExternalLink className="w-3.5 h-3.5 text-blue-200" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {syllabusInfo.summary}
+                </p>
+
+                {/* Key Papers Quick Preview */}
+                <div className="pt-2 border-t border-white/[0.06] space-y-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Core Course Papers (Semesters I to VIII):
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {syllabusInfo.keyPapers.slice(0, 4).map((paper, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2.5 rounded-xl bg-black/20 border border-white/[0.04] text-xs text-slate-300 flex items-center gap-2"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+                        <span className="truncate">{paper}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* ALL OTHER SYLLABUS CARD (LINK TO OFFICIAL NAGALAND UNIVERSITY PORTAL) */}
+              <div className="p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-white/[0.08] hover:border-white/[0.14] transition-all shadow-xl space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1 max-w-2xl">
+                    <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+                      Central University Repository
+                    </span>
+                    <h3 className="text-base sm:text-lg font-bold text-white">
+                      All Other Syllabi & Complete Nagaland University Syllabus Portal
+                    </h3>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      Access the official, full syllabus repository for all undergraduate disciplines, multiple exit regulations, detailed credit allocation, and approved university ordinances.
+                    </p>
+                  </div>
+
                   <a
-                    href={syllabusInfo.directPdfUrl || syllabusPortalUrl}
+                    href={syllabusPortalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs tracking-wide shadow-lg shadow-amber-500/20 flex items-center gap-2 flex-shrink-0 transition-all"
                   >
-                    <FileText className="w-4 h-4" />
-                    <span>View Syllabus</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-blue-200" />
+                    <span>Open University Syllabus</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                )}
+                </div>
               </div>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {syllabusInfo.summary}
-            </p>
-
-            {/* Key Papers Quick Preview */}
-            <div className="pt-2 border-t border-white/[0.06] space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                Core Course Papers (Semesters I to VIII):
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {syllabusInfo.keyPapers.slice(0, 4).map((paper, idx) => (
-                  <div
-                    key={idx}
-                    className="p-2.5 rounded-xl bg-black/20 border border-white/[0.04] text-xs text-slate-300 flex items-center gap-2"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-                    <span className="truncate">{paper}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ALL OTHER SYLLABUS CARD (LINK TO OFFICIAL NAGALAND UNIVERSITY PORTAL) */}
-          <div className="p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-white/[0.08] hover:border-white/[0.14] transition-all shadow-xl space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1 max-w-2xl">
-                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
-                  Central University Repository
-                </span>
-                <h3 className="text-base sm:text-lg font-bold text-white">
-                  All Other Syllabi & Complete Nagaland University Syllabus Portal
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Access the official, full syllabus repository for all undergraduate disciplines, multiple exit regulations, detailed credit allocation, and approved university ordinances.
-                </p>
-              </div>
-
-              <a
-                href={syllabusPortalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs tracking-wide shadow-lg shadow-amber-500/20 flex items-center gap-2 flex-shrink-0 transition-all"
-              >
-                <span>Open University Syllabus</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        </section>
+            </section>
+          </>
+        )}
       </div>
     </div>
   );

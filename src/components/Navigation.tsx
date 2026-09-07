@@ -101,6 +101,7 @@ export const Navigation: React.FC = () => {
         { label: 'Mathematics', action: () => handleNavClick('departments', 'Mathematics') },
         { label: 'Physics', action: () => handleNavClick('departments', 'Physics') },
         { label: 'Zoology', action: () => handleNavClick('departments', 'Zoology') },
+        { label: 'English', action: () => handleNavClick('departments', 'English') },
       ]
     },
     {

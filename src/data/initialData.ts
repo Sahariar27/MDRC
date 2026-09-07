@@ -306,6 +306,13 @@ export const initialDepartments: DepartmentItem[] = [
     code: "DEPT-ZOOL",
     disciplines: ["Zoology", "Animal Ecology", "Soil Zoology", "Genetics & Wildlife Conservation"],
     overview: "Engaged in zoological research, faunal biodiversity documentation of Northeast India, animal physiology, ecological waste recycling, and molecular genetics."
+  },
+  {
+    id: "dept-english",
+    name: "Department of English",
+    code: "DEPT-ENG",
+    disciplines: ["Ability Enhancement Courses (AEC)", "Skill Enhancement Courses (SEC)", "Language Courses (3 & 2 Credits)", "Academic & Scientific Writing"],
+    overview: "The Department of English supports foundational and professional communicative proficiencies across all science streams at the Multi-Disciplinary Research Centre."
   }
 ];
 
