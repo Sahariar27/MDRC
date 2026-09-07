@@ -31,6 +31,7 @@ import { AdmissionGuidelinesView } from './components/views/AdmissionGuidelinesV
 import { SeatMatrixView } from './components/views/SeatMatrixView';
 import { FeeStructureView } from './components/views/FeeStructureView';
 import { HowToApplyView } from './components/views/HowToApplyView';
+import { PrivacyPolicyView } from './components/views/PrivacyPolicyView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
@@ -115,6 +116,7 @@ const AppContent: React.FC = () => {
         {activeView === 'seat-matrix' && <SeatMatrixView />}
         {activeView === 'fee-structure' && <FeeStructureView />}
         {activeView === 'how-to-apply' && <HowToApplyView />}
+        {activeView === 'privacy-policy' && <PrivacyPolicyView />}
         
         {/* Generic standard institutional views */}
         {(activeView === 'facilities' || 

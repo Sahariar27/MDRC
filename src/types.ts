@@ -271,4 +271,5 @@ export type ActiveView =
   | 'seat-matrix'
   | 'fee-structure'
   | 'how-to-apply'
+  | 'privacy-policy'
   | 'admin';

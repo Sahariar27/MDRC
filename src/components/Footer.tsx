@@ -207,22 +207,11 @@ export const Footer: React.FC = () => {
             <span>© {new Date().getFullYear()} MDRC, Nagaland University. All rights reserved.</span>
             <span className="hidden sm:inline text-slate-700">|</span>
             <button 
-              onClick={() => handleLink('contact')}
-              className="hover:text-slate-200 transition-colors"
+              id="footer-btn-privacy-policy"
+              onClick={() => handleLink('privacy-policy')}
+              className="hover:text-slate-200 transition-colors cursor-pointer"
             >
               Privacy Policy
-            </button>
-            <button 
-              onClick={() => handleLink('contact')}
-              className="hover:text-slate-200 transition-colors"
-            >
-              Accessibility
-            </button>
-            <button 
-              onClick={() => handleLink('home')}
-              className="hover:text-slate-200 transition-colors"
-            >
-              Sitemap
             </button>
           </div>
 
