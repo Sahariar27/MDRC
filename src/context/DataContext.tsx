@@ -189,11 +189,21 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     let channel: BroadcastChannel | null = null;
+    const startTime = Date.now();
+    const MIN_LOADING_TIME_MS = 1500; // 1.5s buffer to ensure fresh Firestore data streams completely
 
-    // Safety timeout: ensure loading screen dismisses even under extreme network latency
+    const finishLoading = () => {
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, MIN_LOADING_TIME_MS - elapsed);
+      setTimeout(() => {
+        setIsLoadingData(false);
+      }, remaining);
+    };
+
+    // Safety timeout: ensure loading state dismisses even under extreme network latency
     const safetyTimeout = setTimeout(() => {
-      setIsLoadingData(false);
-    }, 2000);
+      finishLoading();
+    }, 3000);
 
     // Listen to BroadcastChannel for instant cross-tab synchronization
     try {
@@ -254,7 +264,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
             setHasLocalCache(true);
             setIsFirebaseConnected(true);
-            setIsLoadingData(false);
+            finishLoading();
             setSyncStatus('Live with Firestore');
           } else {
             // Document doesn't exist yet on remote backend; seed initial structure
@@ -284,13 +294,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               console.warn('Initial seed note:', seedErr);
             }
             setHasLocalCache(true);
-            setIsLoadingData(false);
+            finishLoading();
           }
         }, (err) => {
           clearTimeout(safetyTimeout);
           console.warn('Firestore real-time connection state:', err);
           setIsFirebaseConnected(true);
-          setIsLoadingData(false);
+          finishLoading();
           setSyncStatus('Live Sync Active');
         });
 
@@ -298,7 +308,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         clearTimeout(safetyTimeout);
         console.warn('Firestore initial setup notice:', err);
         setIsFirebaseConnected(true);
-        setIsLoadingData(false);
+        finishLoading();
         setSyncStatus('Live Sync Active');
       }
     };
