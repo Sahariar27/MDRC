@@ -60,7 +60,7 @@ export const PaymentPortalView: React.FC = () => {
             <li>Click the gateway button below to access the secure SBI Collect portal.</li>
             <li>Select State as <strong className="text-slate-200">Nagaland</strong> and Educational Institutions.</li>
             <li>Select <strong className="text-slate-200">Nagaland University</strong> from the institution directory.</li>
-            <li>Choose payment category: <strong className="text-slate-200">MDRC Admission / Research Lab / Exam Fee</strong>.</li>
+            <li>Select the applicable payment category <strong className="text-slate-200">as per your requirement / official notification</strong>.</li>
             <li>Retain the electronic challan (DU Reference Number) for university records.</li>
           </ol>
         </div>
