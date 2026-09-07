@@ -780,7 +780,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsMenuOpen,
         isFirebaseConnected,
         isLoadingData,
-        isInitialLoading: isLoadingData && !hasLocalCache,
+        isInitialLoading: isLoadingData,
         hasLocalCache,
         syncStatus
       }}
