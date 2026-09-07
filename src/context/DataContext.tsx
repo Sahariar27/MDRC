@@ -331,12 +331,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  // Generic helper to update a specific slice in Firestore and cache
-  const updateFirestoreField = useCallback(async (fieldName: string, value: unknown) => {
-    // 1. Immediately cache locally
+  // Generic helper to update a specific slice in Firestore and cache instantly
+  const updateFirestoreField = useCallback((fieldName: string, value: unknown) => {
+    // 1. Immediately cache locally in memory and browser storage
     setCachedState(fieldName, value);
 
-    // 2. Broadcast to other open tabs on this device
+    // 2. Broadcast to other open tabs on this device (0ms sync)
     try {
       if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
         const bc = new BroadcastChannel('mdrc_sync_channel');
@@ -345,25 +345,27 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     } catch (e) {}
 
-    // 3. Persist to Firestore cloud server and wait for confirmation
-    try {
-      const sanitized = cleanForFirestore(value);
-      const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
-      
-      await setDoc(docRef, {
-        [fieldName]: sanitized,
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
+    // 3. Persist to Firestore asynchronously in the background without blocking the UI
+    (async () => {
+      try {
+        const sanitized = cleanForFirestore(value);
+        const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
+        
+        await setDoc(docRef, {
+          [fieldName]: sanitized,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
 
-      // Also update dedicated slice doc in background
-      const sliceDocRef = doc(db, FIRESTORE_COLLECTION, fieldName);
-      setDoc(sliceDocRef, {
-        data: sanitized,
-        updatedAt: new Date().toISOString()
-      }, { merge: true }).catch(() => {});
-    } catch (err) {
-      console.warn(`[Firestore Setup Note] ${fieldName}:`, err);
-    }
+        // Also update dedicated slice doc in background
+        const sliceDocRef = doc(db, FIRESTORE_COLLECTION, fieldName);
+        setDoc(sliceDocRef, {
+          data: sanitized,
+          updatedAt: new Date().toISOString()
+        }, { merge: true }).catch(() => {});
+      } catch (err) {
+        console.warn(`[Firestore Sync Notice] ${fieldName}:`, err);
+      }
+    })();
   }, []);
 
   // CRUD Implementations

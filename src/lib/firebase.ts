@@ -1,5 +1,10 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { initializeFirestore, getFirestore } from 'firebase/firestore';
+import { 
+  initializeFirestore, 
+  getFirestore, 
+  persistentLocalCache, 
+  persistentMultipleTabManager 
+} from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getAuth } from 'firebase/auth';
 import { firebaseAppletConfig as config } from './firebaseConfig';
@@ -22,14 +27,16 @@ const databaseId =
     ? config.firestoreDatabaseId
     : undefined;
 
-// Initialize Firestore with ignoreUndefinedProperties and forced long polling enabled for robust iframe/proxy connectivity
+// Initialize Firestore with robust persistence and connection options
 let firestoreDb;
-const firestoreSettings = {
-  ignoreUndefinedProperties: true,
-  experimentalForceLongPolling: true,
-};
-
 try {
+  const firestoreSettings = {
+    ignoreUndefinedProperties: true,
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager()
+    })
+  };
+
   firestoreDb = databaseId 
     ? initializeFirestore(app, firestoreSettings, databaseId)
     : initializeFirestore(app, firestoreSettings);
@@ -37,7 +44,7 @@ try {
   try {
     firestoreDb = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
   } catch (err) {
-    console.warn('Fallback standard getFirestore:', err);
+    console.warn('Fallback getFirestore:', err);
     firestoreDb = getFirestore(app);
   }
 }
