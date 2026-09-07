@@ -263,4 +263,8 @@ export type ActiveView =
   | 'contact'
   | 'location'
   | 'important-contacts'
+  | 'news'
+  | 'notices'
+  | 'academic-calendar'
+  | 'prospectus'
   | 'admin';

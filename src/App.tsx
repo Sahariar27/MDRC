@@ -24,6 +24,9 @@ import { UndergraduateView } from './components/views/UndergraduateView';
 import { AboutMDRCView } from './components/views/AboutMDRCView';
 import { VisionMissionView } from './components/views/VisionMissionView';
 import { ContactView } from './components/views/ContactView';
+import { NewsNoticeView } from './components/views/NewsNoticeView';
+import { AcademicCalendarView } from './components/views/AcademicCalendarView';
+import { ProspectusView } from './components/views/ProspectusView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
@@ -99,6 +102,9 @@ const AppContent: React.FC = () => {
         {activeView === 'contact' && <ContactView mode="contact" />}
         {activeView === 'location' && <ContactView mode="location" />}
         {activeView === 'important-contacts' && <ContactView mode="important-contacts" />}
+        {(activeView === 'news' || activeView === 'notices') && <NewsNoticeView />}
+        {activeView === 'academic-calendar' && <AcademicCalendarView />}
+        {activeView === 'prospectus' && <ProspectusView />}
         
         {/* Generic standard institutional views */}
         {(activeView === 'admissions' || 

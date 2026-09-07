@@ -121,12 +121,10 @@ export const Navigation: React.FC = () => {
       title: 'NOTICES & DOWNLOADS',
       icon: <FolderDown className="w-4 h-4 text-orange-400" />,
       items: [
-        { label: 'Official Notifications', action: () => handleNavClick('home') },
-        { label: 'Academic Calendar', action: () => handleNavClick('downloads') },
-        { label: 'Prospectus & Brochures', action: () => handleNavClick('downloads') },
+        { label: 'News & Official Notices', action: () => handleNavClick('news') },
+        { label: 'Academic Calendar', action: () => handleNavClick('academic-calendar') },
+        { label: 'Prospectus & Brochures', action: () => handleNavClick('prospectus') },
         { label: 'Application Forms & Proformas', action: () => handleNavClick('downloads') },
-        { label: 'Syllabus PDF Repository', action: () => handleNavClick('syllabus') },
-        { label: 'Research Guidelines', action: () => handleNavClick('downloads') },
       ]
     },
     {

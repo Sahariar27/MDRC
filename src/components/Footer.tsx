@@ -120,7 +120,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => handleLink('home')}
+                  onClick={() => handleLink('news')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   News & Notices

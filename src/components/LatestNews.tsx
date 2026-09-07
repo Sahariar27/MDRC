@@ -8,11 +8,11 @@ import {
   ExternalLink, 
   FileText, 
   Download, 
-  X 
+  X
 } from 'lucide-react';
 
 export const LatestNews: React.FC = () => {
-  const { newsItems, newsList, isInitialLoading } = useData();
+  const { newsItems, newsList, isInitialLoading, navigateTo } = useData();
   const [activeModalItem, setActiveModalItem] = useState<NewsItem | null>(null);
 
   const rawList = Array.isArray(newsList) ? newsList : (Array.isArray(newsItems) ? newsItems : []);
@@ -54,16 +54,25 @@ export const LatestNews: React.FC = () => {
       className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 sm:mb-20"
       aria-label="Latest Institutional News & Notices"
     >
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div className="flex items-center gap-2.5">
           <span className="w-1.5 h-4 bg-blue-500 rounded-full"></span>
           <h3 className="text-xs sm:text-sm font-bold tracking-widest text-slate-200 uppercase">
             Latest News & Notices
           </h3>
         </div>
-        <span className="text-[11px] sm:text-xs text-slate-400 font-medium">
-          Official University Notifications
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline text-[11px] text-slate-400 font-medium">
+            Official University Notifications
+          </span>
+          <button
+            onClick={() => navigateTo('news')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-white border border-blue-500/30 text-xs font-semibold transition-all cursor-pointer"
+          >
+            <span>View All</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
       {isInitialLoading ? (
@@ -178,6 +187,17 @@ export const LatestNews: React.FC = () => {
               </article>
             );
           })}
+
+          {/* View All Button below articles */}
+          <div className="pt-2 text-center">
+            <button
+              onClick={() => navigateTo('news')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-semibold transition-all cursor-pointer"
+            >
+              <span>View All News & Notices Archive</span>
+              <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
+            </button>
+          </div>
         </div>
       )}
 
