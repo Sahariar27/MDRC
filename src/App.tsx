@@ -99,6 +99,7 @@ const AppContent: React.FC = () => {
           activeView === 'facilities' || 
           activeView === 'research' || 
           activeView === 'downloads' || 
+          activeView === 'forms' || 
           activeView === 'contact') && (
           <GeneralPageView viewKey={activeView} />
         )}

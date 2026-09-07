@@ -39,12 +39,12 @@ export const QuickAccess: React.FC = () => {
       }
     },
     {
-      id: 'qa-research',
-      title: 'Research & Facilities',
-      description: 'Interdisciplinary research & instrumentation',
-      icon: <FlaskConical className="w-5 h-5 text-cyan-400" />,
+      id: 'qa-forms',
+      title: 'Forms',
+      description: 'Official university & institutional forms',
+      icon: <FileText className="w-5 h-5 text-cyan-400" />,
       action: () => {
-        setActiveView('research');
+        setActiveView('downloads');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },

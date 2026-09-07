@@ -231,6 +231,7 @@ export type ActiveView =
   | 'facilities'
   | 'admissions'
   | 'downloads'
+  | 'forms'
   | 'gallery'
   | 'contact'
   | 'admin';

@@ -82,9 +82,9 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType, view
       ]
     },
     downloads: {
-      tag: "Official Documents",
+      tag: "Official University Forms",
       title: "Downloads & Institutional Forms",
-      subtitle: "Academic prospectuses, application formats, laboratory safety regulations, and official circulars.",
+      subtitle: "Official university application formats, library cards, hostel forms, and ID cards.",
       notice: "All official formats must be submitted with proper departmental endorsement where required.",
       sections: [
         {
@@ -100,6 +100,13 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType, view
           desc: "Standardized applications for research leave, conference attendance sponsorship, and library clearance."
         }
       ]
+    },
+    forms: {
+      tag: "Official University Forms",
+      title: "Downloads & Institutional Forms",
+      subtitle: "Official university application formats, library cards, hostel forms, and ID cards.",
+      notice: "All official formats must be submitted with proper departmental endorsement where required.",
+      sections: []
     },
     gallery: {
       tag: "Visual Documentation",
@@ -203,7 +210,7 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType, view
       </div>
 
       {/* Content Sections */}
-      {viewType === 'downloads' ? (
+      {activeKey === 'downloads' || activeKey === 'forms' ? (
         <div className="space-y-10">
           <FormsSection />
 
