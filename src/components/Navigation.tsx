@@ -65,12 +65,10 @@ export const Navigation: React.FC = () => {
       title: 'ABOUT MDRC',
       icon: <Building2 className="w-4 h-4 text-blue-400" />,
       items: [
-        { label: 'About MDRC', action: () => handleNavClick('home') },
-        { label: 'Vision & Mission', action: () => handleNavClick('academics', 'exit-options') },
-        { label: 'Objectives', action: () => handleNavClick('academics', 'programmes') },
+        { label: 'About MDRC', action: () => handleNavClick('about') },
+        { label: 'Vision and Mission', action: () => handleNavClick('vision') },
         { label: 'Centre Overview', action: () => handleNavClick('departments') },
         { label: 'About Coordinator', action: () => handleNavClick('coordinator') },
-        { label: 'Organisational Structure', action: () => handleNavClick('departments') },
       ]
     },
     {
@@ -85,19 +83,6 @@ export const Navigation: React.FC = () => {
         { label: 'Curriculum & Syllabi', action: () => handleNavClick('syllabus') },
         { label: 'Academic Overview', action: () => handleNavClick('academics', 'all') },
         { label: 'Official Syllabus Portal', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
-      ]
-    },
-    {
-      id: 'research',
-      title: 'RESEARCH',
-      icon: <FlaskConical className="w-4 h-4 text-cyan-400" />,
-      items: [
-        { label: 'Research Overview', action: () => handleNavClick('research') },
-        { label: 'Research Projects', action: () => handleNavClick('research') },
-        { label: 'Publications', action: () => handleNavClick('research') },
-        { label: 'Research Facilities', action: () => handleNavClick('research') },
-        { label: 'Collaborations', action: () => handleNavClick('research') },
-        { label: 'Innovation & Development', action: () => handleNavClick('research') },
       ]
     },
     {
@@ -126,19 +111,6 @@ export const Navigation: React.FC = () => {
       ]
     },
     {
-      id: 'facilities',
-      title: 'INFRASTRUCTURE & FACILITIES',
-      icon: <BookOpen className="w-4 h-4 text-indigo-400" />,
-      items: [
-        { label: 'Central Instrumentation Facility', action: () => handleNavClick('facilities') },
-        { label: 'Laboratories', action: () => handleNavClick('facilities') },
-        { label: 'MDRC Library & Reading Room', action: () => handleNavClick('library') },
-        { label: 'Computing & IT Facilities', action: () => handleNavClick('facilities') },
-        { label: 'Seminar Halls & Classrooms', action: () => handleNavClick('facilities') },
-        { label: 'Hostel & Student Amenities', action: () => handleNavClick('facilities') },
-      ]
-    },
-    {
       id: 'admissions',
       title: 'ADMISSIONS',
       icon: <FileText className="w-4 h-4 text-rose-400" />,
@@ -162,6 +134,32 @@ export const Navigation: React.FC = () => {
         { label: 'Application Forms & Proformas', action: () => handleNavClick('downloads') },
         { label: 'Syllabus PDF Repository', action: () => handleNavClick('syllabus') },
         { label: 'Research Guidelines', action: () => handleNavClick('downloads') },
+      ]
+    },
+    {
+      id: 'facilities',
+      title: 'INFRASTRUCTURE & FACILITIES',
+      icon: <BookOpen className="w-4 h-4 text-indigo-400" />,
+      items: [
+        { label: 'Central Instrumentation Facility', action: () => handleNavClick('facilities') },
+        { label: 'Laboratories', action: () => handleNavClick('facilities') },
+        { label: 'MDRC Library & Reading Room', action: () => handleNavClick('library') },
+        { label: 'Computing & IT Facilities', action: () => handleNavClick('facilities') },
+        { label: 'Seminar Halls & Classrooms', action: () => handleNavClick('facilities') },
+        { label: 'Hostel & Student Amenities', action: () => handleNavClick('facilities') },
+      ]
+    },
+    {
+      id: 'research',
+      title: 'RESEARCH',
+      icon: <FlaskConical className="w-4 h-4 text-cyan-400" />,
+      items: [
+        { label: 'Research Overview', action: () => handleNavClick('research') },
+        { label: 'Research Projects', action: () => handleNavClick('research') },
+        { label: 'Publications', action: () => handleNavClick('research') },
+        { label: 'Research Facilities', action: () => handleNavClick('research') },
+        { label: 'Collaborations', action: () => handleNavClick('research') },
+        { label: 'Innovation & Development', action: () => handleNavClick('research') },
       ]
     },
     {

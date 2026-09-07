@@ -21,6 +21,8 @@ import { DepartmentsView } from './components/views/DepartmentsView';
 import { SyllabusView } from './components/views/SyllabusView';
 import { AcademicsView } from './components/views/AcademicsView';
 import { UndergraduateView } from './components/views/UndergraduateView';
+import { AboutMDRCView } from './components/views/AboutMDRCView';
+import { VisionMissionView } from './components/views/VisionMissionView';
 import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
@@ -82,6 +84,8 @@ const AppContent: React.FC = () => {
           </>
         )}
 
+        {activeView === 'about' && <AboutMDRCView />}
+        {activeView === 'vision' && <VisionMissionView />}
         {activeView === 'coordinator' && <CoordinatorView />}
         {activeView === 'faculty' && <FacultyView />}
         {activeView === 'grievances' && <GrievanceView />}

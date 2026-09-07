@@ -74,7 +74,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs">
               <li>
                 <button 
-                  onClick={() => handleLink('home')}
+                  onClick={() => handleLink('about')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   About MDRC

@@ -1,9 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
   initializeFirestore, 
-  getFirestore, 
-  persistentLocalCache, 
-  persistentMultipleTabManager 
+  getFirestore 
 } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getAuth } from 'firebase/auth';
@@ -27,15 +25,12 @@ const databaseId =
     ? config.firestoreDatabaseId
     : undefined;
 
-// Initialize Firestore with robust persistence and iframe-compatible settings
+// Initialize Firestore with resilient auto-detect polling and undefined property handling
 let firestoreDb;
 try {
   const firestoreSettings = {
     ignoreUndefinedProperties: true,
-    experimentalForceLongPolling: true,
-    localCache: persistentLocalCache({
-      tabManager: persistentMultipleTabManager()
-    })
+    experimentalAutoDetectLongPolling: true
   };
 
   firestoreDb = databaseId 

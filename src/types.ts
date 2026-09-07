@@ -224,6 +224,8 @@ export interface SiteConfig {
 
 export type ActiveView = 
   | 'home'
+  | 'about'
+  | 'vision'
   | 'coordinator'
   | 'faculty'
   | 'grievances'
