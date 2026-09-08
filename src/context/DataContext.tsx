@@ -176,9 +176,74 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(() => getCachedState('galleryItems', initialGalleryItems));
   const [downloads, setDownloads] = useState<DownloadDocument[]>(() => getCachedState('downloads', initialDownloads));
 
-  const [activeView, setActiveViewRaw] = useState<ActiveView>('home');
-  const [academicTab, setAcademicTab] = useState<string>('all');
-  const [selectedDepartment, setSelectedDepartment] = useState<string>('Chemistry');
+  // Recognized views for URL routing and browser history navigation
+  const VALID_VIEWS = useRef(new Set<ActiveView>([
+    'home',
+    'about',
+    'vision',
+    'coordinator',
+    'faculty',
+    'grievances',
+    'syllabus',
+    'departments',
+    'undergraduate',
+    'library',
+    'payment-portal',
+    'academics',
+    'research',
+    'facilities',
+    'admissions',
+    'downloads',
+    'forms',
+    'gallery',
+    'contact',
+    'location',
+    'important-contacts',
+    'news',
+    'notices',
+    'academic-calendar',
+    'prospectus',
+    'admission-guidelines',
+    'seat-matrix',
+    'fee-structure',
+    'how-to-apply',
+    'privacy-policy',
+    'admin'
+  ])).current;
+
+  // Helper to parse route from current URL hash or query parameters
+  const parseRouteFromUrl = useCallback((): { view: ActiveView; tab?: string } => {
+    if (typeof window === 'undefined') return { view: 'home' };
+    try {
+      const path = window.location.pathname;
+      const searchParams = new URLSearchParams(window.location.search);
+      const viewParam = searchParams.get('view');
+      const tabParam = searchParams.get('tab') || undefined;
+      const hash = window.location.hash.replace(/^#\/?/, '').trim();
+
+      if (viewParam === 'admin' || path === '/admin' || path === '/admin/' || path.startsWith('/admin') || hash === 'admin') {
+        return { view: 'admin' };
+      }
+
+      if (hash && VALID_VIEWS.has(hash as ActiveView)) {
+        return { view: hash as ActiveView, tab: tabParam };
+      }
+
+      if (viewParam && VALID_VIEWS.has(viewParam as ActiveView)) {
+        return { view: viewParam as ActiveView, tab: tabParam };
+      }
+    } catch (e) {
+      console.error('Error parsing route from URL:', e);
+    }
+    return { view: 'home' };
+  }, [VALID_VIEWS]);
+
+  const initialRoute = parseRouteFromUrl();
+  const [activeView, setActiveViewRaw] = useState<ActiveView>(initialRoute.view);
+  const [academicTab, setAcademicTab] = useState<string>(initialRoute.tab || 'all');
+  const [selectedDepartment, setSelectedDepartment] = useState<string>(
+    initialRoute.tab && initialRoute.view === 'departments' ? initialRoute.tab : 'Chemistry'
+  );
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -186,45 +251,170 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const savedHomeScrollYRef = useRef<number>(0);
   const savedSourceElementIdRef = useRef<string | null>(null);
   const shouldRestoreScrollRef = useRef<boolean>(false);
+  const historyDepthRef = useRef<number>(0);
 
-  // Navigate to any view while automatically recording scroll position if leaving home
+  // Set up initial history entry so back navigation from the first opened view works reliably
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const current = parseRouteFromUrl();
+    const cleanUrl = current.view === 'home'
+      ? (window.location.pathname + (window.location.search ? window.location.search : ''))
+      : `#${current.view}`;
+
+    try {
+      window.history.replaceState(
+        {
+          view: current.view,
+          tab: current.tab,
+          depth: 0,
+          mdrc: true
+        },
+        '',
+        cleanUrl
+      );
+    } catch (err) {
+      console.warn('Initial replaceState warning:', err);
+    }
+  }, [parseRouteFromUrl]);
+
+  // Navigate to any view while pushing into browser history stack for mobile back gesture compatibility
   const navigateTo = useCallback((view: ActiveView, tab?: string, sourceElementId?: string) => {
+    // If already on this view and tab, close menu and avoid duplicate history entries
+    if (view === activeView && (!tab || tab === academicTab)) {
+      if (tab) {
+        setAcademicTab(tab);
+        if (view === 'departments') {
+          setSelectedDepartment(tab);
+        }
+      }
+      setIsMenuOpen(false);
+      return;
+    }
+
     if (activeView === 'home') {
       savedHomeScrollYRef.current = window.scrollY;
       savedSourceElementIdRef.current = sourceElementId || null;
     }
+
     if (tab) {
       setAcademicTab(tab);
       if (view === 'departments') {
         setSelectedDepartment(tab);
       }
     }
-    setActiveViewRaw(view);
-    setIsMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeView]);
 
-  // Navigate back to home and restore previous scroll position
-  const navigateBack = useCallback(() => {
-    shouldRestoreScrollRef.current = true;
-    setActiveViewRaw('home');
-    setIsMenuOpen(false);
-  }, []);
+    historyDepthRef.current += 1;
+    const nextDepth = historyDepthRef.current;
+    const targetUrl = view === 'home'
+      ? (window.location.pathname + (window.location.search || ''))
+      : `#${view}`;
 
-  // Standard setActiveView wrapper with intelligent scroll tracking
-  const setActiveView = useCallback((view: ActiveView) => {
+    try {
+      window.history.pushState(
+        {
+          view,
+          tab,
+          sourceElementId: activeView === 'home' ? (sourceElementId || savedSourceElementIdRef.current) : null,
+          depth: nextDepth,
+          mdrc: true
+        },
+        '',
+        targetUrl
+      );
+    } catch (err) {
+      console.warn('History pushState warning:', err);
+    }
+
     if (view === 'home') {
-      if (activeView !== 'home') {
-        shouldRestoreScrollRef.current = true;
-      }
+      shouldRestoreScrollRef.current = true;
     } else {
-      if (activeView === 'home') {
-        savedHomeScrollYRef.current = window.scrollY;
-      }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
+
     setActiveViewRaw(view);
-  }, [activeView]);
+    setIsMenuOpen(false);
+  }, [activeView, academicTab]);
+
+  // Navigate back to previous view using browser history or safe home fallback
+  const navigateBack = useCallback(() => {
+    setIsMenuOpen(false);
+
+    if (historyDepthRef.current > 0) {
+      window.history.back();
+      return;
+    }
+
+    // Direct deep-link fallback: return to home view safely without exiting
+    shouldRestoreScrollRef.current = true;
+    historyDepthRef.current = 1;
+    try {
+      window.history.pushState(
+        { view: 'home', depth: 1, mdrc: true },
+        '',
+        window.location.pathname + (window.location.search || '')
+      );
+    } catch (err) {
+      console.warn('History pushState fallback warning:', err);
+    }
+    setActiveViewRaw('home');
+  }, []);
+
+  // Standard setActiveView wrapper: delegates to navigateBack for home, or navigateTo for other views
+  const setActiveView = useCallback((view: ActiveView) => {
+    if (view === 'home') {
+      navigateBack();
+    } else {
+      navigateTo(view);
+    }
+  }, [navigateBack, navigateTo]);
+
+  // Listen to browser popstate (mobile back gestures, hardware back, browser back/forward buttons)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state;
+      let targetView: ActiveView = 'home';
+      let targetTab: string | undefined = undefined;
+      let sourceElementId: string | null = null;
+
+      if (state && typeof state === 'object' && state.view && VALID_VIEWS.has(state.view)) {
+        targetView = state.view;
+        targetTab = state.tab;
+        sourceElementId = state.sourceElementId || null;
+        if (typeof state.depth === 'number') {
+          historyDepthRef.current = state.depth;
+        }
+      } else {
+        const parsed = parseRouteFromUrl();
+        targetView = parsed.view;
+        targetTab = parsed.tab;
+      }
+
+      if (targetTab) {
+        setAcademicTab(targetTab);
+        if (targetView === 'departments') {
+          setSelectedDepartment(targetTab);
+        }
+      }
+
+      if (targetView === 'home') {
+        shouldRestoreScrollRef.current = true;
+        if (sourceElementId) {
+          savedSourceElementIdRef.current = sourceElementId;
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      setIsMenuOpen(false);
+      setActiveViewRaw(targetView);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [VALID_VIEWS, parseRouteFromUrl]);
 
   // Restore scroll position when returning to home view
   useEffect(() => {

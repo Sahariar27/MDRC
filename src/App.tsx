@@ -37,23 +37,7 @@ import { GeneralPageView } from './components/views/GeneralPageView';
 import { AdminCMS } from './components/admin/AdminCMS';
 
 const AppContent: React.FC = () => {
-  const { activeView, setActiveView, siteConfig } = useData();
-
-  useEffect(() => {
-    const handleUrlRoute = () => {
-      const path = window.location.pathname;
-      const searchParams = new URLSearchParams(window.location.search);
-      const viewParam = searchParams.get('view');
-      const hash = window.location.hash;
-
-      if (viewParam === 'admin' || path === '/admin' || path === '/admin/' || path.startsWith('/admin') || hash === '#admin') {
-        setActiveView('admin');
-      }
-    };
-    handleUrlRoute();
-    window.addEventListener('popstate', handleUrlRoute);
-    return () => window.removeEventListener('popstate', handleUrlRoute);
-  }, [setActiveView]);
+  const { activeView, siteConfig } = useData();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#06090e] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200 relative overflow-x-hidden font-sans">
