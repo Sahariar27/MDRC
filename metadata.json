@@ -1,5 +1,5 @@
 {
-  "name": "MDRC | Multidisciplinary Research Centre, Nagaland University",
+  "name": "MDRC: NU",
   "description": "Official website of MDRC (Multidisciplinary Research Centre), Nagaland University (NU MDRC / MDRC NU), Lumami. Explore multidisciplinary research, academic facilities, departments, faculty, notices, and programmes.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
