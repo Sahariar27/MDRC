@@ -3,13 +3,12 @@ import { useData } from '../context/DataContext';
 import { Mail, Phone, MapPin, SlidersHorizontal, ExternalLink } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { siteConfig, navigateTo, navigateBack } = useData();
+  const { siteConfig, navigateTo } = useData();
 
   const handleLink = (view: any) => {
+    navigateTo(view);
     if (view === 'home') {
-      navigateBack();
-    } else {
-      navigateTo(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

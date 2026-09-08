@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../context/DataContext';
 import { ActiveView } from '../types';
+import { SearchModal } from './SearchModal';
 import { 
   Menu, 
   X, 
+  Search,
   ChevronRight, 
   ExternalLink, 
   ShieldCheck, 
@@ -23,6 +25,7 @@ export const Navigation: React.FC = () => {
   const { isMenuOpen, setIsMenuOpen, activeView, navigateTo, navigateBack, setAcademicTab, paymentPortal, siteConfig } = useData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const syllabusUrl = siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus';
 
@@ -32,6 +35,18 @@ export const Navigation: React.FC = () => {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Global keyboard shortcut to trigger search (Ctrl+K or Cmd+K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   // Lock body scroll when menu is open
@@ -46,13 +61,13 @@ export const Navigation: React.FC = () => {
     };
   }, [isMenuOpen]);
 
-  const [isLogoGlowing, setIsLogoGlowing] = useState(false);
-
   const handleNavClick = (view: ActiveView, tab?: string) => {
+    if (isMenuOpen) {
+      setIsMenuOpen(false);
+    }
+    navigateTo(view, tab);
     if (view === 'home') {
-      navigateBack();
-    } else {
-      navigateTo(view, tab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -61,10 +76,11 @@ export const Navigation: React.FC = () => {
       // If already on homepage, page remains the same and scrolls smoothly to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      // Glow when clicked and land directly on the homepage without refreshing
-      setIsLogoGlowing(true);
-      setTimeout(() => setIsLogoGlowing(false), 500);
-      navigateBack();
+      if (isMenuOpen) {
+        setIsMenuOpen(false);
+      }
+      navigateTo('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -168,13 +184,7 @@ export const Navigation: React.FC = () => {
           <button 
             id="brand-logo-btn"
             onClick={handleBrandClick}
-            className={`flex items-center space-x-3 text-left group focus:outline-none rounded-xl p-1.5 transition-all duration-300 relative cursor-pointer ${
-              isLogoGlowing
-                ? 'border border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.75),inset_0_0_12px_rgba(59,130,246,0.25)] ring-1 ring-blue-400/80 bg-blue-500/20 scale-[0.99]'
-                : activeView !== 'home'
-                  ? 'border border-transparent hover:border-white/10 hover:bg-white/[0.05] active:border-blue-400 active:shadow-[0_0_18px_rgba(59,130,246,0.7)] active:ring-1 active:ring-blue-400/80 active:bg-blue-500/20'
-                  : 'border border-transparent shadow-none ring-0 hover:bg-white/[0.04]'
-            }`}
+            className="flex items-center space-x-3 text-left group focus:outline-none rounded-xl p-1.5 transition-all duration-200 cursor-pointer hover:bg-white/[0.04]"
             title={activeView !== 'home' ? 'Return to homepage' : 'MDRC — Nagaland University'}
             aria-label="MDRC Nagaland University Home"
           >
@@ -260,8 +270,24 @@ export const Navigation: React.FC = () => {
             </button>
           </nav>
 
-          {/* Right Action: Full Hamburger / Mega Menu Button */}
-          <div className="flex items-center space-x-3">
+          {/* Right Action: Search Button & 3-Line Hamburger Menu Button */}
+          <div className="flex items-center space-x-2 sm:space-x-3">
+            {/* Search Button near 3-line navigation */}
+            <button
+              id="header-search-btn"
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search MDRC portal"
+              title="Search admissions, syllabus, departments, faculty, notices... (Ctrl+K)"
+              className="relative px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] active:bg-white/[0.14] border border-white/[0.1] text-slate-100 flex items-center gap-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400/50 shadow-sm group"
+            >
+              <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-slate-300 group-hover:text-blue-400 transition-colors" />
+              <span className="hidden md:inline text-xs font-semibold tracking-wider uppercase text-slate-200">Search</span>
+              <span className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white/[0.06] rounded border border-white/[0.08]">
+                ⌘K
+              </span>
+            </button>
+
+            {/* 3-Line Navigation (Menu) Button */}
             <button
               id="hamburger-menu-toggle-btn"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -310,13 +336,26 @@ export const Navigation: React.FC = () => {
               </div>
             </div>
 
-            <button
-              onClick={() => setIsMenuOpen(false)}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer"
-              aria-label="Close menu"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  setIsSearchOpen(true);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-medium border border-white/[0.08]"
+                title="Search portal (Ctrl+K)"
+              >
+                <Search className="w-4 h-4 text-blue-400" />
+                <span>Search</span>
+              </button>
+              <button
+                onClick={() => setIsMenuOpen(false)}
+                className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer"
+                aria-label="Close menu"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
           </div>
 
           {/* Quick Access Top Strip Inside Overlay */}
@@ -414,6 +453,12 @@ export const Navigation: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Global Search Modal */}
+      <SearchModal 
+        isOpen={isSearchOpen} 
+        onClose={() => setIsSearchOpen(false)} 
+      />
     </>
   );
 };

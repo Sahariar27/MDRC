@@ -339,7 +339,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     if (view === 'home') {
-      shouldRestoreScrollRef.current = true;
+      shouldRestoreScrollRef.current = false;
+      savedSourceElementIdRef.current = null;
+      savedHomeScrollYRef.current = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -372,14 +375,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setActiveViewRaw('home');
   }, [getCleanPathForView]);
 
-  // Standard setActiveView wrapper: delegates to navigateBack for home, or navigateTo for other views
+  // Standard setActiveView wrapper: delegates to navigateTo for all views including home
   const setActiveView = useCallback((view: ActiveView) => {
-    if (view === 'home') {
-      navigateBack();
-    } else {
-      navigateTo(view);
-    }
-  }, [navigateBack, navigateTo]);
+    navigateTo(view);
+  }, [navigateTo]);
 
   // Listen to browser popstate (mobile back gestures, hardware back, browser back/forward buttons)
   useEffect(() => {
