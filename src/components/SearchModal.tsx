@@ -17,8 +17,24 @@ import {
   Compass,
   BookOpen,
   Sparkles,
-  Info
+  Info,
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  Layers,
+  Clock,
+  MapPin,
+  Mail
 } from 'lucide-react';
+
+export interface SearchResultDetail {
+  overview: string;
+  highlights?: { label: string; value: string }[];
+  keyPoints?: string[];
+  actionLabel?: string;
+  actionUrl?: string;
+  isExternal?: boolean;
+}
 
 export interface SearchResultItem {
   id: string;
@@ -30,7 +46,9 @@ export interface SearchResultItem {
   tab?: string;
   newsItem?: NewsItem;
   departmentName?: string;
+  facultyMember?: FacultyMember;
   keywords: string;
+  details: SearchResultDetail;
 }
 
 interface SearchModalProps {
@@ -54,7 +72,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   } = useData();
 
   const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedDetailItem, setSelectedDetailItem] = useState<SearchResultItem | null>(null);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
 
@@ -62,6 +84,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   useEffect(() => {
     if (isOpen) {
       setQuery('');
+      setSubmittedQuery('');
+      setHasSearched(false);
+      setSelectedDetailItem(null);
       setSelectedIndex(0);
       document.body.style.overflow = 'hidden';
       setTimeout(() => {
@@ -76,26 +101,47 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     };
   }, [isOpen]);
 
-  // Global keyboard shortcut (Escape to close, Cmd+K / Ctrl+K to toggle)
+  // Global keyboard shortcut (Escape to close or go back to results)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        if (selectedDetailItem) {
+          // If viewing details, back to results first
+          setSelectedDetailItem(null);
+        } else {
+          onClose();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, selectedDetailItem, onClose]);
 
-  // Static portal navigation items
+  // Static portal navigation items with comprehensive details
   const staticPortalItems = useMemo<Omit<SearchResultItem, 'serial'>[]>(() => [
     {
       id: 'page-admission-guidelines',
       title: 'Admission Guidelines & Eligibility Criteria',
       category: 'Admissions',
-      description: 'Official admission rules, eligibility norms, candidate selection procedure, and reservations.',
+      description: 'Official admission rules, eligibility norms, candidate selection procedure, and reservation policies.',
       view: 'admission-guidelines',
-      keywords: 'admission guidelines eligibility criteria requirements qualifying marks quota reservation registration apply admission process dates'
+      keywords: 'admission guidelines eligibility criteria requirements qualifying marks quota reservation registration apply admission process dates',
+      details: {
+        overview: 'Official admission guidelines for Multidisciplinary Research Centre (MDRC), Nagaland University. Admissions follow academic merit and statutory reservation norms for all scientific and multidisciplinary undergraduate programmes.',
+        highlights: [
+          { label: 'Qualifying Stream', value: '10+2 / HSSLC Science' },
+          { label: 'Academic Framework', value: 'NEP 2020 FYUGP' },
+          { label: 'Reservation Policy', value: 'ST / SC / OBC / EWS / PWD Norms' },
+          { label: 'Admission Mode', value: 'Merit-based with verification' }
+        ],
+        keyPoints: [
+          'Applicants must have passed 10+2 or equivalent examination with recognized science subject combinations.',
+          'Statutory reservation quotas are strictly adhered to as per Nagaland University and Government of India directives.',
+          'Mandatory verification of original marksheets, admit cards, category certificates, and domicile documents prior to final admission.',
+          'Candidates must ensure timely online registration and fee remittance before announced cut-off dates.'
+        ],
+        actionLabel: 'Open Admission Guidelines Page'
+      }
     },
     {
       id: 'page-seat-matrix',
@@ -103,7 +149,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Admissions',
       description: 'Department-wise intake limits, seat distribution, reservation quotas across Botany, Chemistry, Math, Physics, Zoology, English.',
       view: 'seat-matrix',
-      keywords: 'seats seat matrix intake capacity distribution reservation quota admission numbers botany chemistry mathematics physics zoology english'
+      keywords: 'seats seat matrix intake capacity distribution reservation quota admission numbers botany chemistry mathematics physics zoology english',
+      details: {
+        overview: 'Official intake capacity across academic disciplines at MDRC. Seats are structured to ensure optimal faculty-student mentorship and specialized laboratory access.',
+        highlights: [
+          { label: 'Disciplines', value: '6 Academic Disciplines' },
+          { label: 'Biological Sciences', value: 'Botany & Zoology cohorts' },
+          { label: 'Physical Sciences', value: 'Physics & Chemistry labs' },
+          { label: 'Mathematical & Humanities', value: 'Math & English cohorts' }
+        ],
+        keyPoints: [
+          'Intake capacity is balanced across Botany, Chemistry, Mathematics, Physics, Zoology, and English.',
+          'Reservation quotas are allocated strictly adhering to university statutes.',
+          'Discipline allocation is subject to merit rankings and candidate preferences during admission counseling.'
+        ],
+        actionLabel: 'View Complete Seat Matrix'
+      }
     },
     {
       id: 'page-fee-structure',
@@ -111,7 +172,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Admissions / Finance',
       description: 'Breakup of academic tuition fees, laboratory fees, examination fees, hostel charges, and payment schedules.',
       view: 'fee-structure',
-      keywords: 'fees fee structure tuition hostel payment charges exam laboratory schedule installment cost'
+      keywords: 'fees fee structure tuition hostel payment charges exam laboratory schedule installment cost',
+      details: {
+        overview: 'Official fee breakdown for undergraduate multidisciplinary programmes, detailing tuition, specialized laboratory usage, library deposits, and examination fees.',
+        highlights: [
+          { label: 'Payment Method', value: '100% Digital Payment' },
+          { label: 'Receipt Generation', value: 'Instant Digital E-Receipt' },
+          { label: 'Fee Components', value: 'Tuition, Lab, Library, Exam' }
+        ],
+        keyPoints: [
+          'Semester tuition and laboratory caution fees are payable at the start of each semester.',
+          'All payments must be completed electronically via the authorized university payment gateway.',
+          'Concessions and fee exemptions apply to eligible scholarship recipients as per university rules.'
+        ],
+        actionLabel: 'Open Fee Structure Page'
+      }
     },
     {
       id: 'page-payment-portal',
@@ -119,7 +194,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Finance / Portal',
       description: 'Secure university fee payment portal via SBI Collect, Net Banking, UPI, debit/credit cards with instant e-receipts.',
       view: 'payment-portal',
-      keywords: 'payment fee online pay gateway sbi collect net banking upi transaction receipt fees dues challan'
+      keywords: 'payment fee online pay gateway sbi collect net banking upi transaction receipt fees dues challan',
+      details: {
+        overview: 'Official electronic payment gateway for student tuition fees, admission confirmation fees, semester examination dues, and hostel charges.',
+        highlights: [
+          { label: 'Payment Gateway', value: 'State Bank of India (SBI Collect)' },
+          { label: 'Supported Modes', value: 'UPI, Net Banking, Debit/Credit Card' },
+          { label: 'Security Standard', value: '256-bit SSL Encrypted Transaction' }
+        ],
+        keyPoints: [
+          'Keep your Student Registration Number or Application Number ready before initiating payment.',
+          'Download and print the computer-generated transaction receipt immediately after successful payment.',
+          'If funds are deducted without a receipt, please allow 15 minutes for bank reconciliation before reattempting.'
+        ],
+        actionLabel: 'Go to Online Payment Gateway'
+      }
     },
     {
       id: 'page-how-to-apply',
@@ -127,7 +216,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Admissions',
       description: 'Step-by-step application walkthrough, document checklist, photo/signature guidelines, and portal submission guide.',
       view: 'how-to-apply',
-      keywords: 'how to apply admission application step by step instructions documents form registration portal guidelines submit'
+      keywords: 'how to apply admission application step by step instructions documents form registration portal guidelines submit',
+      details: {
+        overview: 'Complete procedural guide for prospective candidates applying for admissions into multidisciplinary undergraduate programmes at Nagaland University MDRC.',
+        highlights: [
+          { label: 'Application Mode', value: 'Online Submission' },
+          { label: 'Mandatory Requisite', value: 'Active Mobile & Email ID' },
+          { label: 'Required Documents', value: 'Marksheets, Certificates, Photo' }
+        ],
+        keyPoints: [
+          'Step 1: Register on the portal with an active email address and phone number.',
+          'Step 2: Complete personal, academic, and subject preference details accurately.',
+          'Step 3: Upload scanned copies of required documents in the prescribed file size and format.',
+          'Step 4: Pay the application processing fee online and preserve the acknowledgment slip.'
+        ],
+        actionLabel: 'Read Step-by-Step Application Guide'
+      }
     },
     {
       id: 'page-undergraduate',
@@ -135,7 +239,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Academics',
       description: 'Four-year undergraduate programme framework featuring Major, Minor, Multidisciplinary, AEC, SEC, and VAC courses.',
       view: 'undergraduate',
-      keywords: 'undergraduate programme fyugp nep 2020 bsc bachelor of science courses curriculum major minor credit framework'
+      keywords: 'undergraduate programme fyugp nep 2020 bsc bachelor of science courses curriculum major minor credit framework',
+      details: {
+        overview: 'MDRC offers four-year undergraduate programmes framed under the National Education Policy (NEP) 2020, offering students flexible academic mobility and strong research exposure.',
+        highlights: [
+          { label: 'Degree Model', value: '4-Year FYUGP Framework' },
+          { label: 'Credit Architecture', value: 'National Credit Framework (NCrF)' },
+          { label: 'Course Spectrum', value: 'Major, Minor, Multidisciplinary, SEC, VAC' }
+        ],
+        keyPoints: [
+          'Allows students to specialize in a primary Major while gaining interdisciplinary breadth through complementary Minors.',
+          'Integrated Skill Enhancement Courses (SEC) and Value Addition Courses (VAC) foster practical career readiness.',
+          'Academic credits are digitally logged through the Academic Bank of Credits (ABC).'
+        ],
+        actionLabel: 'Explore Undergraduate Programmes'
+      }
     },
     {
       id: 'page-bsc-honours',
@@ -144,7 +262,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       description: '3-year / 4-year degree pathway with advanced core concentrations in scientific disciplines.',
       view: 'academics',
       tab: 'bsc-honours',
-      keywords: 'bsc honours b.sc bachelor science honours degree curriculum courses semester syllabus'
+      keywords: 'bsc honours b.sc bachelor science honours degree curriculum courses semester syllabus',
+      details: {
+        overview: 'Advanced Bachelor of Science (Honours) degree curriculum providing in-depth theoretical and experimental scientific training across multiple natural science domains.',
+        highlights: [
+          { label: 'Programme Duration', value: '3 to 4 Years' },
+          { label: 'Discipline Focus', value: 'Core Science Specializations' },
+          { label: 'Practical Training', value: 'Weekly Laboratory Practicals' }
+        ],
+        keyPoints: [
+          'Designed for students seeking mastery in laboratory sciences, theoretical analysis, and mathematical foundations.',
+          'Offers comprehensive coverage of fundamental principles alongside contemporary multidisciplinary applications.',
+          'Prepares graduates for postgraduate admissions, competitive examinations, and scientific industry roles.'
+        ],
+        actionLabel: 'View B.Sc. (Honours) Programme'
+      }
     },
     {
       id: 'page-bsc-research',
@@ -153,7 +285,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       description: 'Fourth-year research track with specialized faculty mentorship, project dissertation, and lab thesis.',
       view: 'academics',
       tab: 'bsc-research',
-      keywords: 'bsc honours with research dissertation thesis research project 4th year investigation laboratory'
+      keywords: 'bsc honours with research dissertation thesis research project 4th year investigation laboratory',
+      details: {
+        overview: 'Prestigious fourth-year research track open to high-achieving undergraduates, featuring independent scientific research, faculty mentorship, and a written dissertation.',
+        highlights: [
+          { label: 'Eligibility', value: 'Cumulative Grade Threshold in Years 1–3' },
+          { label: 'Core Component', value: 'Original Research Dissertation' },
+          { label: 'Mentorship', value: 'Direct Faculty Lab Advisory' }
+        ],
+        keyPoints: [
+          'Undergraduates conduct investigative experimental or computational research under faculty guidance.',
+          'Culminates in a peer-reviewed research dissertation and defense viva voce.',
+          'Direct pathway for direct entry into Ph.D. programmes as per UGC regulations.'
+        ],
+        actionLabel: 'View B.Sc. Research Track'
+      }
     },
     {
       id: 'page-exit-options',
@@ -162,7 +308,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       description: 'Multiple exit & entry pathways: Certificate (Year 1), Diploma (Year 2), Degree (Year 3), Honours/Research (Year 4).',
       view: 'academics',
       tab: 'exit-options',
-      keywords: 'exit options multiple exit entry nep 2020 certificate diploma degree honours credit bank abc credits'
+      keywords: 'exit options multiple exit entry nep 2020 certificate diploma degree honours credit bank abc credits',
+      details: {
+        overview: 'Flexible multi-point entry and exit architecture mandated by NEP 2020, allowing students to earn certified credentials according to their completed credit milestones.',
+        highlights: [
+          { label: 'Year 1 Exit', value: 'Undergraduate Certificate' },
+          { label: 'Year 2 Exit', value: 'Undergraduate Diploma' },
+          { label: 'Year 3 Exit', value: 'Bachelor Degree' },
+          { label: 'Year 4 Exit', value: 'Bachelor Degree (Honours / Research)' }
+        ],
+        keyPoints: [
+          'Students who exit after Year 1 or Year 2 receive recognized university credentials and vocational skill credits.',
+          'Re-entry is permitted within a specified timeframe to resume studies without credit forfeiture.',
+          'All accumulated academic credits remain safely stored in the national Academic Bank of Credits (ABC).'
+        ],
+        actionLabel: 'Review Exit & Entry Options'
+      }
     },
     {
       id: 'page-syllabus',
@@ -170,7 +331,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Academics',
       description: 'Download official course syllabi, semester credit allocations, course codes, and unit outlines.',
       view: 'syllabus',
-      keywords: 'syllabus syllabi curriculum subjects courses course code units semesters nep 2020 modules download'
+      keywords: 'syllabus syllabi curriculum subjects courses course code units semesters nep 2020 modules download',
+      details: {
+        overview: 'Official repository of course syllabi and detailed semester-wise curriculum units for all academic disciplines taught at MDRC Nagaland University.',
+        highlights: [
+          { label: 'Framework', value: 'NEP 2020 Approved Curriculum' },
+          { label: 'Format', value: 'Detailed Unit Outlines & Recommended Texts' },
+          { label: 'Coverage', value: 'All 8 Semesters' }
+        ],
+        keyPoints: [
+          'Provides complete breakdown of course learning objectives, contact hours, and credit weighting.',
+          'Includes theory, practical laboratory syllabi, and continuous internal evaluation guidelines.',
+          'Links directly to downloadable PDF copies of official university syllabus notifications.'
+        ],
+        actionLabel: 'Open Syllabus Portal'
+      }
     },
     {
       id: 'page-news',
@@ -178,7 +353,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Notices',
       description: 'Latest institutional updates, examination circulars, announcements, and press releases.',
       view: 'news',
-      keywords: 'news notices circulars announcements press release official updates notifications alerts'
+      keywords: 'news notices circulars announcements press release official updates notifications alerts',
+      details: {
+        overview: 'Central bulletin board for institutional announcements, academic schedules, examination notifications, and student advisories at MDRC.',
+        highlights: [
+          { label: 'Frequency', value: 'Regular Official Updates' },
+          { label: 'Scope', value: 'Admissions, Exams, Events, Administration' }
+        ],
+        keyPoints: [
+          'Access verified official notifications issued by the Coordinator and Nagaland University administration.',
+          'Includes circulars regarding examinations, holiday declarations, fee deadlines, and workshops.',
+          'Searchable by categories such as Academic, Administrative, and Admissions.'
+        ],
+        actionLabel: 'View All Official Notices'
+      }
     },
     {
       id: 'page-academic-calendar',
@@ -186,7 +374,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Notices / Academics',
       description: 'Semester timelines, admission dates, class commencement, internal assessment weeks, and holiday lists.',
       view: 'academic-calendar',
-      keywords: 'academic calendar schedule dates semester holidays examination commencement timeline vacation'
+      keywords: 'academic calendar schedule dates semester holidays examination commencement timeline vacation',
+      details: {
+        overview: 'Official academic calendar outlining semester commencement, internal evaluation schedules, end-semester examinations, and recess periods.',
+        highlights: [
+          { label: 'Sessions', value: 'Odd & Even Semesters' },
+          { label: 'Key Milestones', value: 'Registration, Sessional Tests, Final Exams' }
+        ],
+        keyPoints: [
+          'Lists authoritative dates for class commencement, registration deadlines, and mid-term assessments.',
+          'Outlines statutory university holidays, festival breaks, and winter/summer vacations.',
+          'Crucial reference for students and faculty for planning academic progression.'
+        ],
+        actionLabel: 'View Academic Calendar'
+      }
     },
     {
       id: 'page-prospectus',
@@ -194,7 +395,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Downloads',
       description: 'Official MDRC Nagaland University admission prospectus, campus regulations, and programme guides.',
       view: 'prospectus',
-      keywords: 'prospectus brochure handbook bulletin guide download pdf admission details course list'
+      keywords: 'prospectus brochure handbook bulletin guide download pdf admission details course list',
+      details: {
+        overview: 'Official institutional prospectus offering prospective candidates and guardians an in-depth look into MDRC academic programmes, code of conduct, and campus life.',
+        highlights: [
+          { label: 'Document Type', value: 'Annual Admission Prospectus' },
+          { label: 'Format', value: 'Digital PDF Handbook' }
+        ],
+        keyPoints: [
+          'Contains comprehensive discipline descriptions, faculty directory, and campus infrastructure details.',
+          'Outlines student conduct regulations, anti-ragging mandates, and academic integrity policies.',
+          'Provides complete contact directory of university administration and student support services.'
+        ],
+        actionLabel: 'Download Official Prospectus'
+      }
     },
     {
       id: 'page-downloads',
@@ -202,7 +416,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Downloads',
       description: 'Standard downloadable application forms, library registration, hostel allotment, and ID card proformas.',
       view: 'downloads',
-      keywords: 'downloads forms proforma library form hostel form id card requisition format application'
+      keywords: 'downloads forms proforma library form hostel form id card requisition format application',
+      details: {
+        overview: 'Official forms repository containing downloadable proformas for student administrative requirements, identity card generation, and campus facilities.',
+        highlights: [
+          { label: 'Available Forms', value: 'Library, Hostel, ID Card, Leave Proformas' },
+          { label: 'Format', value: 'Official Printable PDF Proformas' }
+        ],
+        keyPoints: [
+          'Download official forms for library membership, laboratory clearance, and identity card issuance.',
+          'Submit filled proformas with appropriate endorsements to the administrative desk.',
+          'Ensures streamlined processing for student services and campus amenities.'
+        ],
+        actionLabel: 'Open Downloads & Forms'
+      }
     },
     {
       id: 'page-coordinator',
@@ -210,7 +437,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Administration',
       description: coordinator ? `${coordinator.name} — ${coordinator.designation}, leadership vision and center administration.` : 'Executive leadership, center coordinator, and administration contact.',
       view: 'coordinator',
-      keywords: `coordinator director incharge leadership administration office ${coordinator?.name || ''} ${coordinator?.email || ''}`
+      keywords: `coordinator director incharge leadership administration office ${coordinator?.name || ''} ${coordinator?.email || ''}`,
+      details: {
+        overview: `Executive message and administrative profile from the Coordinator of MDRC Nagaland University, emphasizing multidisciplinary scientific excellence and student innovation.`,
+        highlights: [
+          { label: 'Coordinator', value: coordinator?.name || 'Center Coordinator' },
+          { label: 'Designation', value: coordinator?.designation || 'Head of Centre' },
+          { label: 'Official Email', value: coordinator?.email || siteConfig?.officialEmail || 'mdrc@nagalanduniversity.ac.in' }
+        ],
+        keyPoints: [
+          'Fosters collaborative scientific research across natural sciences and humanities disciplines.',
+          'Oversees student academic welfare, laboratory infrastructure, and university statutory compliance.',
+          'Direct channel for institutional collaborations, research grants, and high-level academic inquiries.'
+        ],
+        actionLabel: 'Visit Coordinator Desk'
+      }
     },
     {
       id: 'page-faculty',
@@ -218,7 +459,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Faculty & Staff',
       description: 'Directory of professors, assistant professors, teaching staff with academic qualifications and research areas.',
       view: 'faculty',
-      keywords: 'faculty teachers professors staff directory mentors academic instructors departments'
+      keywords: 'faculty teachers professors staff directory mentors academic instructors departments',
+      details: {
+        overview: 'Comprehensive roster of distinguished faculty members and academic instructors across all departments at MDRC Nagaland University.',
+        highlights: [
+          { label: 'Faculty Disciplines', value: 'Botany, Chemistry, Math, Physics, Zoology, English' },
+          { label: 'Mentorship', value: 'Undergraduate Mentoring & Research Advisory' }
+        ],
+        keyPoints: [
+          'Profiles feature academic qualifications, specialized research interests, and publications.',
+          'Provides direct university contact email addresses for academic consultation.',
+          'Dedicated instructors guiding theoretical coursework, lab experiments, and research dissertations.'
+        ],
+        actionLabel: 'View Faculty Directory'
+      }
     },
     {
       id: 'page-departments',
@@ -227,7 +481,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       description: 'Multidisciplinary academic disciplines including Botany, Chemistry, Mathematics, Physics, Zoology, and English.',
       view: 'departments',
       tab: 'Chemistry',
-      keywords: 'departments disciplines subjects branches botany chemistry mathematics physics zoology english'
+      keywords: 'departments disciplines subjects branches botany chemistry mathematics physics zoology english',
+      details: {
+        overview: 'Explore the academic disciplines housed at MDRC: Botany, Chemistry, Mathematics, Physics, Zoology, and English, each equipped with dedicated modern facilities.',
+        highlights: [
+          { label: 'Natural Sciences', value: 'Botany, Chemistry, Physics, Zoology' },
+          { label: 'Formal & Humanities', value: 'Mathematics, English' },
+          { label: 'Approach', value: 'Interdisciplinary Scientific Curriculum' }
+        ],
+        keyPoints: [
+          'State-of-the-art laboratory infrastructure with modern instrumentation.',
+          'Interactive seminar rooms, computer laboratories, and specialized scientific software.',
+          'Close interdisciplinary collaboration enabling students to explore intersecting fields of research.'
+        ],
+        actionLabel: 'Browse All Departments'
+      }
     },
     {
       id: 'page-grievances',
@@ -235,15 +503,43 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Support',
       description: 'Submit student or institutional grievances online with automated tracking and resolution updates.',
       view: 'grievances',
-      keywords: 'grievance complaint feedback redressal student problem issue ticket reference status help'
+      keywords: 'grievance complaint feedback redressal student problem issue ticket reference status help',
+      details: {
+        overview: 'Transparent online mechanism for students, faculty, and stakeholders to register concerns or feedback for prompt and impartial resolution.',
+        highlights: [
+          { label: 'Redressal Cell', value: 'University Grievance Redressal Committee' },
+          { label: 'Tracking', value: 'Online Ticket Reference Number' },
+          { label: 'Confidentiality', value: 'Strictly Protected' }
+        ],
+        keyPoints: [
+          'Submit grievances regarding academic matters, examination issues, or campus amenities.',
+          'All submissions are reviewed impartially by designated university committee officers.',
+          'Periodic status updates and resolution notices are communicated directly to the applicant.'
+        ],
+        actionLabel: 'Open Grievance Redressal Portal'
+      }
     },
     {
       id: 'page-contact',
       title: 'Contact MDRC Information Desk',
       category: 'Contact',
-      description: `Official campus communication desk: ${siteConfig?.officialEmail || 'mdrc@nagalanduniversity.ac.in'} / ${siteConfig?.officialPhone || ''}`,
+      description: `Official campus communication desk: ${siteConfig?.officialEmail || 'mdrc@nagalanduniversity.ac.in'}`,
       view: 'contact',
-      keywords: 'contact phone telephone email address enquiry helpdesk support location reach us'
+      keywords: 'contact phone telephone email address enquiry helpdesk support location reach us',
+      details: {
+        overview: 'Primary contact point for general inquiries, admissions assistance, academic verifications, and institutional correspondence.',
+        highlights: [
+          { label: 'Campus', value: siteConfig?.campusLocation || 'Nagaland University Campus' },
+          { label: 'Official Email', value: siteConfig?.officialEmail || 'mdrc@nagalanduniversity.ac.in' },
+          { label: 'Office Hours', value: 'Monday – Friday, 9:30 AM – 4:30 PM' }
+        ],
+        keyPoints: [
+          'Reach administrative officers for admission inquiries and certificate verification.',
+          'Locate campus administrative offices, student facilitation counters, and helpdesks.',
+          'Direct email correspondence for institutional inquiries.'
+        ],
+        actionLabel: 'View Contact Information'
+      }
     },
     {
       id: 'page-location',
@@ -251,7 +547,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Contact',
       description: `${siteConfig?.campusLocation || 'Nagaland University Campus'} — geographical location, campus maps, and access route.`,
       view: 'location',
-      keywords: 'location address campus map directions route reached kohima lumami nagaland university'
+      keywords: 'location address campus map directions route reached kohima lumami nagaland university',
+      details: {
+        overview: 'Physical geographical location and travel accessibility details for the Multidisciplinary Research Centre at Nagaland University.',
+        highlights: [
+          { label: 'Location', value: siteConfig?.campusLocation || 'Nagaland University Campus' },
+          { label: 'Access', value: 'Well connected via state highways and public transit' }
+        ],
+        keyPoints: [
+          'Convenient road access from major urban hubs in Nagaland.',
+          'Detailed campus layout maps to assist visitors, prospective students, and delegates.',
+          'Security checkpoint guidelines for visitors upon entry.'
+        ],
+        actionLabel: 'View Campus Location & Map'
+      }
     },
     {
       id: 'page-important-contacts',
@@ -259,39 +568,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       category: 'Contact',
       description: 'University emergency helplines, administrative officers, admissions desk, and technical support numbers.',
       view: 'important-contacts',
-      keywords: 'important contacts phone directory telephone mobile numbers helpline emergency administration'
-    },
-    {
-      id: 'page-library',
-      title: 'Central Science & Multidisciplinary Library',
-      category: 'Facilities',
-      description: 'Reference textbooks, online e-resources, journals, national digital library access, and reading rooms.',
-      view: 'library',
-      keywords: 'library books journals e-resources reading catalog digital library periodicals reference'
-    },
-    {
-      id: 'page-research',
-      title: 'Research Initiatives & Ongoing Projects',
-      category: 'Research',
-      description: 'Active interdisciplinary research grants, institutional funding, experimental science projects.',
-      view: 'research',
-      keywords: 'research projects grants funding investigators laboratory publications innovations science'
-    },
-    {
-      id: 'page-facilities',
-      title: 'Laboratory Facilities & Infrastructure',
-      category: 'Facilities',
-      description: 'State-of-the-art scientific laboratories, instrumentation facilities, modern classrooms, and research equipment.',
-      view: 'facilities',
-      keywords: 'facilities laboratories equipment instrumentation smart classrooms computers infrastructure'
-    },
-    {
-      id: 'page-about',
-      title: 'About MDRC — Multidisciplinary Research Centre',
-      category: 'About',
-      description: 'Establishment history, mandate, vision, mission, and interdisciplinary objectives at Nagaland University.',
-      view: 'about',
-      keywords: 'about mdrc history mandate vision mission genesis establishment university'
+      keywords: 'important contacts phone directory telephone mobile numbers helpline emergency administration',
+      details: {
+        overview: 'Essential telephone directory featuring key university officers, emergency helplines, security desk, and academic support desks.',
+        highlights: [
+          { label: 'Helplines', value: 'Admissions, Anti-Ragging, Security, IT Support' },
+          { label: 'Authority', value: 'Nagaland University Central Administration' }
+        ],
+        keyPoints: [
+          'Direct contact numbers for the Coordinator’s office and student welfare officer.',
+          'Emergency security and campus medical clinic helpline numbers available 24/7.',
+          'IT helpdesk contact for portal issues and online payment inquiries.'
+        ],
+        actionLabel: 'Open Important Contacts Directory'
+      }
     }
   ], [coordinator, siteConfig]);
 
@@ -309,7 +599,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         view: 'departments',
         tab: dept.name,
         departmentName: dept.name,
-        keywords: `department ${dept.name} ${dept.code || ''} ${dept.disciplines?.join(' ') || ''} ${dept.overview || ''}`
+        keywords: `department ${dept.name} ${dept.code || ''} ${dept.disciplines?.join(' ') || ''} ${dept.overview || ''}`,
+        details: {
+          overview: dept.overview || `The Department of ${dept.name} at MDRC provides comprehensive undergraduate instruction, specialized experimental laboratories, and interdisciplinary research mentorship.`,
+          highlights: [
+            { label: 'Discipline', value: dept.name },
+            { label: 'Curriculum', value: 'NEP 2020 FYUGP Aligned' },
+            { label: 'Facilities', value: 'Modern Laboratories & Equipment' }
+          ],
+          keyPoints: [
+            `Offers comprehensive Major and Minor course sequences in ${dept.name}.`,
+            'Features hands-on experimental sessions and scientific laboratory investigations.',
+            'Faculty members actively guide undergraduate research projects and dissertations.'
+          ],
+          actionLabel: `Open Department of ${dept.name} Page`
+        }
       });
     });
 
@@ -321,7 +625,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         category: 'Faculty',
         description: `Department of ${fac.department}${fac.specialisation ? ` • Specialisation: ${fac.specialisation}` : ''}${fac.email ? ` • ${fac.email}` : ''}`,
         view: 'faculty',
-        keywords: `faculty teacher professor ${fac.name} ${fac.designation} ${fac.department} ${fac.specialisation || ''} ${fac.email || ''}`
+        facultyMember: fac,
+        keywords: `faculty teacher professor ${fac.name} ${fac.designation} ${fac.department} ${fac.specialisation || ''} ${fac.email || ''}`,
+        details: {
+          overview: `${fac.name} is ${fac.designation} in the Department of ${fac.department} at Multidisciplinary Research Centre (MDRC), Nagaland University.`,
+          highlights: [
+            { label: 'Designation', value: fac.designation },
+            { label: 'Department', value: fac.department },
+            { label: 'Specialisation', value: fac.specialisation || 'Natural Sciences' },
+            { label: 'Email', value: fac.email || 'Contact via university portal' }
+          ],
+          keyPoints: [
+            `Conducts undergraduate lectures, laboratory tutorials, and continuous assessments in ${fac.department}.`,
+            fac.specialisation ? `Research focus and academic specialization in: ${fac.specialisation}.` : 'Engages in interdisciplinary scientific investigation and academic mentorship.',
+            'Available for student academic consultation and research dissertation guidance.'
+          ],
+          actionLabel: `View Faculty Profile`
+        }
       });
     });
 
@@ -334,7 +654,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         description: `${news.date ? `Date: ${news.date} — ` : ''}${news.shortDescription || news.title}`,
         view: 'news',
         newsItem: news,
-        keywords: `news notice circular announcement update ${news.title} ${news.category || ''} ${news.shortDescription || ''} ${news.date || ''}`
+        keywords: `news notice circular announcement update ${news.title} ${news.category || ''} ${news.shortDescription || ''} ${news.date || ''}`,
+        details: {
+          overview: news.shortDescription || news.title,
+          highlights: [
+            { label: 'Published Date', value: news.date || 'Current Session' },
+            { label: 'Category', value: news.category || 'Official Notification' }
+          ],
+          keyPoints: [
+            news.content ? news.content.substring(0, 240) + '...' : 'Refer to the official notification for complete details, instructions, and annexures.',
+            'Issued under the authority of Multidisciplinary Research Centre, Nagaland University.'
+          ],
+          actionLabel: 'Read Complete Notice'
+        }
       });
     });
 
@@ -346,7 +678,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         category: 'Syllabus',
         description: `Programme: ${syl.programme}${syl.semester ? ` • Semester: ${syl.semester}` : ''}${syl.credits ? ` • ${syl.credits} Credits` : ''}`,
         view: 'syllabus',
-        keywords: `syllabus course curriculum ${syl.title} ${syl.code} ${syl.programme} ${syl.semester || ''}`
+        keywords: `syllabus course curriculum ${syl.title} ${syl.code} ${syl.programme} ${syl.semester || ''}`,
+        details: {
+          overview: `Detailed syllabus document for ${syl.title}. Outlines module units, lecture distribution, practical assessments, and references.`,
+          highlights: [
+            { label: 'Course Code', value: syl.code || 'Standard Course' },
+            { label: 'Programme', value: syl.programme },
+            { label: 'Semester', value: syl.semester || 'All Semesters' },
+            { label: 'Credits', value: syl.credits ? `${syl.credits} Credits` : 'As prescribed' }
+          ],
+          keyPoints: [
+            'Outlines theoretical lecture units, examination patterns, and internal assessments.',
+            'Prescribes recommended standard reference books and laboratory manual protocols.'
+          ],
+          actionLabel: 'View Course Syllabus'
+        }
       });
     });
 
@@ -358,7 +704,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         category: doc.category ? `Download: ${doc.category}` : 'Downloads',
         description: `Official Document: ${doc.fileName}${doc.fileSize ? ` (${doc.fileSize})` : ''}`,
         view: 'downloads',
-        keywords: `download document file pdf ${doc.title} ${doc.category || ''} ${doc.fileName || ''}`
+        keywords: `download document file pdf ${doc.title} ${doc.category || ''} ${doc.fileName || ''}`,
+        details: {
+          overview: `Official downloadable file: "${doc.title}". File name: ${doc.fileName}${doc.fileSize ? ` (${doc.fileSize})` : ''}.`,
+          highlights: [
+            { label: 'File Name', value: doc.fileName },
+            { label: 'Category', value: doc.category || 'General Form' },
+            { label: 'Size', value: doc.fileSize || 'Standard PDF' }
+          ],
+          keyPoints: [
+            'Printable official format for university administrative submissions.',
+            'Ensure all fields are completed legibly before physical submission.'
+          ],
+          actionLabel: 'Open Downloads Section'
+        }
       });
     });
 
@@ -370,7 +729,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         category: 'Admission Alert',
         description: `Eligibility: ${adm.eligibility || 'Refer to guidelines'}${adm.deadline ? ` • Deadline: ${adm.deadline}` : ''}`,
         view: 'admission-guidelines',
-        keywords: `admission apply eligibility deadline intake quota ${adm.title} ${adm.eligibility || ''}`
+        keywords: `admission apply eligibility deadline intake quota ${adm.title} ${adm.eligibility || ''}`,
+        details: {
+          overview: `Official admission alert: ${adm.title}.`,
+          highlights: [
+            { label: 'Status', value: 'Active Admission Notice' },
+            { label: 'Eligibility', value: adm.eligibility || '10+2 Science criteria' },
+            { label: 'Deadline', value: adm.deadline || 'Announced on portal' }
+          ],
+          keyPoints: [
+            adm.description || 'Eligible candidates are advised to verify criteria and submit applications promptly.',
+            'Adherence to published deadlines is strictly mandatory.'
+          ],
+          actionLabel: 'View Admission Details'
+        }
       });
     });
 
@@ -381,13 +753,34 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     }));
   }, [staticPortalItems, departments, facultyList, newsItems, syllabusDocs, downloads, admissions]);
 
-  // Filtered results based on search query
+  // Execute Search on submit
+  const handleSearchSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    setSubmittedQuery(trimmed);
+    setHasSearched(true);
+    setSelectedDetailItem(null);
+    setSelectedIndex(0);
+  };
+
+  // Quick suggestion click
+  const handleSuggestionClick = (suggestionText: string) => {
+    setQuery(suggestionText);
+    setSubmittedQuery(suggestionText);
+    setHasSearched(true);
+    setSelectedDetailItem(null);
+    setSelectedIndex(0);
+  };
+
+  // Filtered results based on SUBMITTED query
   const searchResults = useMemo<SearchResultItem[]>(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) {
+    if (!hasSearched || !submittedQuery.trim()) {
       return [];
     }
 
+    const trimmed = submittedQuery.trim().toLowerCase();
     const queryTerms = trimmed.split(/\s+/).filter(Boolean);
 
     const matches = allSearchableItems.filter((item) => {
@@ -401,25 +794,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       ...item,
       serial: index + 1
     }));
-  }, [query, allSearchableItems]);
+  }, [hasSearched, submittedQuery, allSearchableItems]);
 
-  // Reset selected index when query changes
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  // Scroll selected item into view
-  useEffect(() => {
-    if (resultsContainerRef.current) {
-      const selectedEl = resultsContainerRef.current.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`);
-      if (selectedEl) {
-        selectedEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
-    }
-  }, [selectedIndex]);
-
-  // Handle keyboard navigation inside results
+  // Handle keyboard navigation inside results list
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (selectedDetailItem) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSelectedDetailItem(null);
+      }
+      return;
+    }
+
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (searchResults.length > 0) {
@@ -431,14 +817,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         setSelectedIndex((prev) => (prev - 1 + searchResults.length) % searchResults.length);
       }
     } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (searchResults.length > 0 && searchResults[selectedIndex]) {
-        handleSelectItem(searchResults[selectedIndex]);
+      // If user is typing and hasn't submitted yet, the form submit handles it.
+      // If results are showing and user hits enter on a selected card:
+      if (hasSearched && searchResults.length > 0 && searchResults[selectedIndex]) {
+        e.preventDefault();
+        setSelectedDetailItem(searchResults[selectedIndex]);
       }
     }
   };
 
-  const handleSelectItem = (item: SearchResultItem) => {
+  // Scroll selected item into view
+  useEffect(() => {
+    if (!selectedDetailItem && resultsContainerRef.current) {
+      const selectedEl = resultsContainerRef.current.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`);
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+  }, [selectedIndex, selectedDetailItem]);
+
+  // User selects an option from the available results to see its details
+  const handleSelectOption = (item: SearchResultItem) => {
+    setSelectedDetailItem(item);
+  };
+
+  // User clicks the primary action inside the details view to open the page
+  const handleGoToPage = (item: SearchResultItem) => {
     onClose();
 
     if (item.departmentName) {
@@ -450,7 +854,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
 
     navigateTo(item.view, item.tab);
 
-    // Smooth scroll to top of destination
+    // Smooth scroll to top of destination page
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -472,7 +876,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   return (
     <div
       id="search-modal-backdrop"
-      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 sm:pt-16 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 sm:pt-14 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -480,170 +884,287 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         className="w-full max-w-2xl bg-slate-900 border border-white/[0.12] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-slate-100 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Input Bar */}
-        <div className="relative flex items-center px-4 py-3.5 border-b border-white/[0.08] bg-slate-900/90 gap-3">
-          <Search className="w-5 h-5 text-blue-400 flex-shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Search admission, syllabus, departments, faculty, fees..."
-            className="flex-1 bg-transparent text-white placeholder-slate-400 text-sm sm:text-base font-normal focus:outline-none"
-            aria-label="Search MDRC portal"
-          />
-          {query && (
+        {/* Top Input Bar with Search Button */}
+        <div className="p-3 sm:p-4 border-b border-white/[0.08] bg-slate-900/95">
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+            <div className="relative flex-1 flex items-center">
+              <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-slate-400 absolute left-3.5 pointer-events-none" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type to search (e.g. admission, syllabus, chemistry, fees)..."
+                className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl pl-10 pr-9 py-2.5 text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-400 transition-all"
+                aria-label="Search MDRC portal"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setSubmittedQuery('');
+                    setHasSearched(false);
+                    setSelectedDetailItem(null);
+                    inputRef.current?.focus();
+                  }}
+                  className="absolute right-2.5 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                  title="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Hit Search Button */}
             <button
-              onClick={() => setQuery('')}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-              title="Clear search"
+              type="submit"
+              disabled={!query.trim()}
+              className="px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-md shadow-blue-900/30 flex-shrink-0"
+              title="Hit search to see available results"
             >
-              <X className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5" />
+              <span>Search</span>
             </button>
-          )}
-          <button
-            onClick={onClose}
-            className="px-2 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] transition-colors cursor-pointer flex items-center gap-1"
-          >
-            <span>ESC</span>
-          </button>
+
+            {/* Close ESC Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] transition-colors cursor-pointer flex-shrink-0"
+              title="Close modal (Esc)"
+            >
+              <X className="w-4 h-4 sm:hidden" />
+              <span className="hidden sm:inline">Esc</span>
+            </button>
+          </form>
         </div>
 
-        {/* Dynamic Status / Count Bar */}
-        {query.trim() && (
-          <div className="px-4 py-2 bg-slate-950/50 border-b border-white/[0.05] flex items-center justify-between text-xs text-slate-400">
-            <span>
-              {searchResults.length > 0 ? (
-                <span>
-                  Showing <strong className="text-blue-400 font-semibold">{searchResults.length}</strong> matching result{searchResults.length === 1 ? '' : 's'} for &ldquo;<span className="text-white font-medium">{query}</span>&rdquo;
-                </span>
-              ) : (
-                <span className="text-amber-400 font-medium flex items-center gap-1.5">
-                  <Info className="w-3.5 h-3.5" />
-                  No matching results found
-                </span>
-              )}
-            </span>
-            {searchResults.length > 0 && (
-              <span className="hidden sm:inline text-slate-500">
-                Use <kbd className="px-1 py-0.5 bg-white/[0.06] rounded border border-white/[0.08] text-[10px]">↑</kbd> <kbd className="px-1 py-0.5 bg-white/[0.06] rounded border border-white/[0.08] text-[10px]">↓</kbd> to navigate, <kbd className="px-1 py-0.5 bg-white/[0.06] rounded border border-white/[0.08] text-[10px]">↵</kbd> to open
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Results Container */}
+        {/* Results Container / Details Container */}
         <div 
           ref={resultsContainerRef} 
-          className="flex-1 overflow-y-auto divide-y divide-white/[0.04] max-h-[60vh] p-2 sm:p-3 space-y-1"
+          className="flex-1 overflow-y-auto divide-y divide-white/[0.04] max-h-[62vh] p-3 sm:p-4"
         >
-          {/* STATE 1: Query has matches - Serial list */}
-          {query.trim() && searchResults.length > 0 && (
-            <div className="space-y-1.5" role="listbox">
-              {searchResults.map((item, index) => {
-                const isSelected = index === selectedIndex;
-                return (
-                  <div
-                    key={item.id}
-                    data-index={index}
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelectItem(item)}
-                    onMouseEnter={() => setSelectedIndex(index)}
-                    className={`group relative p-3 sm:p-3.5 rounded-xl transition-all cursor-pointer flex items-start gap-3.5 border ${
-                      isSelected
-                        ? 'bg-blue-600/15 border-blue-500/40 text-white shadow-md'
-                        : 'bg-white/[0.02] border-white/[0.04] hover:bg-white/[0.06] hover:border-white/[0.1] text-slate-200'
-                    }`}
-                  >
-                    {/* Serial Number Badge */}
-                    <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold font-mono transition-colors ${
-                        isSelected
-                          ? 'bg-blue-500 text-white shadow-sm'
-                          : 'bg-white/[0.08] text-slate-300 group-hover:bg-white/[0.14] group-hover:text-white'
-                      }`}
-                    >
-                      {item.serial < 10 ? `0${item.serial}` : item.serial}
-                    </div>
+          {/* VIEW A: DETAIL SCREEN (User clicked a particular result to see full details) */}
+          {selectedDetailItem ? (
+            <div className="space-y-5 animate-in fade-in duration-200">
+              {/* Back navigation & Category Tag */}
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+                <button
+                  onClick={() => setSelectedDetailItem(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/[0.08] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to available results</span>
+                </button>
 
-                    {/* Result Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center flex-wrap gap-2 mb-1">
-                        <span className="text-xs sm:text-sm font-semibold text-white tracking-tight group-hover:text-blue-300 transition-colors">
-                          {item.title}
-                        </span>
-                        <span
-                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
-                            item.category.includes('Admission')
-                              ? 'bg-rose-950/40 text-rose-300 border-rose-500/30'
-                              : item.category.includes('Department')
-                                ? 'bg-purple-950/40 text-purple-300 border-purple-500/30'
-                                : item.category.includes('Faculty')
-                                  ? 'bg-amber-950/40 text-amber-300 border-amber-500/30'
-                                  : item.category.includes('Syllabus') || item.category.includes('Academic')
-                                    ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30'
-                                    : 'bg-blue-950/40 text-blue-300 border-blue-500/30'
-                          }`}
-                        >
-                          {item.category}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    {/* Action Arrow */}
-                    <div className="flex-shrink-0 self-center pl-1 text-slate-500 group-hover:text-blue-400 transition-colors">
-                      <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* STATE 2: Query entered but NO DATA FOUND */}
-          {query.trim() && searchResults.length === 0 && (
-            <div className="py-10 px-4 text-center space-y-4">
-              <div className="w-12 h-12 mx-auto rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                <Search className="w-6 h-6" />
-              </div>
-              <div className="space-y-1.5 max-w-md mx-auto">
-                <h3 className="text-base font-semibold text-white">
-                  No data found
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  We couldn&rsquo;t find any records matching &ldquo;<span className="text-white font-medium">{query}</span>&rdquo;. Try searching something related to university programmes, admissions, or faculty.
-                </p>
-              </div>
-
-              {/* Related search suggestions */}
-              <div className="pt-2">
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
-                  Try searching something related:
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto">
-                  {popularSuggestions.map((sug) => (
-                    <button
-                      key={sug.label}
-                      onClick={() => setQuery(sug.query)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.06] hover:bg-blue-600/20 hover:text-blue-300 hover:border-blue-500/30 border border-white/[0.08] text-slate-300 transition-all cursor-pointer"
-                    >
-                      {sug.label}
-                    </button>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+                    Option {selectedDetailItem.serial < 10 ? `0${selectedDetailItem.serial}` : selectedDetailItem.serial}
+                  </span>
+                  <span className="text-[11px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/[0.08]">
+                    {selectedDetailItem.category}
+                  </span>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* STATE 3: Query is empty - Helpful starting state */}
-          {!query.trim() && (
-            <div className="py-6 px-4 space-y-6">
+              {/* Title & Overview */}
+              <div className="space-y-2">
+                <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-snug">
+                  {selectedDetailItem.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {selectedDetailItem.details.overview}
+                </p>
+              </div>
+
+              {/* Highlights Matrix (if available) */}
+              {selectedDetailItem.details.highlights && selectedDetailItem.details.highlights.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  {selectedDetailItem.details.highlights.map((hl, i) => (
+                    <div
+                      key={i}
+                      className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col justify-center"
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+                        {hl.label}
+                      </span>
+                      <span className="text-xs sm:text-sm font-medium text-white">
+                        {hl.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Key Details & Points */}
+              {selectedDetailItem.details.keyPoints && selectedDetailItem.details.keyPoints.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Key Particulars & Instructions</span>
+                  </h4>
+                  <div className="space-y-2">
+                    {selectedDetailItem.details.keyPoints.map((pt, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2.5 sm:p-3 rounded-xl bg-white/[0.02] border border-white/[0.04] text-xs text-slate-300 leading-relaxed flex items-start gap-2.5"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
+                        <span>{pt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Primary Action Button */}
+              <div className="pt-3 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button
+                  onClick={() => setSelectedDetailItem(null)}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  ← Choose another option
+                </button>
+
+                <button
+                  onClick={() => handleGoToPage(selectedDetailItem)}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-blue-900/40"
+                >
+                  <span>{selectedDetailItem.details.actionLabel || 'Open Full View in Portal'}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ) : hasSearched ? (
+            /* VIEW B: SEARCH RESULTS LIST (User hit search and matching results are shown serially) */
+            searchResults.length > 0 ? (
+              <div className="space-y-3">
+                {/* Result header count */}
+                <div className="px-1 flex items-center justify-between text-xs text-slate-400 pb-1 border-b border-white/[0.06]">
+                  <span>
+                    Available results for &ldquo;<strong className="text-white">{submittedQuery}</strong>&rdquo; ({searchResults.length} {searchResults.length === 1 ? 'option' : 'options'} found):
+                  </span>
+                  <span className="text-[11px] text-blue-400 font-medium">
+                    Click any option to view details
+                  </span>
+                </div>
+
+                {/* Serial list of results */}
+                <div className="space-y-2" role="listbox">
+                  {searchResults.map((item, index) => {
+                    const isSelected = index === selectedIndex;
+                    return (
+                      <div
+                        key={item.id}
+                        data-index={index}
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelectOption(item)}
+                        onMouseEnter={() => setSelectedIndex(index)}
+                        className={`group relative p-3 sm:p-3.5 rounded-xl transition-all cursor-pointer flex items-start gap-3.5 border ${
+                          isSelected
+                            ? 'bg-blue-600/15 border-blue-500/40 text-white shadow-md'
+                            : 'bg-white/[0.02] border-white/[0.05] hover:bg-white/[0.06] hover:border-white/[0.12] text-slate-200'
+                        }`}
+                      >
+                        {/* Serial Number Badge */}
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold font-mono transition-colors ${
+                            isSelected
+                              ? 'bg-blue-500 text-white shadow-sm'
+                              : 'bg-white/[0.08] text-slate-300 group-hover:bg-blue-600 group-hover:text-white'
+                          }`}
+                        >
+                          {item.serial < 10 ? `0${item.serial}` : item.serial}
+                        </div>
+
+                        {/* Result Content */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center flex-wrap gap-2 mb-1">
+                            <span className="text-xs sm:text-sm font-semibold text-white tracking-tight group-hover:text-blue-300 transition-colors">
+                              {item.title}
+                            </span>
+                            <span
+                              className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                                item.category.includes('Admission')
+                                  ? 'bg-rose-950/40 text-rose-300 border-rose-500/30'
+                                  : item.category.includes('Department')
+                                    ? 'bg-purple-950/40 text-purple-300 border-purple-500/30'
+                                    : item.category.includes('Faculty')
+                                      ? 'bg-amber-950/40 text-amber-300 border-amber-500/30'
+                                      : item.category.includes('Syllabus') || item.category.includes('Academic')
+                                        ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30'
+                                        : 'bg-blue-950/40 text-blue-300 border-blue-500/30'
+                              }`}
+                            >
+                              {item.category}
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                            {item.description}
+                          </p>
+                        </div>
+
+                        {/* Select to View Details Arrow */}
+                        <div className="flex-shrink-0 self-center pl-1 text-slate-500 group-hover:text-blue-400 transition-colors flex items-center gap-1">
+                          <span className="hidden sm:inline text-[11px] font-medium text-slate-400 group-hover:text-blue-300">Details</span>
+                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              /* VIEW C: NO DATA FOUND (Search was hit, but no matching results) */
+              <div className="py-8 sm:py-12 px-4 text-center space-y-4">
+                <div className="w-12 h-12 mx-auto rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                  <Search className="w-6 h-6" />
+                </div>
+                <div className="space-y-1.5 max-w-md mx-auto">
+                  <h3 className="text-base font-semibold text-white">
+                    No data found
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    We couldn&rsquo;t find any records matching &ldquo;<span className="text-white font-medium">{submittedQuery}</span>&rdquo;. Try searching something related to university programmes, admissions, or faculty.
+                  </p>
+                </div>
+
+                {/* Related Suggestions */}
+                <div className="pt-3">
+                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
+                    Try searching something related:
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto">
+                    {popularSuggestions.map((sug) => (
+                      <button
+                        key={sug.label}
+                        onClick={() => handleSuggestionClick(sug.query)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.06] hover:bg-blue-600/20 hover:text-blue-300 hover:border-blue-500/30 border border-white/[0.08] text-slate-300 transition-all cursor-pointer"
+                      >
+                        {sug.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )
+          ) : (
+            /* VIEW D: INITIAL STATE (User has not hit search yet - show prompt and quick suggestions) */
+            <div className="py-6 px-2 sm:px-4 space-y-6">
+              <div className="text-center space-y-1.5 max-w-md mx-auto">
+                <h3 className="text-sm sm:text-base font-semibold text-white">
+                  Search the MDRC Portal
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Type what you are looking for (e.g. admission, syllabus, chemistry, fees) and hit the <strong className="text-blue-400 font-medium">Search</strong> button to view available options.
+                </p>
+              </div>
+
+              {/* Popular Search Suggestions */}
               <div>
                 <div className="flex items-center gap-2 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   <Sparkles className="w-3.5 h-3.5 text-blue-400" />
@@ -653,7 +1174,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   {popularSuggestions.map((sug) => (
                     <button
                       key={sug.label}
-                      onClick={() => setQuery(sug.query)}
+                      onClick={() => handleSuggestionClick(sug.query)}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-blue-600/20 hover:text-blue-300 hover:border-blue-500/30 border border-white/[0.08] text-slate-300 transition-all cursor-pointer flex items-center gap-1.5"
                     >
                       <Search className="w-3 h-3 text-slate-400" />
@@ -663,22 +1184,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                 </div>
               </div>
 
+              {/* Quick Topics */}
               <div>
                 <div className="flex items-center gap-2 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   <Compass className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Quick Portal Shortcuts</span>
+                  <span>Direct Section Jump</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
-                    onClick={() => handleSelectItem({
-                      id: 'sc-admission',
-                      serial: 1,
-                      title: 'Admission Guidelines',
-                      category: 'Admissions',
-                      description: 'Rules & eligibility',
-                      view: 'admission-guidelines',
-                      keywords: ''
-                    })}
+                    onClick={() => handleSuggestionClick('admission')}
                     className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
@@ -686,22 +1200,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         <FileText className="w-4 h-4" />
                       </div>
                       <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
-                        Admission Guidelines
+                        Admission Options
                       </span>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
                   </button>
 
                   <button
-                    onClick={() => handleSelectItem({
-                      id: 'sc-syllabus',
-                      serial: 2,
-                      title: 'Curriculum & Syllabi',
-                      category: 'Academics',
-                      description: 'Course syllabi',
-                      view: 'syllabus',
-                      keywords: ''
-                    })}
+                    onClick={() => handleSuggestionClick('syllabus')}
                     className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
@@ -716,15 +1222,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   </button>
 
                   <button
-                    onClick={() => handleSelectItem({
-                      id: 'sc-departments',
-                      serial: 3,
-                      title: 'Departments & Disciplines',
-                      category: 'Departments',
-                      description: 'All disciplines',
-                      view: 'departments',
-                      keywords: ''
-                    })}
+                    onClick={() => handleSuggestionClick('chemistry')}
                     className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
@@ -732,22 +1230,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         <Building2 className="w-4 h-4" />
                       </div>
                       <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
-                        Academic Departments
+                        Science Departments
                       </span>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
                   </button>
 
                   <button
-                    onClick={() => handleSelectItem({
-                      id: 'sc-payment',
-                      serial: 4,
-                      title: 'Fee Payment Portal',
-                      category: 'Finance',
-                      description: 'Online payment',
-                      view: 'payment-portal',
-                      keywords: ''
-                    })}
+                    onClick={() => handleSuggestionClick('payment')}
                     className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
@@ -766,22 +1256,27 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           )}
         </div>
 
-        {/* Modal Bottom Status */}
+        {/* Modal Bottom Bar */}
         <div className="px-4 py-2.5 bg-slate-950/80 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-2">
-            <span>MDRC Official Search Engine</span>
+            <span>MDRC Search</span>
             <span>•</span>
             <span>Nagaland University</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
-              <CornerDownLeft className="w-3 h-3 text-slate-400" />
-              <span>Select</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <span>Esc</span>
-              <span>Close</span>
-            </span>
+            {selectedDetailItem ? (
+              <button
+                onClick={() => setSelectedDetailItem(null)}
+                className="hover:text-slate-300 flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                <span>Back to list</span>
+              </button>
+            ) : (
+              <span className="hidden sm:inline">
+                Enter search query & press <kbd className="px-1 py-0.5 bg-white/[0.06] rounded border border-white/[0.08] text-[10px]">Enter</kbd> or click Search
+              </span>
+            )}
           </div>
         </div>
       </div>
