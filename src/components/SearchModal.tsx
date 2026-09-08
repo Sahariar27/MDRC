@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useData } from '../context/DataContext';
 import { ActiveView, NewsItem, FacultyMember, DepartmentItem } from '../types';
 import {
@@ -44,6 +44,9 @@ export interface SearchResultItem {
   description: string;
   view: ActiveView;
   tab?: string;
+  categoryId?: string;
+  subItemId?: string;
+  externalUrl?: string;
   newsItem?: NewsItem;
   departmentName?: string;
   facultyMember?: FacultyMember;
@@ -68,6 +71,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     downloads = [],
     admissions = [],
     studentRepresentatives = [],
+    studentInfoList = [],
+    navCategories = [],
+    checkViewVisibility,
     coordinator,
     siteConfig
   } = useData();
@@ -591,6 +597,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       description: 'Official student council leaders, batch representatives, and departmental delegates at MDRC, Nagaland University.',
       view: 'students',
       tab: 'representatives',
+      categoryId: 'students',
+      subItemId: 'stu-sub-1',
       keywords: 'student representative students representatives council leadership batch delegate student affairs',
       details: {
         overview: 'Official student representatives and council leadership advocating for students across multidisciplinary departments at MDRC Nagaland University.',
@@ -605,196 +613,465 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         ],
         actionLabel: 'View Student Representatives'
       }
+    },
+    {
+      id: 'page-student-info',
+      title: 'Student Information & Registry Directory',
+      category: 'Students',
+      description: 'Official student enrollment database, semester registries, roll numbers, and academic records.',
+      view: 'student-info',
+      tab: 'info',
+      categoryId: 'students',
+      subItemId: 'stu-sub-2',
+      keywords: 'student info students directory roll number enrollment records semester register',
+      details: {
+        overview: 'Official student academic directory and roll registry at MDRC Nagaland University.',
+        highlights: [
+          { label: 'Registry', value: 'Student Enrollment Database' },
+          { label: 'Coverage', value: 'Active Student Cohorts' }
+        ],
+        keyPoints: [
+          'Contains verified student roll numbers, departments, programmes, and academic semesters.',
+          'Maintained under the authority of MDRC and Nagaland University administration.'
+        ],
+        actionLabel: 'Open Student Info Directory'
+      }
     }
   ], [coordinator, siteConfig]);
 
-  // Build comprehensive searchable dataset
-  const allSearchableItems = useMemo<SearchResultItem[]>(() => {
-    const items: Omit<SearchResultItem, 'serial'>[] = [...staticPortalItems];
+  // Dynamic helper to check if a navigation item, view, or category is visible or hidden in the Admin Panel
+  const isSubItemVisible = useCallback((opts: {
+    view?: ActiveView | string;
+    tab?: string;
+    categoryId?: string;
+    subItemId?: string;
+    label?: string;
+    departmentName?: string;
+  }): boolean => {
+    if (!navCategories || navCategories.length === 0) return true;
 
-    // Add individual departments
+    // 1. Direct match with parent category ID or Title
+    if (opts.categoryId) {
+      const parentCat = navCategories.find(
+        c => c.id.toLowerCase() === opts.categoryId!.toLowerCase() || c.title.toLowerCase() === opts.categoryId!.toLowerCase()
+      );
+      if (parentCat && parentCat.isHidden) {
+        return false;
+      }
+    }
+
+    // 2. Specific student section visibility logic (Student Council / Info)
+    const isStudentTarget =
+      opts.view === 'students' ||
+      opts.view === 'student-representative' ||
+      opts.view === 'student-info' ||
+      opts.categoryId === 'students' ||
+      opts.tab === 'representative' ||
+      opts.tab === 'representatives' ||
+      opts.tab === 'info';
+
+    if (isStudentTarget) {
+      const studentsCat = navCategories.find(c => c.id === 'students' || c.title.toLowerCase() === 'students');
+      if (studentsCat && studentsCat.isHidden) {
+        return false;
+      }
+
+      // Check subcategory: Student Representatives
+      if (
+        opts.view === 'student-representative' ||
+        opts.tab === 'representative' ||
+        opts.tab === 'representatives' ||
+        opts.subItemId === 'stu-sub-1'
+      ) {
+        const repSub = studentsCat?.items?.find(i =>
+          i.id === 'stu-sub-1' ||
+          i.view === 'student-representative' ||
+          i.tab === 'representative' ||
+          i.label.toLowerCase().includes('representative')
+        );
+        if (repSub && repSub.isHidden) return false;
+      }
+
+      // Check subcategory: Student Info Directory
+      if (
+        opts.view === 'student-info' ||
+        opts.tab === 'info' ||
+        opts.subItemId === 'stu-sub-2'
+      ) {
+        const infoSub = studentsCat?.items?.find(i =>
+          i.id === 'stu-sub-2' ||
+          i.view === 'student-info' ||
+          i.tab === 'info' ||
+          i.label.toLowerCase().includes('info')
+        );
+        if (infoSub && infoSub.isHidden) return false;
+      }
+    }
+
+    // 3. Departments view & individual discipline subcategories (Botany, Chemistry, Physics, etc.)
+    if (opts.view === 'departments' && (opts.departmentName || opts.tab)) {
+      const deptName = (opts.departmentName || opts.tab || '').toLowerCase().trim();
+      const deptCat = navCategories.find(c => c.id === 'departments' || c.title.toLowerCase().includes('department'));
+      if (deptCat && deptCat.isHidden) {
+        return false;
+      }
+      if (deptCat && deptCat.items) {
+        const matchingSub = deptCat.items.find(i =>
+          i.tab?.toLowerCase() === deptName ||
+          i.label.toLowerCase() === deptName ||
+          i.label.toLowerCase().includes(deptName)
+        );
+        if (matchingSub && matchingSub.isHidden) {
+          return false;
+        }
+      }
+    }
+
+    // 4. If explicit subItemId is provided, check its parent category & subitem isHidden flag
+    if (opts.subItemId) {
+      for (const cat of navCategories) {
+        const foundItem = (cat.items || []).find(i => i.id === opts.subItemId);
+        if (foundItem) {
+          if (cat.isHidden || foundItem.isHidden) return false;
+          return true;
+        }
+      }
+    }
+
+    // 5. Check if this view and tab exists in navCategories structure
+    if (opts.view) {
+      const categoriesContainingView = navCategories.filter(cat =>
+        (cat.items || []).some(item => {
+          if (opts.tab && item.tab && item.tab !== opts.tab) return false;
+          return item.view === opts.view;
+        })
+      );
+
+      if (categoriesContainingView.length > 0) {
+        const hasVisibleParentAndSub = categoriesContainingView.some(cat =>
+          !cat.isHidden && (cat.items || []).some(item => {
+            if (item.isHidden) return false;
+            if (opts.tab && item.tab && item.tab !== opts.tab) return false;
+            return item.view === opts.view;
+          })
+        );
+        if (!hasVisibleParentAndSub) {
+          return false;
+        }
+      }
+    }
+
+    // 6. DataContext checkViewVisibility fallback
+    if (opts.view && typeof checkViewVisibility === 'function') {
+      const vis = checkViewVisibility(opts.view as ActiveView);
+      if (vis.isHidden) return false;
+    }
+
+    return true;
+  }, [navCategories, checkViewVisibility]);
+
+  // Build comprehensive searchable dataset filtered strictly by admin visibility settings
+  const allSearchableItems = useMemo<SearchResultItem[]>(() => {
+    const items: Omit<SearchResultItem, 'serial'>[] = [];
+
+    // 1. Filter static portal items that are currently visible
+    staticPortalItems.forEach((item) => {
+      const isVisible = isSubItemVisible({
+        view: item.view,
+        tab: item.tab,
+        categoryId: item.categoryId || (item.view === 'students' || item.view === 'student-representative' || item.view === 'student-info' ? 'students' : undefined),
+        subItemId: item.subItemId
+      });
+      if (isVisible) {
+        items.push(item);
+      }
+    });
+
+    // 2. Add individual departments only if visible
     departments.forEach((dept) => {
-      items.push({
-        id: `dept-${dept.id || dept.name}`,
-        title: `Department of ${dept.name}`,
-        category: 'Department',
-        description: dept.overview || `Academic discipline of ${dept.name} offering undergraduate study and research facilities.`,
+      const isVisible = isSubItemVisible({
         view: 'departments',
         tab: dept.name,
         departmentName: dept.name,
-        keywords: `department ${dept.name} ${dept.code || ''} ${dept.disciplines?.join(' ') || ''} ${dept.overview || ''}`,
-        details: {
-          overview: dept.overview || `The Department of ${dept.name} at MDRC provides comprehensive undergraduate instruction, specialized experimental laboratories, and interdisciplinary research mentorship.`,
-          highlights: [
-            { label: 'Discipline', value: dept.name },
-            { label: 'Curriculum', value: 'NEP 2020 FYUGP Aligned' },
-            { label: 'Facilities', value: 'Modern Laboratories & Equipment' }
-          ],
-          keyPoints: [
-            `Offers comprehensive Major and Minor course sequences in ${dept.name}.`,
-            'Features hands-on experimental sessions and scientific laboratory investigations.',
-            'Faculty members actively guide undergraduate research projects and dissertations.'
-          ],
-          actionLabel: `Open Department of ${dept.name} Page`
-        }
+        categoryId: 'departments'
       });
+      if (isVisible) {
+        items.push({
+          id: `dept-${dept.id || dept.name}`,
+          title: `Department of ${dept.name}`,
+          category: 'Department',
+          description: dept.overview || `Academic discipline of ${dept.name} offering undergraduate study and research facilities.`,
+          view: 'departments',
+          tab: dept.name,
+          departmentName: dept.name,
+          categoryId: 'departments',
+          keywords: `department ${dept.name} ${dept.code || ''} ${dept.disciplines?.join(' ') || ''} ${dept.overview || ''}`,
+          details: {
+            overview: dept.overview || `The Department of ${dept.name} at MDRC provides comprehensive undergraduate instruction, specialized experimental laboratories, and interdisciplinary research mentorship.`,
+            highlights: [
+              { label: 'Discipline', value: dept.name },
+              { label: 'Curriculum', value: 'NEP 2020 FYUGP Aligned' },
+              { label: 'Facilities', value: 'Modern Laboratories & Equipment' }
+            ],
+            keyPoints: [
+              `Offers comprehensive Major and Minor course sequences in ${dept.name}.`,
+              'Features hands-on experimental sessions and scientific laboratory investigations.',
+              'Faculty members actively guide undergraduate research projects and dissertations.'
+            ],
+            actionLabel: `Open Department of ${dept.name} Page`
+          }
+        });
+      }
     });
 
-    // Add faculty members
-    facultyList.forEach((fac) => {
-      items.push({
-        id: `fac-${fac.id}`,
-        title: `${fac.name} (${fac.designation})`,
-        category: 'Faculty',
-        description: `Department of ${fac.department}${fac.specialisation ? ` • Specialisation: ${fac.specialisation}` : ''}${fac.email ? ` • ${fac.email}` : ''}`,
-        view: 'faculty',
-        facultyMember: fac,
-        keywords: `faculty teacher professor ${fac.name} ${fac.designation} ${fac.department} ${fac.specialisation || ''} ${fac.email || ''}`,
-        details: {
-          overview: `${fac.name} is ${fac.designation} in the Department of ${fac.department} at Multidisciplinary Research Centre (MDRC), Nagaland University.`,
-          highlights: [
-            { label: 'Designation', value: fac.designation },
-            { label: 'Department', value: fac.department },
-            { label: 'Specialisation', value: fac.specialisation || 'Natural Sciences' },
-            { label: 'Email', value: fac.email || 'Contact via university portal' }
-          ],
-          keyPoints: [
-            `Conducts undergraduate lectures, laboratory tutorials, and continuous assessments in ${fac.department}.`,
-            fac.specialisation ? `Research focus and academic specialization in: ${fac.specialisation}.` : 'Engages in interdisciplinary scientific investigation and academic mentorship.',
-            'Available for student academic consultation and research dissertation guidance.'
-          ],
-          actionLabel: `View Faculty Profile`
-        }
+    // 3. Add faculty members only if teaching faculty section is visible
+    if (isSubItemVisible({ view: 'faculty', categoryId: 'faculty', subItemId: 'fac-2' })) {
+      facultyList.forEach((fac) => {
+        items.push({
+          id: `fac-${fac.id}`,
+          title: `${fac.name} (${fac.designation})`,
+          category: 'Faculty',
+          description: `Department of ${fac.department}${fac.specialisation ? ` • Specialisation: ${fac.specialisation}` : ''}${fac.email ? ` • ${fac.email}` : ''}`,
+          view: 'faculty',
+          facultyMember: fac,
+          categoryId: 'faculty',
+          subItemId: 'fac-2',
+          keywords: `faculty teacher professor ${fac.name} ${fac.designation} ${fac.department} ${fac.specialisation || ''} ${fac.email || ''}`,
+          details: {
+            overview: `${fac.name} is ${fac.designation} in the Department of ${fac.department} at Multidisciplinary Research Centre (MDRC), Nagaland University.`,
+            highlights: [
+              { label: 'Designation', value: fac.designation },
+              { label: 'Department', value: fac.department },
+              { label: 'Specialisation', value: fac.specialisation || 'Natural Sciences' },
+              { label: 'Email', value: fac.email || 'Contact via university portal' }
+            ],
+            keyPoints: [
+              `Conducts undergraduate lectures, laboratory tutorials, and continuous assessments in ${fac.department}.`,
+              fac.specialisation ? `Research focus and academic specialization in: ${fac.specialisation}.` : 'Engages in interdisciplinary scientific investigation and academic mentorship.',
+              'Available for student academic consultation and research dissertation guidance.'
+            ],
+            actionLabel: `View Faculty Profile`
+          }
+        });
       });
-    });
+    }
 
-    // Add dynamic news & notices
-    newsItems.forEach((news) => {
-      items.push({
-        id: `news-${news.id}`,
-        title: news.title,
-        category: news.category ? `Notice: ${news.category}` : 'Official Notice',
-        description: `${news.date ? `Date: ${news.date} — ` : ''}${news.shortDescription || news.title}`,
-        view: 'news',
-        newsItem: news,
-        keywords: `news notice circular announcement update ${news.title} ${news.category || ''} ${news.shortDescription || ''} ${news.date || ''}`,
-        details: {
-          overview: news.shortDescription || news.title,
-          highlights: [
-            { label: 'Published Date', value: news.date || 'Current Session' },
-            { label: 'Category', value: news.category || 'Official Notification' }
-          ],
-          keyPoints: [
-            news.content ? news.content.substring(0, 240) + '...' : 'Refer to the official notification for complete details, instructions, and annexures.',
-            'Issued under the authority of Multidisciplinary Research Centre, Nagaland University.'
-          ],
-          actionLabel: 'Read Complete Notice'
-        }
+    // 4. Add dynamic news & notices only if news section is visible
+    if (isSubItemVisible({ view: 'news', categoryId: 'downloads', subItemId: 'down-1' })) {
+      newsItems.forEach((news) => {
+        items.push({
+          id: `news-${news.id}`,
+          title: news.title,
+          category: news.category ? `Notice: ${news.category}` : 'Official Notice',
+          description: `${news.date ? `Date: ${news.date} — ` : ''}${news.shortDescription || news.title}`,
+          view: 'news',
+          newsItem: news,
+          categoryId: 'downloads',
+          subItemId: 'down-1',
+          keywords: `news notice circular announcement update ${news.title} ${news.category || ''} ${news.shortDescription || ''} ${news.date || ''}`,
+          details: {
+            overview: news.shortDescription || news.title,
+            highlights: [
+              { label: 'Published Date', value: news.date || 'Current Session' },
+              { label: 'Category', value: news.category || 'Official Notification' }
+            ],
+            keyPoints: [
+              news.fullContent ? news.fullContent.substring(0, 240) + '...' : 'Refer to the official notification for complete details, instructions, and annexures.',
+              'Issued under the authority of Multidisciplinary Research Centre, Nagaland University.'
+            ],
+            actionLabel: 'Read Complete Notice'
+          }
+        });
       });
-    });
+    }
 
-    // Add syllabus documents
-    syllabusDocs.forEach((syl) => {
-      items.push({
-        id: `syl-${syl.id}`,
-        title: `${syl.title} (${syl.code || syl.programme})`,
-        category: 'Syllabus',
-        description: `Programme: ${syl.programme}${syl.semester ? ` • Semester: ${syl.semester}` : ''}${syl.credits ? ` • ${syl.credits} Credits` : ''}`,
-        view: 'syllabus',
-        keywords: `syllabus course curriculum ${syl.title} ${syl.code} ${syl.programme} ${syl.semester || ''}`,
-        details: {
-          overview: `Detailed syllabus document for ${syl.title}. Outlines module units, lecture distribution, practical assessments, and references.`,
-          highlights: [
-            { label: 'Course Code', value: syl.code || 'Standard Course' },
-            { label: 'Programme', value: syl.programme },
-            { label: 'Semester', value: syl.semester || 'All Semesters' },
-            { label: 'Credits', value: syl.credits ? `${syl.credits} Credits` : 'As prescribed' }
-          ],
-          keyPoints: [
-            'Outlines theoretical lecture units, examination patterns, and internal assessments.',
-            'Prescribes recommended standard reference books and laboratory manual protocols.'
-          ],
-          actionLabel: 'View Course Syllabus'
-        }
+    // 5. Add syllabus documents only if syllabus section is visible
+    if (isSubItemVisible({ view: 'syllabus', categoryId: 'academics', subItemId: 'acad-5' })) {
+      syllabusDocs.forEach((syl) => {
+        items.push({
+          id: `syl-${syl.id}`,
+          title: `${syl.title} (${syl.code || syl.programme})`,
+          category: 'Syllabus',
+          description: `Programme: ${syl.programme}${syl.semester ? ` • Semester: ${syl.semester}` : ''}${syl.credits ? ` • ${syl.credits} Credits` : ''}`,
+          view: 'syllabus',
+          categoryId: 'academics',
+          subItemId: 'acad-5',
+          keywords: `syllabus course curriculum ${syl.title} ${syl.code} ${syl.programme} ${syl.semester || ''}`,
+          details: {
+            overview: `Detailed syllabus document for ${syl.title}. Outlines module units, lecture distribution, practical assessments, and references.`,
+            highlights: [
+              { label: 'Course Code', value: syl.code || 'Standard Course' },
+              { label: 'Programme', value: syl.programme },
+              { label: 'Semester', value: syl.semester || 'All Semesters' },
+              { label: 'Credits', value: syl.credits ? `${syl.credits} Credits` : 'As prescribed' }
+            ],
+            keyPoints: [
+              'Outlines theoretical lecture units, examination patterns, and internal assessments.',
+              'Prescribes recommended standard reference books and laboratory manual protocols.'
+            ],
+            actionLabel: 'View Course Syllabus'
+          }
+        });
       });
-    });
+    }
 
-    // Add downloadable documents
-    downloads.forEach((doc) => {
-      items.push({
-        id: `doc-${doc.id}`,
-        title: doc.title,
-        category: doc.category ? `Download: ${doc.category}` : 'Downloads',
-        description: `Official Document: ${doc.fileName}${doc.fileSize ? ` (${doc.fileSize})` : ''}`,
-        view: 'downloads',
-        keywords: `download document file pdf ${doc.title} ${doc.category || ''} ${doc.fileName || ''}`,
-        details: {
-          overview: `Official downloadable file: "${doc.title}". File name: ${doc.fileName}${doc.fileSize ? ` (${doc.fileSize})` : ''}.`,
-          highlights: [
-            { label: 'File Name', value: doc.fileName },
-            { label: 'Category', value: doc.category || 'General Form' },
-            { label: 'Size', value: doc.fileSize || 'Standard PDF' }
-          ],
-          keyPoints: [
-            'Printable official format for university administrative submissions.',
-            'Ensure all fields are completed legibly before physical submission.'
-          ],
-          actionLabel: 'Open Downloads Section'
-        }
+    // 6. Add downloadable documents only if downloads section is visible
+    if (isSubItemVisible({ view: 'downloads', categoryId: 'downloads', subItemId: 'down-4' })) {
+      downloads.forEach((doc) => {
+        items.push({
+          id: `doc-${doc.id}`,
+          title: doc.title,
+          category: doc.category ? `Download: ${doc.category}` : 'Downloads',
+          description: `Official Document: ${doc.fileName}${doc.fileSize ? ` (${doc.fileSize})` : ''}`,
+          view: 'downloads',
+          categoryId: 'downloads',
+          subItemId: 'down-4',
+          keywords: `download document file pdf ${doc.title} ${doc.category || ''} ${doc.fileName || ''}`,
+          details: {
+            overview: `Official downloadable file: "${doc.title}". File name: ${doc.fileName}${doc.fileSize ? ` (${doc.fileSize})` : ''}.`,
+            highlights: [
+              { label: 'File Name', value: doc.fileName },
+              { label: 'Category', value: doc.category || 'General Form' },
+              { label: 'Size', value: doc.fileSize || 'Standard PDF' }
+            ],
+            keyPoints: [
+              'Printable official format for university administrative submissions.',
+              'Ensure all fields are completed legibly before physical submission.'
+            ],
+            actionLabel: 'Open Downloads Section'
+          }
+        });
       });
-    });
+    }
 
-    // Add admission notifications
-    admissions.forEach((adm) => {
-      items.push({
-        id: `adm-${adm.id}`,
-        title: adm.title,
-        category: 'Admission Alert',
-        description: `Eligibility: ${adm.eligibility || 'Refer to guidelines'}${adm.deadline ? ` • Deadline: ${adm.deadline}` : ''}`,
-        view: 'admission-guidelines',
-        keywords: `admission apply eligibility deadline intake quota ${adm.title} ${adm.eligibility || ''}`,
-        details: {
-          overview: `Official admission alert: ${adm.title}.`,
-          highlights: [
-            { label: 'Status', value: 'Active Admission Notice' },
-            { label: 'Eligibility', value: adm.eligibility || '10+2 Science criteria' },
-            { label: 'Deadline', value: adm.deadline || 'Announced on portal' }
-          ],
-          keyPoints: [
-            adm.description || 'Eligible candidates are advised to verify criteria and submit applications promptly.',
-            'Adherence to published deadlines is strictly mandatory.'
-          ],
-          actionLabel: 'View Admission Details'
-        }
+    // 7. Add admission notifications only if admission section is visible
+    if (isSubItemVisible({ view: 'admission-guidelines', categoryId: 'admissions', subItemId: 'adm-1' })) {
+      admissions.forEach((adm) => {
+        items.push({
+          id: `adm-${adm.id}`,
+          title: adm.title,
+          category: 'Admission Alert',
+          description: `Eligibility: ${adm.eligibility || 'Refer to guidelines'}${adm.deadline ? ` • Deadline: ${adm.deadline}` : ''}`,
+          view: 'admission-guidelines',
+          categoryId: 'admissions',
+          subItemId: 'adm-1',
+          keywords: `admission apply eligibility deadline intake quota ${adm.title} ${adm.eligibility || ''}`,
+          details: {
+            overview: `Official admission alert: ${adm.title}.`,
+            highlights: [
+              { label: 'Status', value: 'Active Admission Notice' },
+              { label: 'Eligibility', value: adm.eligibility || '10+2 Science criteria' },
+              { label: 'Deadline', value: adm.deadline || 'Announced on portal' }
+            ],
+            keyPoints: [
+              'Eligible candidates are advised to verify criteria and submit applications promptly.',
+              'Adherence to published deadlines is strictly mandatory.'
+            ],
+            actionLabel: 'View Admission Details'
+          }
+        });
       });
-    });
+    }
 
-    // Add student representatives
-    studentRepresentatives.forEach((rep) => {
-      items.push({
-        id: `rep-${rep.id}`,
-        title: `${rep.name} — ${rep.role}`,
-        category: 'Student Representative',
-        description: `Dept. of ${rep.department} • Batch: ${rep.batch || rep.batchOrSemester || 'Current'} • ${rep.status === 'former' ? 'Former' : 'Active'}`,
-        view: 'students',
-        tab: 'representatives',
-        keywords: `student representative ${rep.name} ${rep.role} ${rep.department} ${rep.batch || ''} council`,
-        details: {
-          overview: `${rep.name} serves as ${rep.role} for the Department of ${rep.department} at MDRC, Nagaland University.`,
-          highlights: [
-            { label: 'Role', value: rep.role },
-            { label: 'Department', value: rep.department },
-            { label: 'Batch', value: rep.batch || rep.batchOrSemester || 'N/A' },
-            { label: 'Status', value: rep.status === 'former' ? 'Former' : 'Active' }
-          ],
-          keyPoints: [
-            rep.bio || `${rep.name} represents students of Department of ${rep.department}.`,
-            rep.email ? `Email: ${rep.email}` : 'Contact through student representative desk.',
-            rep.phone ? `Phone: ${rep.phone}` : 'Available during academic consultation hours.'
-          ],
-          actionLabel: 'View Student Representative'
-        }
+    // 8. Add student representatives only if student representatives section is visible
+    if (isSubItemVisible({ view: 'student-representative', tab: 'representative', categoryId: 'students', subItemId: 'stu-sub-1' })) {
+      studentRepresentatives.forEach((rep) => {
+        items.push({
+          id: `rep-${rep.id}`,
+          title: `${rep.name} — ${rep.role}`,
+          category: 'Student Representative',
+          description: `Dept. of ${rep.department} • Batch: ${rep.batch || rep.batchOrSemester || 'Current'} • ${rep.status === 'former' ? 'Former' : 'Active'}`,
+          view: 'students',
+          tab: 'representatives',
+          categoryId: 'students',
+          subItemId: 'stu-sub-1',
+          keywords: `student representative ${rep.name} ${rep.role} ${rep.department} ${rep.batch || ''} ${rep.batchOrSemester || ''} council`,
+          details: {
+            overview: `${rep.name} serves as ${rep.role} for the Department of ${rep.department} at MDRC, Nagaland University.`,
+            highlights: [
+              { label: 'Role', value: rep.role },
+              { label: 'Department', value: rep.department },
+              { label: 'Batch', value: rep.batch || rep.batchOrSemester || 'N/A' },
+              { label: 'Status', value: rep.status === 'former' ? 'Former' : 'Active' }
+            ],
+            keyPoints: [
+              rep.message || rep.bio || `${rep.name} represents students of Department of ${rep.department}.`,
+              rep.email ? `Email: ${rep.email}` : 'Contact through student representative desk.',
+              rep.phone ? `Phone: ${rep.phone}` : 'Available during academic consultation hours.'
+            ],
+            actionLabel: 'View Student Representative'
+          }
+        });
       });
+    }
+
+    // 9. Add student directory records only if student info section is visible
+    if (isSubItemVisible({ view: 'student-info', tab: 'info', categoryId: 'students', subItemId: 'stu-sub-2' })) {
+      studentInfoList.forEach((stu) => {
+        items.push({
+          id: `stu-${stu.id}`,
+          title: `${stu.name} (${stu.rollNumber})`,
+          category: 'Student Directory',
+          description: `Roll: ${stu.rollNumber} • Dept: ${stu.department} • ${stu.programme} (${stu.semester})`,
+          view: 'students',
+          tab: 'info',
+          categoryId: 'students',
+          subItemId: 'stu-sub-2',
+          keywords: `student info roll number ${stu.name} ${stu.rollNumber} ${stu.department} ${stu.programme} ${stu.semester} ${stu.email || ''}`,
+          details: {
+            overview: `Enrolled student record for ${stu.name} (Roll No: ${stu.rollNumber}) in Department of ${stu.department}.`,
+            highlights: [
+              { label: 'Roll Number', value: stu.rollNumber },
+              { label: 'Department', value: stu.department },
+              { label: 'Programme', value: stu.programme },
+              { label: 'Semester', value: stu.semester }
+            ],
+            keyPoints: [
+              `Status: ${stu.status.toUpperCase()}`,
+              stu.email ? `Email: ${stu.email}` : 'Contact via department administration desk.'
+            ],
+            actionLabel: 'View Student Details'
+          }
+        });
+      });
+    }
+
+    // 10. Add any custom navigation subitems created by admin that are unhidden
+    (navCategories || []).forEach((cat) => {
+      if (!cat.isHidden) {
+        (cat.items || []).forEach((subItem) => {
+          if (!subItem.isHidden) {
+            const isAlreadyIndexed = items.some(
+              (i) => i.id === subItem.id || (subItem.view && i.view === subItem.view && (!subItem.tab || i.tab === subItem.tab))
+            );
+            if (!isAlreadyIndexed) {
+              items.push({
+                id: `custom-nav-${subItem.id}`,
+                title: subItem.label,
+                category: cat.title,
+                description: subItem.externalUrl ? `Official External Link: ${subItem.label}` : `Section: ${subItem.label} under ${cat.title}`,
+                view: (subItem.view as ActiveView) || 'home',
+                tab: subItem.tab,
+                externalUrl: subItem.externalUrl,
+                categoryId: cat.id,
+                subItemId: subItem.id,
+                keywords: `${subItem.label} ${cat.title} ${subItem.tab || ''} navigation link`,
+                details: {
+                  overview: `Official portal link: ${subItem.label} under ${cat.title}.`,
+                  highlights: [
+                    { label: 'Category', value: cat.title },
+                    { label: 'Destination', value: subItem.externalUrl ? 'External Portal' : 'MDRC Section' }
+                  ],
+                  keyPoints: [
+                    subItem.externalUrl ? `Direct link: ${subItem.externalUrl}` : `Navigate to ${subItem.label}.`
+                  ],
+                  actionLabel: subItem.externalUrl ? `Open ${subItem.label}` : `Navigate to ${subItem.label}`
+                }
+              });
+            }
+          }
+        });
+      }
     });
 
     // Assign sequential serial numbers
@@ -802,7 +1079,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       ...item,
       serial: idx + 1
     }));
-  }, [staticPortalItems, departments, facultyList, newsItems, syllabusDocs, downloads, admissions, studentRepresentatives]);
+  }, [
+    staticPortalItems,
+    departments,
+    facultyList,
+    newsItems,
+    syllabusDocs,
+    downloads,
+    admissions,
+    studentRepresentatives,
+    studentInfoList,
+    navCategories,
+    isSubItemVisible
+  ]);
 
   // Execute Search on submit
   const handleSearchSubmit = (e?: React.FormEvent) => {
@@ -896,6 +1185,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   const handleGoToPage = (item: SearchResultItem) => {
     onClose();
 
+    if (item.externalUrl) {
+      window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
     if (item.departmentName) {
       setSelectedDepartment(item.departmentName);
     }
@@ -909,18 +1203,29 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const popularSuggestions = [
-    { label: 'Admission', query: 'admission' },
-    { label: 'Syllabus', query: 'syllabus' },
-    { label: 'Fee Structure', query: 'fee' },
-    { label: 'Chemistry', query: 'chemistry' },
-    { label: 'Physics', query: 'physics' },
-    { label: 'Faculty Directory', query: 'faculty' },
-    { label: 'Notices & Circulars', query: 'notice' },
-    { label: 'Academic Calendar', query: 'calendar' },
-    { label: 'Payment Gateway', query: 'payment' },
-    { label: 'Contact Helpdesk', query: 'contact' }
+  const rawSuggestions = [
+    { label: 'Admission', query: 'admission', view: 'admission-guidelines', categoryId: 'admissions' },
+    { label: 'Syllabus', query: 'syllabus', view: 'syllabus', categoryId: 'academics' },
+    { label: 'Fee Structure', query: 'fee', view: 'fee-structure', categoryId: 'admissions' },
+    { label: 'Chemistry', query: 'chemistry', view: 'departments', tab: 'Chemistry', categoryId: 'departments' },
+    { label: 'Physics', query: 'physics', view: 'departments', tab: 'Physics', categoryId: 'departments' },
+    { label: 'Faculty Directory', query: 'faculty', view: 'faculty', categoryId: 'faculty' },
+    { label: 'Notices & Circulars', query: 'notice', view: 'news', categoryId: 'downloads' },
+    { label: 'Academic Calendar', query: 'calendar', view: 'academic-calendar', categoryId: 'downloads' },
+    { label: 'Payment Gateway', query: 'payment', view: 'payment-portal', categoryId: 'admissions' },
+    { label: 'Contact Helpdesk', query: 'contact', view: 'contact', categoryId: 'contact' },
+    { label: 'Student Representatives', query: 'student', view: 'student-representative', categoryId: 'students' }
   ];
+
+  const popularSuggestions = useMemo(() => {
+    return rawSuggestions.filter(sug =>
+      isSubItemVisible({
+        view: sug.view,
+        tab: sug.tab,
+        categoryId: sug.categoryId
+      })
+    );
+  }, [rawSuggestions, isSubItemVisible]);
 
   if (!isOpen) return null;
 
@@ -1242,65 +1547,90 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   <span>Direct Section Jump</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    onClick={() => handleSuggestionClick('admission')}
-                    className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-400">
-                        <FileText className="w-4 h-4" />
+                  {isSubItemVisible({ view: 'admission-guidelines', categoryId: 'admissions' }) && (
+                    <button
+                      onClick={() => handleSuggestionClick('admission')}
+                      className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-400">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
+                          Admission Options
+                        </span>
                       </div>
-                      <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
-                        Admission Options
-                      </span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
-                  </button>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
+                    </button>
+                  )}
 
-                  <button
-                    onClick={() => handleSuggestionClick('syllabus')}
-                    className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
-                        <BookOpen className="w-4 h-4" />
+                  {isSubItemVisible({ view: 'syllabus', categoryId: 'academics' }) && (
+                    <button
+                      onClick={() => handleSuggestionClick('syllabus')}
+                      className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+                          <BookOpen className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
+                          Curriculum & Syllabi
+                        </span>
                       </div>
-                      <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
-                        Curriculum & Syllabi
-                      </span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
-                  </button>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
+                    </button>
+                  )}
 
-                  <button
-                    onClick={() => handleSuggestionClick('chemistry')}
-                    className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
-                        <Building2 className="w-4 h-4" />
+                  {isSubItemVisible({ view: 'departments', categoryId: 'departments' }) && (
+                    <button
+                      onClick={() => handleSuggestionClick('chemistry')}
+                      className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
+                          Science Departments
+                        </span>
                       </div>
-                      <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
-                        Science Departments
-                      </span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
-                  </button>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
+                    </button>
+                  )}
 
-                  <button
-                    onClick={() => handleSuggestionClick('payment')}
-                    className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
-                        <CreditCard className="w-4 h-4" />
+                  {isSubItemVisible({ view: 'payment-portal', categoryId: 'admissions' }) && (
+                    <button
+                      onClick={() => handleSuggestionClick('payment')}
+                      className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
+                          <CreditCard className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
+                          Fee Payment Portal
+                        </span>
                       </div>
-                      <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
-                        Fee Payment Portal
-                      </span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
-                  </button>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
+                    </button>
+                  )}
+
+                  {isSubItemVisible({ view: 'student-representative', categoryId: 'students' }) && (
+                    <button
+                      onClick={() => handleSuggestionClick('student')}
+                      className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-left flex items-center justify-between group transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
+                          <Users className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-semibold text-slate-200 group-hover:text-white">
+                          Student Council
+                        </span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
