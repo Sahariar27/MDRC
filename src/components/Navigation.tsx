@@ -181,8 +181,11 @@ export const Navigation: React.FC = () => {
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 shadow-md ring-1 ring-white/20 group-hover:ring-blue-400 transition-all flex-shrink-0 overflow-hidden flex items-center justify-center">
               <img
                 src="/assets/img/mdrc-logo.png"
-                alt="Nagaland University MDRC Logo"
+                alt="Multidisciplinary Research Centre (MDRC), Nagaland University Logo"
+                width="48"
+                height="48"
                 className="w-full h-full object-contain rounded-full"
+                decoding="async"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -293,8 +296,11 @@ export const Navigation: React.FC = () => {
               <div className="w-9 h-9 rounded-full bg-white p-0.5 overflow-hidden flex items-center justify-center">
                 <img
                   src="/assets/img/mdrc-logo.png"
-                  alt="Nagaland University MDRC Logo"
+                  alt="Multidisciplinary Research Centre (MDRC), Nagaland University Logo"
+                  width="36"
+                  height="36"
                   className="w-full h-full object-contain rounded-full"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                 />
               </div>

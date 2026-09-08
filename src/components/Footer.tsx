@@ -26,7 +26,11 @@ export const Footer: React.FC = () => {
               <div className="w-9 h-9 rounded-full bg-white p-0.5 ring-1 ring-white/20 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-sm">
                 <img
                   src="/assets/img/mdrc-logo.png"
-                  alt="Nagaland University MDRC Logo"
+                  alt="Multidisciplinary Research Centre (MDRC), Nagaland University Logo"
+                  width="36"
+                  height="36"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain rounded-full"
                   referrerPolicy="no-referrer"
                 />

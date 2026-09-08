@@ -123,7 +123,9 @@ export const ImageSlider: React.FC = () => {
                 <div className="absolute inset-0 w-full h-full">
                   <img
                     src={currentImage.imageUrl}
-                    alt={`${currentImage.slotNumber}: ${currentImage.title}`}
+                    alt={currentImage.title ? `${currentImage.title} - Multidisciplinary Research Centre (MDRC), Nagaland University` : 'Campus facility and laboratory at MDRC, Nagaland University'}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />

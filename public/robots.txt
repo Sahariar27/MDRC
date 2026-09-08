@@ -1,0 +1,44 @@
+# robots.txt for https://mdrc.in/
+# Official Website of the Multidisciplinary Research Centre (MDRC), Nagaland University
+
+User-agent: *
+Allow: /
+Allow: /assets/
+Allow: /about
+Allow: /coordinator
+Allow: /faculty
+Allow: /departments
+Allow: /research
+Allow: /news
+Allow: /notices
+Allow: /syllabus
+Allow: /downloads
+Allow: /forms
+Allow: /contact
+Allow: /facilities
+Allow: /admissions
+Allow: /admission-guidelines
+Allow: /seat-matrix
+Allow: /fee-structure
+Allow: /how-to-apply
+Allow: /academic-calendar
+Allow: /prospectus
+Allow: /undergraduate
+Allow: /library
+Allow: /vision
+Allow: /location
+Allow: /important-contacts
+Allow: /grievances
+Allow: /privacy-policy
+
+# Protect administrative areas from indexing
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /login/
+Disallow: /login.html
+
+# XML Sitemap
+Sitemap: https://mdrc.in/sitemap.xml

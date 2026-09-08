@@ -1,6 +1,6 @@
 {
-  "name": "MDRC — Nagaland University",
-  "description": "Official digital platform for the Multi-Disciplinary Research Centre (MDRC) at Nagaland University, featuring academic programmes, research initiatives, faculty directory, and notices.",
+  "name": "MDRC | Multidisciplinary Research Centre, Nagaland University",
+  "description": "Official website of the Multidisciplinary Research Centre (MDRC), Nagaland University, Lumami. Explore research, faculty, departments, academic resources, programmes, notices and activities.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

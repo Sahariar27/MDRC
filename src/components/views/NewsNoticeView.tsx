@@ -14,6 +14,7 @@ import {
   Bell, 
   ArrowUpDown
 } from 'lucide-react';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 export const NewsNoticeView: React.FC = () => {
   const { newsList, newsItems, navigateBack, isInitialLoading } = useData();
@@ -130,6 +131,9 @@ export const NewsNoticeView: React.FC = () => {
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20">
+      {/* Semantic Breadcrumbs */}
+      <Breadcrumbs items={[{ label: 'News & Official Notices' }]} />
+
       {/* Back Button */}
       <button
         onClick={navigateBack}

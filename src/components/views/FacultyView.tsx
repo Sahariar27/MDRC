@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { Mail, Phone, ExternalLink, ArrowLeft, User, Filter, Search, GraduationCap, Building2 } from 'lucide-react';
 import { FacultyMember } from '../../types';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 export const FacultyView: React.FC = () => {
   const { facultyList, navigateBack } = useData();
@@ -36,6 +37,9 @@ export const FacultyView: React.FC = () => {
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20">
+      {/* Semantic Breadcrumbs */}
+      <Breadcrumbs items={[{ label: 'Faculty Directory' }]} />
+
       {/* Back to Home Button */}
       <button
         onClick={navigateBack}
@@ -112,7 +116,11 @@ export const FacultyView: React.FC = () => {
                 {filteredIncharge.photoUrl ? (
                   <img
                     src={filteredIncharge.photoUrl}
-                    alt={filteredIncharge.name}
+                    alt={`${filteredIncharge.name} - Centre Incharge, Multidisciplinary Research Centre (MDRC), Nagaland University`}
+                    width="144"
+                    height="176"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-top"
                     onError={(e) => {
                       // Fallback to official web URL if local path fails
@@ -224,7 +232,11 @@ export const FacultyView: React.FC = () => {
                   {faculty.photoUrl ? (
                     <img
                       src={faculty.photoUrl}
-                      alt={faculty.name}
+                      alt={`${faculty.name} - ${faculty.designation}, Department of ${faculty.department}, MDRC Nagaland University`}
+                      width="96"
+                      height="112"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-top"
                       onError={(e) => {
                         const fallbackName = faculty.photoUrl?.split('/').pop();

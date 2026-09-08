@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Sparkles
 } from 'lucide-react';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 interface SubjectSyllabus {
   id: string;
@@ -98,6 +99,9 @@ export const SyllabusView: React.FC = () => {
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16 animate-fadeIn">
+      {/* Semantic Breadcrumbs: Home > Academics > Syllabus */}
+      <Breadcrumbs items={[{ label: 'Academics', view: 'academics' }, { label: 'Curriculum & Syllabus' }]} />
+
       {/* Back Button */}
       <button
         id="btn-back-home-syllabus"

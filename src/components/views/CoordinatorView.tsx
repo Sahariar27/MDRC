@@ -1,12 +1,16 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
 import { Mail, Phone, ArrowLeft, User, ShieldCheck } from 'lucide-react';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 export const CoordinatorView: React.FC = () => {
   const { coordinator, navigateBack } = useData();
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+      {/* Semantic Breadcrumbs */}
+      <Breadcrumbs items={[{ label: 'Centre Leadership & Coordinator' }]} />
+
       {/* Back Button */}
       <button
         onClick={navigateBack}
@@ -35,7 +39,11 @@ export const CoordinatorView: React.FC = () => {
           {coordinator.photoUrl ? (
             <img
               src={coordinator.photoUrl}
-              alt={coordinator.name}
+              alt={`${coordinator.name} - Centre Incharge and Coordinator, Multidisciplinary Research Centre (MDRC), Nagaland University`}
+              width="208"
+              height="240"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />

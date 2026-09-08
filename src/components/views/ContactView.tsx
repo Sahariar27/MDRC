@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext';
 import { initialSiteConfig } from '../../data/initialData';
 import { ContactEntry, EmailEntry } from '../../types';
 import { ArrowLeft, Phone, Mail, MapPin, User, Copy, Check, ShieldCheck } from 'lucide-react';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 interface ContactViewProps {
   mode?: 'contact' | 'location' | 'important-contacts';
@@ -41,6 +42,9 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
   if (mode === 'location') {
     return (
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+        {/* Semantic Breadcrumbs */}
+        <Breadcrumbs items={[{ label: 'Campus Location & Map' }]} />
+
         {/* Back Button */}
         <button
           onClick={navigateBack}
@@ -171,6 +175,9 @@ export const ContactView: React.FC<ContactViewProps> = ({ mode = 'contact' }) =>
   // 3. MAIN "CONTACT MDRC" VIEW
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+      {/* Semantic Breadcrumbs */}
+      <Breadcrumbs items={[{ label: mode === 'important-contacts' ? 'Important Contacts' : 'Contact MDRC' }]} />
+
       {/* Back Button */}
       <button
         onClick={navigateBack}

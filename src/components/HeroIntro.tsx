@@ -22,9 +22,10 @@ export const HeroIntro: React.FC = () => {
           <span>Central Academic & Research Entity</span>
         </div>
 
-        {/* Large Prominent Display */}
+        {/* Large Prominent Display - Main SEO H1 */}
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-3">
-          {siteConfig.centreName}
+          <span className="sr-only">Multidisciplinary Research Centre (MDRC), Nagaland University</span>
+          <span aria-hidden="true">{siteConfig.centreName}</span>
         </h1>
 
         <h2 className="text-base sm:text-xl lg:text-2xl font-semibold tracking-wide text-slate-300 uppercase mb-2 text-balance">
@@ -33,7 +34,7 @@ export const HeroIntro: React.FC = () => {
 
         <div className="flex items-center justify-center sm:justify-start gap-2 text-blue-400 text-xs sm:text-sm font-semibold tracking-wider uppercase">
           <span>—</span>
-          <h3>{siteConfig.universityName}</h3>
+          <h3 className="font-semibold">{siteConfig.universityName}</h3>
           <span>—</span>
         </div>
       </motion.section>

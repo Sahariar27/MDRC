@@ -14,12 +14,16 @@ import {
   Mail,
   Phone
 } from 'lucide-react';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 export const AboutMDRCView: React.FC = () => {
   const { siteConfig, navigateBack, setActiveView } = useData();
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+      {/* Semantic Breadcrumbs */}
+      <Breadcrumbs items={[{ label: 'About MDRC' }]} />
+
       {/* Back Button */}
       <button
         onClick={navigateBack}
@@ -37,7 +41,7 @@ export const AboutMDRCView: React.FC = () => {
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-          About MDRC
+          About MDRC — Multidisciplinary Research Centre
         </h1>
 
         <div className="flex flex-wrap items-center gap-2 text-slate-300 text-xs sm:text-sm font-medium">

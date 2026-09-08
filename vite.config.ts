@@ -1,14 +1,33 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import {defineConfig, Plugin} from 'vite';
 
-function adminRewritesPlugin(): Plugin {
+function seoAndRoutingPlugin(): Plugin {
   return {
-    name: 'admin-rewrites-plugin',
+    name: 'seo-and-routing-plugin',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
+      server.middlewares.use((req, res, next) => {
         const url = req.url ? req.url.split('?')[0] : '';
+        if (url === '/robots.txt') {
+          const robotsPath = path.resolve(__dirname, 'public/robots.txt');
+          if (fs.existsSync(robotsPath)) {
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            res.end(fs.readFileSync(robotsPath));
+            return;
+          }
+        }
+        if (url === '/sitemap.xml') {
+          const sitemapPath = path.resolve(__dirname, 'public/sitemap.xml');
+          if (fs.existsSync(sitemapPath)) {
+            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            res.end(fs.readFileSync(sitemapPath));
+            return;
+          }
+        }
         if (url === '/admin' || url === '/admin/' || url.startsWith('/admin')) {
           req.url = '/';
         }
@@ -20,7 +39,7 @@ function adminRewritesPlugin(): Plugin {
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), adminRewritesPlugin()],
+    plugins: [react(), tailwindcss(), seoAndRoutingPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

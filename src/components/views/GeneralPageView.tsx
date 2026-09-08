@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext';
 import { ActiveView } from '../../types';
 import { ArrowLeft, Info, ExternalLink, Download, FileText } from 'lucide-react';
 import { FormsSection } from './FormsSection';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 interface GeneralPageViewProps {
   viewType?: 'research' | 'admissions' | 'downloads' | 'gallery' | 'contact' | 'academics' | 'facilities' | string;
@@ -174,6 +175,9 @@ export const GeneralPageView: React.FC<GeneralPageViewProps> = ({ viewType, view
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+      {/* Search-engine-friendly Breadcrumbs */}
+      <Breadcrumbs items={[{ label: current.title }]} />
+
       {/* Back Button */}
       <button
         onClick={navigateBack}
