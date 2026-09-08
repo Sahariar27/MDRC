@@ -32,7 +32,7 @@ export const StudentsView: React.FC<StudentsViewProps> = ({ mode }) => {
 
   const visibility = checkViewVisibility(activeView);
   if (visibility.isHidden && !isAdminLoggedIn) {
-    return <PageUnavailableView categoryTitle={visibility.categoryTitle} itemLabel={visibility.itemLabel} />;
+    return <PageUnavailableView />;
   }
 
   // Determine whether this is explicitly the student directory or the student representatives view

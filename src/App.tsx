@@ -81,10 +81,7 @@ const AppContent: React.FC = () => {
       <main className="flex-1">
         {/* Hidden Route Guard: Block public access if route is hidden in Navigation & Categories */}
         {isHiddenRoute && !isAdminLoggedIn ? (
-          <PageUnavailableView 
-            categoryTitle={visibility.categoryTitle} 
-            itemLabel={visibility.itemLabel} 
-          />
+          <PageUnavailableView />
         ) : (
           <>
             {/* Admin Preview Banner: Shown when a logged-in admin views a hidden route */}
