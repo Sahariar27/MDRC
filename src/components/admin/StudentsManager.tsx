@@ -640,247 +640,263 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
 
       {/* --- MODAL: Add / Edit Representative --- */}
       {isRepModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden animate-in fade-in"
+          onClick={() => setIsRepModalOpen(false)}
+        >
+          <div 
+            className="w-full max-w-xl max-h-[90vh] bg-slate-900 border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/95 backdrop-blur-sm flex-shrink-0">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Award className="w-4 h-4 text-indigo-400" />
                 <span>{editingRep ? 'Modify Student Representative' : 'Add Student Representative'}</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsRepModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Cancel and close"
               >
                 <X className="w-4 h-4" />
+                <span className="hidden sm:inline">Close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSaveRep} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Bendangsenla Jamir"
-                    value={repName}
-                    onChange={(e) => setRepName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Role / Designation *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. General Secretary, Batch Representative"
-                    value={repRole}
-                    onChange={(e) => setRepRole(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Department
-                  </label>
-                  <select
-                    value={repDepartment}
-                    onChange={(e) => setRepDepartment(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  >
-                    {DEPARTMENTS.filter(d => d !== 'All Departments').map(d => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Batch / Session
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 2024 - 2028"
-                    value={repBatch}
-                    onChange={(e) => setRepBatch(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="student@nagalanduniversity.ac.in"
-                    value={repEmail}
-                    onChange={(e) => setRepEmail(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Contact Phone
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="+91 98765 43210"
-                    value={repPhone}
-                    onChange={(e) => setRepPhone(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
-                  Status
-                </label>
-                <div className="flex items-center gap-4">
-                  <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            {/* Scrollable Form Body */}
+            <form onSubmit={handleSaveRep} className="flex flex-col flex-1 overflow-hidden">
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 scrollbar-thin">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Full Name *
+                    </label>
                     <input
-                      type="radio"
-                      name="repStatus"
-                      value="active"
-                      checked={repStatus === 'active'}
-                      onChange={() => setRepStatus('active')}
-                      className="text-indigo-600 focus:ring-0"
+                      type="text"
+                      required
+                      placeholder="e.g. Bendangsenla Jamir"
+                      value={repName}
+                      onChange={(e) => setRepName(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
                     />
-                    <span>Active Member</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="repStatus"
-                      value="former"
-                      checked={repStatus === 'former'}
-                      onChange={() => setRepStatus('former')}
-                      className="text-indigo-600 focus:ring-0"
-                    />
-                    <span>Former Representative</span>
-                  </label>
-                </div>
-              </div>
+                  </div>
 
-              {/* Representative Photograph (Optional) */}
-              <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
-                    <span>Official Photograph (Optional)</span>
-                  </label>
-                  {repPhotoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setRepPhotoUrl('')}
-                      className="text-[11px] font-bold text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Role / Designation *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. General Secretary, Batch Representative"
+                      value={repRole}
+                      onChange={(e) => setRepRole(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Department
+                    </label>
+                    <select
+                      value={repDepartment}
+                      onChange={(e) => setRepDepartment(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
                     >
-                      Remove Photo
-                    </button>
-                  )}
+                      {DEPARTMENTS.filter(d => d !== 'All Departments').map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Batch / Session
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 2024 - 2028"
+                      value={repBatch}
+                      onChange={(e) => setRepBatch(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  {repPhotoUrl ? (
-                    <div className="w-14 h-16 rounded-xl bg-slate-950 border border-white/20 overflow-hidden flex-shrink-0 relative shadow-md">
-                      <img
-                        src={repPhotoUrl}
-                        alt="Representative Preview"
-                        className="w-full h-full object-cover"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-14 h-16 rounded-xl bg-black/40 border border-dashed border-white/20 flex flex-col items-center justify-center text-slate-500 flex-shrink-0">
-                      <ImageIcon className="w-4 h-4 text-slate-600 mb-1" />
-                      <span className="text-[9px]">No photo</span>
-                    </div>
-                  )}
-
-                  <div className="flex-1 space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Email Address
+                    </label>
                     <input
-                      type="url"
-                      placeholder="Paste image URL (https://...)"
-                      value={repPhotoUrl}
-                      onChange={(e) => setRepPhotoUrl(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                      type="email"
+                      placeholder="student@nagalanduniversity.ac.in"
+                      value={repEmail}
+                      onChange={(e) => setRepEmail(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
                     />
+                  </div>
 
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] text-slate-300 hover:text-white cursor-pointer transition-colors">
-                      <Upload className="w-3 h-3 text-blue-400" />
-                      <span>Upload local image file</span>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Contact Phone
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="+91 98765 43210"
+                      value={repPhone}
+                      onChange={(e) => setRepPhone(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-300 block mb-1">
+                    Status
+                  </label>
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                       <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePhotoFileUpload}
-                        className="hidden"
+                        type="radio"
+                        name="repStatus"
+                        value="active"
+                        checked={repStatus === 'active'}
+                        onChange={() => setRepStatus('active')}
+                        className="text-indigo-600 focus:ring-0 cursor-pointer"
                       />
+                      <span>Active Member</span>
+                    </label>
+                    <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="repStatus"
+                        value="former"
+                        checked={repStatus === 'former'}
+                        onChange={() => setRepStatus('former')}
+                        className="text-indigo-600 focus:ring-0 cursor-pointer"
+                      />
+                      <span>Former Representative</span>
                     </label>
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-400">
-                  {repPhotoUrl
-                    ? 'Photo is set and will display in the card on the main page.'
-                    : 'No photo set. The main page will automatically adjust and display NO photo or blank spaces.'}
-                </p>
-              </div>
 
-              {/* Official Statement / Message (Optional) */}
-              <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Official Message / Statement (Optional)</span>
-                  </label>
-                  {repMessage && (
-                    <button
-                      type="button"
-                      onClick={() => setRepMessage('')}
-                      className="text-[11px] font-bold text-rose-400 hover:text-rose-300 underline cursor-pointer"
-                    >
-                      Clear Message
-                    </button>
-                  )}
+                {/* Representative Photograph (Optional) */}
+                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Official Photograph (Optional)</span>
+                    </label>
+                    {repPhotoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setRepPhotoUrl('')}
+                        className="text-[11px] font-bold text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {repPhotoUrl ? (
+                      <div className="w-14 h-16 rounded-xl bg-slate-950 border border-white/20 overflow-hidden flex-shrink-0 relative shadow-md">
+                        <img
+                          src={repPhotoUrl}
+                          alt="Representative Preview"
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-14 h-16 rounded-xl bg-black/40 border border-dashed border-white/20 flex flex-col items-center justify-center text-slate-500 flex-shrink-0">
+                        <ImageIcon className="w-4 h-4 text-slate-600 mb-1" />
+                        <span className="text-[9px]">No photo</span>
+                      </div>
+                    )}
+
+                    <div className="flex-1 space-y-2">
+                      <input
+                        type="url"
+                        placeholder="Paste image URL (https://...)"
+                        value={repPhotoUrl}
+                        onChange={(e) => setRepPhotoUrl(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                      />
+
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] text-slate-300 hover:text-white cursor-pointer transition-colors">
+                        <Upload className="w-3 h-3 text-blue-400" />
+                        <span>Upload local image file</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handlePhotoFileUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-slate-400">
+                    {repPhotoUrl
+                      ? 'Photo is set and will display in the card on the main page.'
+                      : 'No photo set. The main page will automatically adjust and display NO photo or blank spaces.'}
+                  </p>
                 </div>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. Committed to academic collaboration, student rights, and research innovation..."
-                  value={repMessage}
-                  onChange={(e) => setRepMessage(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
-                />
-                <p className="text-[10px] text-slate-400">
-                  {repMessage.trim()
-                    ? 'Message will be displayed in an italic statement box like Centre Incharge.'
-                    : 'No message set. The main page will render NO quote box or blank space.'}
-                </p>
+
+                {/* Official Statement / Message (Optional) */}
+                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                      <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Official Message / Statement (Optional)</span>
+                    </label>
+                    {repMessage && (
+                      <button
+                        type="button"
+                        onClick={() => setRepMessage('')}
+                        className="text-[11px] font-bold text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                      >
+                        Clear Message
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    rows={2}
+                    placeholder="e.g. Committed to academic collaboration, student rights, and research innovation..."
+                    value={repMessage}
+                    onChange={(e) => setRepMessage(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
+                  />
+                  <p className="text-[10px] text-slate-400">
+                    {repMessage.trim()
+                      ? 'Message will be displayed in an italic statement box like Centre Incharge.'
+                      : 'No message set. The main page will render NO quote box or blank space.'}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+              {/* Sticky Action Footer */}
+              <div className="flex items-center justify-between px-6 py-4 border-t border-white/10 bg-slate-950/90 backdrop-blur-sm flex-shrink-0 gap-3">
                 <button
                   type="button"
                   onClick={() => setIsRepModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold"
+                  className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  Cancel
+                  <X className="w-4 h-4 text-slate-400" />
+                  <span>Cancel &amp; Go Back</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  {editingRep ? 'Save Changes' : 'Add Representative'}
+                  <Check className="w-4 h-4" />
+                  <span>{editingRep ? 'Save Changes' : 'Confirm & Add Representative'}</span>
                 </button>
               </div>
             </form>
@@ -890,168 +906,184 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
 
       {/* --- MODAL: Add / Edit Student Info --- */}
       {isInfoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden animate-in fade-in"
+          onClick={() => setIsInfoModalOpen(false)}
+        >
+          <div 
+            className="w-full max-w-xl max-h-[90vh] bg-slate-900 border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/95 backdrop-blur-sm flex-shrink-0">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-indigo-400" />
                 <span>{editingInfo ? 'Modify Student Record' : 'Add Student to Directory'}</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsInfoModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Cancel and close"
               >
                 <X className="w-4 h-4" />
+                <span className="hidden sm:inline">Close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSaveInfo} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Student Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Tsungrosenla Longkumer"
-                    value={infoName}
-                    onChange={(e) => setInfoName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
+            {/* Scrollable Form Body */}
+            <form onSubmit={handleSaveInfo} className="flex flex-col flex-1 overflow-hidden">
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 scrollbar-thin">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Student Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Tsungrosenla Longkumer"
+                      value={infoName}
+                      onChange={(e) => setInfoName(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Roll Number / ID *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. NU/MDRC/2024/001"
+                      value={infoRollNumber}
+                      onChange={(e) => setInfoRollNumber(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white font-mono uppercase focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Department
+                    </label>
+                    <select
+                      value={infoDepartment}
+                      onChange={(e) => setInfoDepartment(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    >
+                      {DEPARTMENTS.filter(d => d !== 'All Departments').map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Programme
+                    </label>
+                    <select
+                      value={infoProgramme}
+                      onChange={(e) => setInfoProgramme(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    >
+                      {PROGRAMMES.filter(p => p !== 'All Programmes').map(p => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Semester / Year
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Semester II, Year 1"
+                      value={infoSemester}
+                      onChange={(e) => setInfoSemester(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Enrollment Status
+                    </label>
+                    <select
+                      value={infoStatus}
+                      onChange={(e) => setInfoStatus(e.target.value as any)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    >
+                      <option value="Enrolled">Enrolled (Active)</option>
+                      <option value="Graduated">Graduated</option>
+                      <option value="On Leave">On Leave</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="student@nagalanduniversity.ac.in"
+                      value={infoEmail}
+                      onChange={(e) => setInfoEmail(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      Phone
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="+91 98765 00000"
+                      value={infoPhone}
+                      onChange={(e) => setInfoPhone(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
                 </div>
 
                 <div>
                   <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Roll Number / ID *
+                    Academic Notes / Remarks (Optional)
                   </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. NU/MDRC/2024/001"
-                    value={infoRollNumber}
-                    onChange={(e) => setInfoRollNumber(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white font-mono uppercase focus:outline-none focus:border-indigo-500"
+                  <textarea
+                    rows={2}
+                    placeholder="e.g. Merit scholar, research focus area..."
+                    value={infoNotes}
+                    onChange={(e) => setInfoNotes(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Department
-                  </label>
-                  <select
-                    value={infoDepartment}
-                    onChange={(e) => setInfoDepartment(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  >
-                    {DEPARTMENTS.filter(d => d !== 'All Departments').map(d => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Programme
-                  </label>
-                  <select
-                    value={infoProgramme}
-                    onChange={(e) => setInfoProgramme(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  >
-                    {PROGRAMMES.filter(p => p !== 'All Programmes').map(p => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Semester / Year
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Semester II, Year 1"
-                    value={infoSemester}
-                    onChange={(e) => setInfoSemester(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Enrollment Status
-                  </label>
-                  <select
-                    value={infoStatus}
-                    onChange={(e) => setInfoStatus(e.target.value as any)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  >
-                    <option value="Enrolled">Enrolled (Active)</option>
-                    <option value="Graduated">Graduated</option>
-                    <option value="On Leave">On Leave</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="student@nagalanduniversity.ac.in"
-                    value={infoEmail}
-                    onChange={(e) => setInfoEmail(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Phone
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="+91 98765 00000"
-                    value={infoPhone}
-                    onChange={(e) => setInfoPhone(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
-                  Academic Notes / Remarks (Optional)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. Merit scholar, research focus area..."
-                  value={infoNotes}
-                  onChange={(e) => setInfoNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+              {/* Sticky Action Footer */}
+              <div className="flex items-center justify-between px-6 py-4 border-t border-white/10 bg-slate-950/90 backdrop-blur-sm flex-shrink-0 gap-3">
                 <button
                   type="button"
                   onClick={() => setIsInfoModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold"
+                  className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  Cancel
+                  <X className="w-4 h-4 text-slate-400" />
+                  <span>Cancel &amp; Go Back</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  {editingInfo ? 'Save Changes' : 'Add Student'}
+                  <Check className="w-4 h-4" />
+                  <span>{editingInfo ? 'Save Changes' : 'Confirm & Add Student'}</span>
                 </button>
               </div>
             </form>

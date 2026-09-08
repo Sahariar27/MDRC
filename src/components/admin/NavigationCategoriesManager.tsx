@@ -715,101 +715,117 @@ export const NavigationCategoriesManager: React.FC<NavigationCategoriesManagerPr
         )}
       </div>
 
-      {/* --- MODAL: Add / Edit Main Category --- */}
+      {/* --- MODAL: Add / Edit Category --- */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden animate-in fade-in"
+          onClick={() => setIsCategoryModalOpen(false)}
+        >
+          <div 
+            className="w-full max-w-xl max-h-[90vh] bg-slate-900 border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/95 backdrop-blur-sm flex-shrink-0">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-blue-400" />
                 <span>{editingCategory ? 'Modify Main Category' : 'Add New Main Category'}</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Cancel and close"
               >
                 <X className="w-4 h-4" />
+                <span className="hidden sm:inline">Close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSaveCategory} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                  Category Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. STUDENTS, ACADEMICS, RESEARCH"
-                  value={categoryTitle}
-                  onChange={(e) => setCategoryTitle(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 uppercase tracking-wider"
-                />
-                <span className="text-[11px] text-slate-500 mt-1 block">
-                  Titles will be formatted in uppercase in the main navigation menu.
-                </span>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                  Menu Icon
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 rounded-xl bg-black/30 border border-white/10">
-                  {AVAILABLE_ICONS.map((iconItem) => {
-                    const IconComp = iconItem.icon;
-                    const isSelected = categoryIconName === iconItem.name;
-                    return (
-                      <button
-                        key={iconItem.name}
-                        type="button"
-                        onClick={() => setCategoryIconName(iconItem.name)}
-                        className={`p-2 rounded-lg text-left text-xs flex items-center gap-2 border transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-blue-600/30 border-blue-500 text-white'
-                            : 'bg-white/[0.02] border-white/5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-200'
-                        }`}
-                      >
-                        <IconComp className="w-4 h-4 flex-shrink-0 text-blue-400" />
-                        <span className="truncate">{iconItem.label.split(' ')[0]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-between">
+            {/* Scrollable Form Body */}
+            <form onSubmit={handleSaveCategory} className="flex flex-col flex-1 overflow-hidden">
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 scrollbar-thin">
                 <div>
-                  <span className="text-xs font-semibold text-white block">
-                    Keep Hidden from Main Website
-                  </span>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">
-                    If checked, this category and its subcategories will not appear in the public navigation.
+                  <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                    Category Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. STUDENTS, ACADEMICS, RESEARCH"
+                    value={categoryTitle}
+                    onChange={(e) => setCategoryTitle(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 uppercase tracking-wider"
+                  />
+                  <span className="text-[11px] text-slate-500 mt-1 block">
+                    Titles will be formatted in uppercase in the main navigation menu.
                   </span>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer ml-3">
-                  <input
-                    type="checkbox"
-                    checked={categoryIsHidden}
-                    onChange={(e) => setCategoryIsHidden(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
-                </label>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                    Menu Icon
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 rounded-xl bg-black/30 border border-white/10">
+                    {AVAILABLE_ICONS.map((iconItem) => {
+                      const IconComp = iconItem.icon;
+                      const isSelected = categoryIconName === iconItem.name;
+                      return (
+                        <button
+                          key={iconItem.name}
+                          type="button"
+                          onClick={() => setCategoryIconName(iconItem.name)}
+                          className={`p-2 rounded-lg text-left text-xs flex items-center gap-2 border transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-blue-600/30 border-blue-500 text-white'
+                              : 'bg-white/[0.02] border-white/5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-200'
+                          }`}
+                        >
+                          <IconComp className="w-4 h-4 flex-shrink-0 text-blue-400" />
+                          <span className="truncate">{iconItem.label.split(' ')[0]}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-semibold text-white block">
+                      Keep Hidden from Main Website
+                    </span>
+                    <span className="text-[11px] text-slate-400 block mt-0.5">
+                      If checked, this category and its subcategories will not appear in the public navigation.
+                    </span>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer ml-3">
+                    <input
+                      type="checkbox"
+                      checked={categoryIsHidden}
+                      onChange={(e) => setCategoryIsHidden(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+                  </label>
+                </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-between px-6 py-4 border-t border-white/10 bg-slate-950/90 backdrop-blur-sm flex-shrink-0 gap-3">
                 <button
                   type="button"
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold"
+                  className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  Cancel
+                  <X className="w-4 h-4 text-slate-400" />
+                  <span>Cancel &amp; Go Back</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  {editingCategory ? 'Save Changes' : 'Create Category'}
+                  <Check className="w-4 h-4" />
+                  <span>{editingCategory ? 'Save Changes' : 'Confirm & Create Category'}</span>
                 </button>
               </div>
             </form>
@@ -819,147 +835,163 @@ export const NavigationCategoriesManager: React.FC<NavigationCategoriesManagerPr
 
       {/* --- MODAL: Add / Edit Subcategory --- */}
       {isSubItemModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden animate-in fade-in"
+          onClick={() => setIsSubItemModalOpen(false)}
+        >
+          <div 
+            className="w-full max-w-xl max-h-[90vh] bg-slate-900 border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/95 backdrop-blur-sm flex-shrink-0">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <FolderPlus className="w-4 h-4 text-blue-400" />
                 <span>{editingSubItem ? 'Modify Subcategory' : 'Add New Subcategory'}</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsSubItemModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Cancel and close"
               >
                 <X className="w-4 h-4" />
+                <span className="hidden sm:inline">Close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSaveSubItem} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                  Subcategory Label *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Student Representative, Student Info, Fee Matrix"
-                  value={subItemLabel}
-                  onChange={(e) => setSubItemLabel(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                  Destination Action
-                </label>
-                <div className="grid grid-cols-2 gap-2 mb-3">
-                  <button
-                    type="button"
-                    onClick={() => setSubItemDestinationType('view')}
-                    className={`p-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                      subItemDestinationType === 'view'
-                        ? 'bg-blue-600/30 border-blue-500 text-white'
-                        : 'bg-white/[0.02] border-white/5 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Internal Page / View
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSubItemDestinationType('external')}
-                    className={`p-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                      subItemDestinationType === 'external'
-                        ? 'bg-blue-600/30 border-blue-500 text-white'
-                        : 'bg-white/[0.02] border-white/5 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    External Web URL
-                  </button>
+            {/* Scrollable Form Body */}
+            <form onSubmit={handleSaveSubItem} className="flex flex-col flex-1 overflow-hidden">
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 scrollbar-thin">
+                <div>
+                  <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                    Subcategory Label *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Student Representative, Student Info, Fee Matrix"
+                    value={subItemLabel}
+                    onChange={(e) => setSubItemLabel(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  />
                 </div>
 
-                {subItemDestinationType === 'view' ? (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-xs text-slate-400 block mb-1">
-                        Select Target View:
-                      </label>
-                      <select
-                        value={subItemView}
-                        onChange={(e) => setSubItemView(e.target.value as ActiveView)}
-                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
-                      >
-                        {PRESET_VIEWS.map(v => (
-                          <option key={v.value} value={v.value}>
-                            {v.label} ({v.value})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                    Destination Action
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => setSubItemDestinationType('view')}
+                      className={`p-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        subItemDestinationType === 'view'
+                          ? 'bg-blue-600/30 border-blue-500 text-white'
+                          : 'bg-white/[0.02] border-white/5 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Internal Page / View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSubItemDestinationType('external')}
+                      className={`p-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        subItemDestinationType === 'external'
+                          ? 'bg-blue-600/30 border-blue-500 text-white'
+                          : 'bg-white/[0.02] border-white/5 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      External Web URL
+                    </button>
+                  </div>
 
+                  {subItemDestinationType === 'view' ? (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs text-slate-400 block mb-1">
+                          Select Target View:
+                        </label>
+                        <select
+                          value={subItemView}
+                          onChange={(e) => setSubItemView(e.target.value as ActiveView)}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500"
+                        >
+                          {PRESET_VIEWS.map(v => (
+                            <option key={v.value} value={v.value}>
+                              {v.label} ({v.value})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-slate-400 block mb-1">
+                          Optional View Tab / Anchor:
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. representative, info, Botany, Chemistry, bsc-honours"
+                          value={subItemTab}
+                          onChange={(e) => setSubItemTab(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                        />
+                      </div>
+                    </div>
+                  ) : (
                     <div>
                       <label className="text-xs text-slate-400 block mb-1">
-                        Optional View Tab / Anchor:
+                        Full External URL:
                       </label>
                       <input
-                        type="text"
-                        placeholder="e.g. representative, info, Botany, Chemistry, bsc-honours"
-                        value={subItemTab}
-                        onChange={(e) => setSubItemTab(e.target.value)}
+                        type="url"
+                        required
+                        placeholder="https://nagalanduniversity.ac.in/..."
+                        value={subItemExternalUrl}
+                        onChange={(e) => setSubItemExternalUrl(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                       />
                     </div>
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-xs text-slate-400 block mb-1">
-                      Full External URL:
-                    </label>
-                    <input
-                      type="url"
-                      required
-                      placeholder="https://nagalanduniversity.ac.in/..."
-                      value={subItemExternalUrl}
-                      onChange={(e) => setSubItemExternalUrl(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-white block">
-                    Hide this Subcategory
-                  </span>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">
-                    Subcategory will remain editable in admin but hidden from public menu.
-                  </span>
+                  )}
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer ml-3">
-                  <input
-                    type="checkbox"
-                    checked={subItemIsHidden}
-                    onChange={(e) => setSubItemIsHidden(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
-                </label>
+
+                <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-semibold text-white block">
+                      Hide this Subcategory
+                    </span>
+                    <span className="text-[11px] text-slate-400 block mt-0.5">
+                      Subcategory will remain editable in admin but hidden from public menu.
+                    </span>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer ml-3">
+                    <input
+                      type="checkbox"
+                      checked={subItemIsHidden}
+                      onChange={(e) => setSubItemIsHidden(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+                  </label>
+                </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-between px-6 py-4 border-t border-white/10 bg-slate-950/90 backdrop-blur-sm flex-shrink-0 gap-3">
                 <button
                   type="button"
                   onClick={() => setIsSubItemModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold"
+                  className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  Cancel
+                  <X className="w-4 h-4 text-slate-400" />
+                  <span>Cancel &amp; Go Back</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  {editingSubItem ? 'Save Changes' : 'Add Subcategory'}
+                  <Check className="w-4 h-4" />
+                  <span>{editingSubItem ? 'Save Changes' : 'Confirm & Add Subcategory'}</span>
                 </button>
               </div>
             </form>
