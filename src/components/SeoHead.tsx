@@ -16,9 +16,9 @@ const BASE_URL = 'https://mdrc.in';
 const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
   home: {
     title: 'MDRC | Multidisciplinary Research Centre, Nagaland University',
-    description: 'Official website of the Multidisciplinary Research Centre (MDRC), Nagaland University, Lumami. Explore research, faculty, departments, academic resources, programmes, notices and activities.',
+    description: 'Official website of MDRC (Multidisciplinary Research Centre), Nagaland University (NU MDRC / MDRC NU), Lumami. Explore multidisciplinary research, academic facilities, departments, faculty, notices, and programmes.',
     path: '/',
-    h1: 'Multidisciplinary Research Centre (MDRC), Nagaland University',
+    h1: 'Multidisciplinary Research Centre (MDRC), Nagaland University (MDRC NU)',
     breadcrumbName: 'Home'
   },
   about: {
@@ -272,8 +272,13 @@ export const SeoHead: React.FC = () => {
       meta.setAttribute('content', content);
     };
 
-    // 2. Meta description
+    // 2. Meta description & keywords
     setMetaTag('name', 'description', metaDescription);
+    setMetaTag(
+      'name',
+      'keywords',
+      'mdrc, MDRC, mdrc nu, nu mdrc, mdrc nagaland university, MDRC Nagaland University, NU MDRC, MDRC NU, Multidisciplinary Research Centre, Multidisciplinary Research Centre Nagaland University, Nagaland University MDRC, MDRC Lumami, Nagaland University Lumami, MDRC official portal'
+    );
 
     // 3. Meta robots: Noindex for admin, index & follow for public pages
     if (currentConfig.isNoIndex) {
@@ -296,7 +301,7 @@ export const SeoHead: React.FC = () => {
     setMetaTag('property', 'og:description', metaDescription);
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:type', ogType);
-    setMetaTag('property', 'og:site_name', 'Multidisciplinary Research Centre (MDRC), Nagaland University');
+    setMetaTag('property', 'og:site_name', 'MDRC | Multidisciplinary Research Centre, Nagaland University (MDRC NU)');
     setMetaTag('property', 'og:image', `${BASE_URL}/assets/img/mdrc-logo.png`);
 
     // 6. Twitter Card Meta Tags

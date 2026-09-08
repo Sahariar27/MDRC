@@ -37,13 +37,13 @@ export const Footer: React.FC = () => {
               <div>
                 <h3 className="text-white font-bold text-base tracking-tight">MDRC</h3>
                 <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wider">
-                  Multi-Disciplinary Research Centre
+                  Multidisciplinary Research Centre (MDRC NU)
                 </p>
               </div>
             </div>
 
             <p className="text-slate-300 text-xs font-semibold tracking-wide">
-              {siteConfig.universityName}
+              {siteConfig.universityName} (NU MDRC)
             </p>
 
             <p className="text-slate-400 text-xs leading-relaxed max-w-md">
@@ -207,7 +207,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Baseline: Legal & Standards */}
         <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-y-2 sm:gap-x-6 w-full sm:w-auto text-center sm:text-left">
-            <span>© {new Date().getFullYear()} MDRC, Nagaland University. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} MDRC, Nagaland University (MDRC NU). All rights reserved.</span>
             <span className="hidden sm:inline text-slate-700" aria-hidden="true">|</span>
             <button 
               id="footer-btn-privacy-policy"

@@ -19,12 +19,12 @@ export const HeroIntro: React.FC = () => {
         {/* Subtle Institutional Tag */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-semibold tracking-wider uppercase mb-4">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Central Academic & Research Entity</span>
+          <span>MDRC NU • Central Academic & Research Entity</span>
         </div>
 
         {/* Large Prominent Display - Main SEO H1 */}
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-3">
-          <span className="sr-only">Multidisciplinary Research Centre (MDRC), Nagaland University</span>
+          <span className="sr-only">MDRC | Multidisciplinary Research Centre, Nagaland University (NU MDRC / MDRC NU)</span>
           <span aria-hidden="true">{siteConfig.centreName}</span>
         </h1>
 

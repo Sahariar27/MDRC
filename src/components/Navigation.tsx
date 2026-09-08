@@ -185,13 +185,13 @@ export const Navigation: React.FC = () => {
             id="brand-logo-btn"
             onClick={handleBrandClick}
             className="flex items-center space-x-3 text-left group focus:outline-none rounded-xl p-1.5 transition-all duration-200 cursor-pointer hover:bg-white/[0.04]"
-            title={activeView !== 'home' ? 'Return to homepage' : 'MDRC — Nagaland University'}
-            aria-label="MDRC Nagaland University Home"
+            title={activeView !== 'home' ? 'Return to homepage' : 'MDRC — Nagaland University (MDRC NU)'}
+            aria-label="MDRC Nagaland University (MDRC NU / NU MDRC) Home"
           >
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 shadow-md ring-1 ring-white/20 group-hover:ring-blue-400 transition-all flex-shrink-0 overflow-hidden flex items-center justify-center">
               <img
                 src="/assets/img/mdrc-logo.png"
-                alt="Multidisciplinary Research Centre (MDRC), Nagaland University Logo"
+                alt="MDRC - Multidisciplinary Research Centre, Nagaland University (MDRC NU) Logo"
                 width="48"
                 height="48"
                 className="w-full h-full object-contain rounded-full"
