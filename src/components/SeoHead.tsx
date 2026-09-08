@@ -15,217 +15,217 @@ const BASE_URL = 'https://mdrc.in';
 
 const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
   home: {
-    title: 'MDRC: NU',
+    title: 'MDRC | NAGALAND UNIVERSITY',
     description: 'Official website of MDRC (Multidisciplinary Research Centre), Nagaland University (NU MDRC / MDRC NU), Lumami. Explore multidisciplinary research, academic facilities, departments, faculty, notices, and programmes.',
     path: '/',
     h1: 'Multidisciplinary Research Centre (MDRC), Nagaland University (MDRC NU)',
     breadcrumbName: 'Home'
   },
   about: {
-    title: 'About MDRC | MDRC: NU',
+    title: 'About MDRC | MDRC | NAGALAND UNIVERSITY',
     description: 'Learn about the Multidisciplinary Research Centre (MDRC) at Nagaland University, Lumami. Established to foster innovative cross-disciplinary research and scientific education.',
     path: '/about',
     h1: 'About MDRC — Multidisciplinary Research Centre',
     breadcrumbName: 'About'
   },
   coordinator: {
-    title: 'Centre Leadership & Coordinator | MDRC: NU',
+    title: 'Centre Leadership & Coordinator | MDRC | NAGALAND UNIVERSITY',
     description: 'Official message from the Centre Incharge / Coordinator of MDRC Nagaland University, outlining institutional vision, research goals, and academic development.',
     path: '/coordinator',
     h1: 'Centre Leadership & Co-ordinator Profile',
     breadcrumbName: 'Coordinator'
   },
   faculty: {
-    title: 'Faculty Directory | MDRC: NU',
+    title: 'Faculty Directory | MDRC | NAGALAND UNIVERSITY',
     description: 'Meet the distinguished faculty members and research mentors at MDRC, Nagaland University, guiding multidisciplinary investigations and academic programmes.',
     path: '/faculty',
     h1: 'Faculty Profiles & Academic Mentors',
     breadcrumbName: 'Faculty'
   },
   departments: {
-    title: 'Academic Departments | MDRC: NU',
+    title: 'Academic Departments | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore academic and research departments at MDRC Nagaland University, including Botany, Chemistry, Economics, English, Geography, Mathematics, Physics, and Zoology.',
     path: '/departments',
     h1: 'Academic Departments & Specialized Wings',
     breadcrumbName: 'Departments'
   },
   research: {
-    title: 'Research & Development | MDRC: NU',
+    title: 'Research & Development | MDRC | NAGALAND UNIVERSITY',
     description: 'Discover ongoing research initiatives, Central Instrumentation Facility (CIF), scientific publications, and interdisciplinary grant projects at MDRC Nagaland University.',
     path: '/research',
     h1: 'Research Initiatives & Facilities',
     breadcrumbName: 'Research'
   },
   news: {
-    title: 'News & Announcements | MDRC: NU',
+    title: 'News & Announcements | MDRC | NAGALAND UNIVERSITY',
     description: 'Stay updated with the latest news, scientific seminars, institutional events, and academic updates from MDRC, Nagaland University, Lumami.',
     path: '/news',
     h1: 'Official News, Events & Circulars',
     breadcrumbName: 'News'
   },
   notices: {
-    title: 'Official Notices & Circulars | MDRC: NU',
+    title: 'Official Notices & Circulars | MDRC | NAGALAND UNIVERSITY',
     description: 'Access official academic notifications, circulars, exam schedules, and administrative announcements from MDRC, Nagaland University.',
     path: '/notices',
     h1: 'Official Notices & Academic Circulars',
     breadcrumbName: 'Notices'
   },
   syllabus: {
-    title: 'Curriculum & Syllabus | MDRC: NU',
+    title: 'Curriculum & Syllabus | MDRC | NAGALAND UNIVERSITY',
     description: 'Download official syllabi, course structures, and NEP-aligned curriculum for undergraduate and doctoral programmes at MDRC Nagaland University.',
     path: '/syllabus',
     h1: 'Official Syllabus & Academic Regulations',
     breadcrumbName: 'Syllabus'
   },
   downloads: {
-    title: 'Official Downloads & Documents | MDRC: NU',
+    title: 'Official Downloads & Documents | MDRC | NAGALAND UNIVERSITY',
     description: 'Download official MDRC guidelines, application forms, academic ordinances, and student resources from Nagaland University.',
     path: '/downloads',
     h1: 'Official Downloads & Documents',
     breadcrumbName: 'Downloads'
   },
   forms: {
-    title: 'Forms & Application Downloads | MDRC: NU',
+    title: 'Forms & Application Downloads | MDRC | NAGALAND UNIVERSITY',
     description: 'Download admission forms, registration documents, and official applications for MDRC Nagaland University.',
     path: '/forms',
     h1: 'Forms & Application Downloads',
     breadcrumbName: 'Forms'
   },
   contact: {
-    title: 'Contact & Campus Directory | MDRC: NU',
+    title: 'Contact & Campus Directory | MDRC | NAGALAND UNIVERSITY',
     description: 'Official contact information, email addresses, phone numbers, and office locations for MDRC, Nagaland University, Headquarters: Lumami, Nagaland.',
     path: '/contact',
     h1: 'Contact & Institutional Directory',
     breadcrumbName: 'Contact'
   },
   location: {
-    title: 'Campus Location & How to Reach | MDRC: NU',
+    title: 'Campus Location & How to Reach | MDRC | NAGALAND UNIVERSITY',
     description: 'Directions, transit routes, and geographic coordinates for MDRC at Nagaland University Headquarters, Lumami, Nagaland.',
     path: '/location',
     h1: 'Campus Location & Directions',
     breadcrumbName: 'Location'
   },
   'important-contacts': {
-    title: 'Important Administrative Contacts | MDRC: NU',
+    title: 'Important Administrative Contacts | MDRC | NAGALAND UNIVERSITY',
     description: 'Emergency contacts, student representatives, administration helplines, and coordinator directory for MDRC Nagaland University.',
     path: '/important-contacts',
     h1: 'Important Institutional Contacts',
     breadcrumbName: 'Important Contacts'
   },
   facilities: {
-    title: 'Infrastructure & Central Instrumentation Facility | MDRC: NU',
+    title: 'Infrastructure & Central Instrumentation Facility | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore state-of-the-art laboratory infrastructure, Central Instrumentation Facility (CIF), computing clusters, and library at MDRC Nagaland University.',
     path: '/facilities',
     h1: 'MDRC Infrastructure & Facilities',
     breadcrumbName: 'Facilities'
   },
   academics: {
-    title: 'Academic Programmes & FYUGP | MDRC: NU',
+    title: 'Academic Programmes & FYUGP | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore the Four-Year Undergraduate Programme (FYUGP), multidisciplinary credit framework, and academic curriculum at MDRC Nagaland University.',
     path: '/academics',
     h1: 'Academic Programmes & Academic Framework',
     breadcrumbName: 'Academics'
   },
   admissions: {
-    title: 'Admissions 2026–2027 Guidelines | MDRC: NU',
+    title: 'Admissions 2026–2027 Guidelines | MDRC | NAGALAND UNIVERSITY',
     description: 'Admission guidelines, eligibility criteria, application process, and key dates for multidisciplinary programmes at Nagaland University.',
     path: '/admissions',
     h1: 'Admissions 2026–2027 Guidelines',
     breadcrumbName: 'Admissions'
   },
   'admission-guidelines': {
-    title: 'Admissions 2026–2027 Guidelines | MDRC: NU',
+    title: 'Admissions 2026–2027 Guidelines | MDRC | NAGALAND UNIVERSITY',
     description: 'Admission guidelines, eligibility criteria, application process, and key dates for multidisciplinary programmes at Nagaland University.',
     path: '/admission-guidelines',
     h1: 'Admissions 2026–2027 Guidelines',
     breadcrumbName: 'Admission Guidelines'
   },
   'seat-matrix': {
-    title: 'Seat Matrix & Programme Intake | MDRC: NU',
+    title: 'Seat Matrix & Programme Intake | MDRC | NAGALAND UNIVERSITY',
     description: 'Official seat intake, reservation quotas, and departmental distribution for admissions at MDRC Nagaland University.',
     path: '/seat-matrix',
     h1: 'Seat Matrix & Intake Framework',
     breadcrumbName: 'Seat Matrix'
   },
   'fee-structure': {
-    title: 'Fee Structure | MDRC: NU',
+    title: 'Fee Structure | MDRC | NAGALAND UNIVERSITY',
     description: 'Detailed fee schedule, tuition, laboratory fees, and payment instructions for academic programmes at MDRC Nagaland University.',
     path: '/fee-structure',
     h1: 'Official Academic Fee Structure',
     breadcrumbName: 'Fee Structure'
   },
   'how-to-apply': {
-    title: 'How to Apply for Admissions | MDRC: NU',
+    title: 'How to Apply for Admissions | MDRC | NAGALAND UNIVERSITY',
     description: 'Step-by-step application guide for prospective students applying to MDRC programmes at Nagaland University.',
     path: '/how-to-apply',
     h1: 'How to Apply for Admissions',
     breadcrumbName: 'How to Apply'
   },
   'academic-calendar': {
-    title: 'Academic Calendar 2026–2027 | MDRC: NU',
+    title: 'Academic Calendar 2026–2027 | MDRC | NAGALAND UNIVERSITY',
     description: 'Official academic calendar for MDRC Nagaland University, detailing semester dates, admission deadlines, examinations, and holidays.',
     path: '/academic-calendar',
     h1: 'Official Academic Calendar 2026–2027',
     breadcrumbName: 'Academic Calendar'
   },
   prospectus: {
-    title: 'Information Brochure & Prospectus | MDRC: NU',
+    title: 'Information Brochure & Prospectus | MDRC | NAGALAND UNIVERSITY',
     description: 'Download the official MDRC information brochure and admission prospectus for Nagaland University.',
     path: '/prospectus',
     h1: 'Information Brochure & Prospectus',
     breadcrumbName: 'Prospectus'
   },
   undergraduate: {
-    title: 'Undergraduate Programmes (FYUGP) | MDRC: NU',
+    title: 'Undergraduate Programmes (FYUGP) | MDRC | NAGALAND UNIVERSITY',
     description: 'Learn about the Four-Year Undergraduate Programme offerings and interdisciplinary major/minor tracks at MDRC Nagaland University.',
     path: '/undergraduate',
     h1: 'Four-Year Undergraduate Programme (FYUGP)',
     breadcrumbName: 'Undergraduate'
   },
   library: {
-    title: 'MDRC Central Library & E-Resources | MDRC: NU',
+    title: 'MDRC Central Library & E-Resources | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore reading rooms, national library consortia, INFLIBNET access, and academic resources available at MDRC Nagaland University.',
     path: '/library',
     h1: 'MDRC Central Library & Digital Reading Room',
     breadcrumbName: 'Library'
   },
   vision: {
-    title: 'Vision & Mission | MDRC: NU',
+    title: 'Vision & Mission | MDRC | NAGALAND UNIVERSITY',
     description: 'The institutional mission, core values, and strategic vision of the Multidisciplinary Research Centre at Nagaland University.',
     path: '/vision',
     h1: 'Institutional Vision & Mission Statement',
     breadcrumbName: 'Vision & Mission'
   },
   grievances: {
-    title: 'Student Grievance Redressal Portal | MDRC: NU',
+    title: 'Student Grievance Redressal Portal | MDRC | NAGALAND UNIVERSITY',
     description: 'Confidential grievance submission and institutional redressal mechanism for scholars and students at MDRC Nagaland University.',
     path: '/grievances',
     h1: 'Student Grievance Redressal Mechanism',
     breadcrumbName: 'Grievances'
   },
   'payment-portal': {
-    title: 'Online Fee Payment Portal | MDRC: NU',
+    title: 'Online Fee Payment Portal | MDRC | NAGALAND UNIVERSITY',
     description: 'Official SBI Collect fee payment link and banking instructions for MDRC Nagaland University students and applicants.',
     path: '/payment-portal',
     h1: 'Online Fee Payment (SBI Collect)',
     breadcrumbName: 'Payment Portal'
   },
   gallery: {
-    title: 'Campus & Research Gallery | MDRC: NU',
+    title: 'Campus & Research Gallery | MDRC | NAGALAND UNIVERSITY',
     description: 'Photographic gallery showcasing research facilities, seminars, events, and campus life at MDRC Nagaland University.',
     path: '/gallery',
     h1: 'Institutional Gallery',
     breadcrumbName: 'Gallery'
   },
   'privacy-policy': {
-    title: 'Privacy Policy & Terms | MDRC: NU',
+    title: 'Privacy Policy & Terms | MDRC | NAGALAND UNIVERSITY',
     description: 'Data privacy policy, terms of service, and user information handling for the official MDRC Nagaland University digital portal.',
     path: '/privacy-policy',
     h1: 'Privacy Policy & Institutional Terms',
     breadcrumbName: 'Privacy Policy'
   },
   admin: {
-    title: 'Administration Portal | MDRC: NU',
+    title: 'Administration Portal | MDRC | NAGALAND UNIVERSITY',
     description: 'Administrative Content Management System for MDRC Nagaland University.',
     path: '/admin',
     h1: 'MDRC Administrative Portal',
@@ -250,7 +250,7 @@ export const SeoHead: React.FC = () => {
     // If viewing an individual news or notice item
     if (selectedNewsItem && (activeView === 'news' || activeView === 'notices')) {
       const cleanSnippet = selectedNewsItem.snippet || selectedNewsItem.description || '';
-      pageTitle = `${selectedNewsItem.title} | MDRC: NU`;
+      pageTitle = `${selectedNewsItem.title} | MDRC | NAGALAND UNIVERSITY`;
       metaDescription = cleanSnippet.length > 155
         ? `${cleanSnippet.substring(0, 152).trim()}...`
         : (cleanSnippet || metaDescription);
@@ -301,7 +301,7 @@ export const SeoHead: React.FC = () => {
     setMetaTag('property', 'og:description', metaDescription);
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:type', ogType);
-    setMetaTag('property', 'og:site_name', 'MDRC: NU');
+    setMetaTag('property', 'og:site_name', 'MDRC | NAGALAND UNIVERSITY');
     setMetaTag('property', 'og:image', `${BASE_URL}/assets/img/mdrc-logo.png`);
 
     // 6. Twitter Card Meta Tags
