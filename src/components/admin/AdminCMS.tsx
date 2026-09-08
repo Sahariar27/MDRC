@@ -25,7 +25,8 @@ import {
   Lock,
   UserCheck,
   Compass,
-  ListTree
+  ListTree,
+  Globe
 } from 'lucide-react';
 
 import { NewsNoticeManager } from './NewsNoticeManager';
@@ -42,6 +43,7 @@ import { GeneralSettingsManager } from './GeneralSettingsManager';
 import { GrievancesManager } from './GrievancesManager';
 import { NavigationCategoriesManager } from './NavigationCategoriesManager';
 import { StudentsManager } from './StudentsManager';
+import { SitemapManager } from './SitemapManager';
 
 export const AdminCMS: React.FC = () => {
   const {
@@ -78,6 +80,7 @@ export const AdminCMS: React.FC = () => {
 
   type AdminTab =
     | 'news'
+    | 'sitemap'
     | 'navigation'
     | 'students'
     | 'media'
@@ -222,6 +225,7 @@ export const AdminCMS: React.FC = () => {
 
   const navItems: { id: AdminTab; label: string; icon: React.FC<{ className?: string }>; count?: number }[] = [
     { id: 'news', label: 'News & Notices', icon: FileText, count: newsItems.length },
+    { id: 'sitemap', label: 'SEO & Sitemap (lastmod)', icon: Globe },
     { id: 'navigation', label: 'Navigation & Categories', icon: Compass, count: navCategories.length },
     { id: 'students', label: 'Students (Reps & Directory)', icon: UserCheck, count: studentRepresentatives.length + studentInfoList.length },
     { id: 'media', label: 'Media Manager', icon: FolderOpen, count: mediaItems.length },
@@ -348,6 +352,10 @@ export const AdminCMS: React.FC = () => {
       <div>
         {activeTab === 'news' && (
           <NewsNoticeManager showNotification={showNotification} />
+        )}
+
+        {activeTab === 'sitemap' && (
+          <SitemapManager />
         )}
 
         {activeTab === 'navigation' && (
