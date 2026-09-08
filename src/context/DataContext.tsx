@@ -211,24 +211,32 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     'admin'
   ])).current;
 
-  // Helper to parse route from current URL hash or query parameters
+  // Helper to parse route from clean pathname, query, or legacy hash
   const parseRouteFromUrl = useCallback((): { view: ActiveView; tab?: string } => {
     if (typeof window === 'undefined') return { view: 'home' };
     try {
-      const path = window.location.pathname;
+      const pathname = window.location.pathname.replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
       const searchParams = new URLSearchParams(window.location.search);
-      const viewParam = searchParams.get('view');
+      const viewParam = searchParams.get('view')?.toLowerCase();
       const tabParam = searchParams.get('tab') || undefined;
-      const hash = window.location.hash.replace(/^#\/?/, '').trim();
+      const hash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
 
-      if (viewParam === 'admin' || path === '/admin' || path === '/admin/' || path.startsWith('/admin') || hash === 'admin') {
+      // Check admin path or query
+      if (pathname === 'admin' || pathname.startsWith('admin/') || viewParam === 'admin' || hash === 'admin') {
         return { view: 'admin' };
       }
 
+      // 1. Primary: Clean path routing (e.g. /downloads, /academics, /coordinator)
+      if (pathname && VALID_VIEWS.has(pathname as ActiveView)) {
+        return { view: pathname as ActiveView, tab: tabParam };
+      }
+
+      // 2. Backward compatibility: hash routing (e.g. #downloads, #academics)
       if (hash && VALID_VIEWS.has(hash as ActiveView)) {
         return { view: hash as ActiveView, tab: tabParam };
       }
 
+      // 3. Fallback: query parameter
       if (viewParam && VALID_VIEWS.has(viewParam as ActiveView)) {
         return { view: viewParam as ActiveView, tab: tabParam };
       }
@@ -237,6 +245,14 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     return { view: 'home' };
   }, [VALID_VIEWS]);
+
+  // Generates clean HTML5 path without hashes (e.g., /downloads, /academics, or / for home)
+  const getCleanPathForView = useCallback((view: ActiveView): string => {
+    if (view === 'home') {
+      return '/' + (window.location.search ? window.location.search : '');
+    }
+    return `/${view}` + (window.location.search ? window.location.search : '');
+  }, []);
 
   const initialRoute = parseRouteFromUrl();
   const [activeView, setActiveViewRaw] = useState<ActiveView>(initialRoute.view);
@@ -258,9 +274,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (typeof window === 'undefined') return;
 
     const current = parseRouteFromUrl();
-    const cleanUrl = current.view === 'home'
-      ? (window.location.pathname + (window.location.search ? window.location.search : ''))
-      : `#${current.view}`;
+    const cleanUrl = getCleanPathForView(current.view);
 
     try {
       window.history.replaceState(
@@ -276,9 +290,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch (err) {
       console.warn('Initial replaceState warning:', err);
     }
-  }, [parseRouteFromUrl]);
+  }, [getCleanPathForView, parseRouteFromUrl]);
 
-  // Navigate to any view while pushing into browser history stack for mobile back gesture compatibility
+  // Navigate to any view while pushing clean HTML5 path into browser history stack
   const navigateTo = useCallback((view: ActiveView, tab?: string, sourceElementId?: string) => {
     // If already on this view and tab, close menu and avoid duplicate history entries
     if (view === activeView && (!tab || tab === academicTab)) {
@@ -306,9 +320,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     historyDepthRef.current += 1;
     const nextDepth = historyDepthRef.current;
-    const targetUrl = view === 'home'
-      ? (window.location.pathname + (window.location.search || ''))
-      : `#${view}`;
+    const targetUrl = getCleanPathForView(view);
 
     try {
       window.history.pushState(
@@ -334,7 +346,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     setActiveViewRaw(view);
     setIsMenuOpen(false);
-  }, [activeView, academicTab]);
+  }, [activeView, academicTab, getCleanPathForView]);
 
   // Navigate back to previous view using browser history or safe home fallback
   const navigateBack = useCallback(() => {
@@ -352,13 +364,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       window.history.pushState(
         { view: 'home', depth: 1, mdrc: true },
         '',
-        window.location.pathname + (window.location.search || '')
+        getCleanPathForView('home')
       );
     } catch (err) {
       console.warn('History pushState fallback warning:', err);
     }
     setActiveViewRaw('home');
-  }, []);
+  }, [getCleanPathForView]);
 
   // Standard setActiveView wrapper: delegates to navigateBack for home, or navigateTo for other views
   const setActiveView = useCallback((view: ActiveView) => {
