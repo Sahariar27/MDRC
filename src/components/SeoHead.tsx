@@ -231,6 +231,20 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     h1: 'Students Portal & Directory',
     breadcrumbName: 'Students'
   },
+  'student-representative': {
+    title: 'Student Representatives | MDRC | NAGALAND UNIVERSITY',
+    description: 'Official student leadership, batch coordinators, and academic cohort representatives at Multidisciplinary Research Centre (MDRC), Nagaland University.',
+    path: '/student-representative',
+    h1: 'Student Representatives & Council Leadership',
+    breadcrumbName: 'Student Representatives'
+  },
+  'student-info': {
+    title: 'Student Info Directory | MDRC | NAGALAND UNIVERSITY',
+    description: 'Official student enrollment registry and academic directory at Multidisciplinary Research Centre (MDRC), Nagaland University.',
+    path: '/student-info',
+    h1: 'Student Information Directory & Registry',
+    breadcrumbName: 'Student Info Directory'
+  },
   admin: {
     title: 'Administration Portal | MDRC | NAGALAND UNIVERSITY',
     description: 'Administrative Content Management System for MDRC Nagaland University.',

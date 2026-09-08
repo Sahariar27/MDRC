@@ -74,7 +74,9 @@ const PRESET_VIEWS: { value: ActiveView; label: string }[] = [
   { value: 'location', label: 'Location & Map' },
   { value: 'important-contacts', label: 'Important Contacts' },
   { value: 'grievances', label: 'Grievance Desk' },
-  { value: 'students', label: 'Students Portal (Representative & Info)' }
+  { value: 'student-representative', label: 'Student Representatives (Only)' },
+  { value: 'student-info', label: 'Student Info Directory (Only)' },
+  { value: 'students', label: 'Students Portal' }
 ];
 
 export const NavigationCategoriesManager: React.FC<NavigationCategoriesManagerProps> = ({

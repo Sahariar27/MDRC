@@ -67,6 +67,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     syllabusDocs = [],
     downloads = [],
     admissions = [],
+    studentRepresentatives = [],
     coordinator,
     siteConfig
   } = useData();
@@ -582,6 +583,28 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         ],
         actionLabel: 'Open Important Contacts Directory'
       }
+    },
+    {
+      id: 'page-student-representatives',
+      title: 'Student Representatives & Council',
+      category: 'Students',
+      description: 'Official student council leaders, batch representatives, and departmental delegates at MDRC, Nagaland University.',
+      view: 'students',
+      tab: 'representatives',
+      keywords: 'student representative students representatives council leadership batch delegate student affairs',
+      details: {
+        overview: 'Official student representatives and council leadership advocating for students across multidisciplinary departments at MDRC Nagaland University.',
+        highlights: [
+          { label: 'Body', value: 'Student Council' },
+          { label: 'Role', value: 'Student Leadership & Academic Delegation' }
+        ],
+        keyPoints: [
+          'Serves as the vital link between the student body and centre administration.',
+          'Coordinates academic activities, student forums, and interdisciplinary events.',
+          'Provides peer mentorship and batch assistance for new entrants.'
+        ],
+        actionLabel: 'View Student Representatives'
+      }
     }
   ], [coordinator, siteConfig]);
 
@@ -746,12 +769,40 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       });
     });
 
+    // Add student representatives
+    studentRepresentatives.forEach((rep) => {
+      items.push({
+        id: `rep-${rep.id}`,
+        title: `${rep.name} — ${rep.role}`,
+        category: 'Student Representative',
+        description: `Dept. of ${rep.department} • Batch: ${rep.batch || rep.batchOrSemester || 'Current'} • ${rep.status === 'former' ? 'Former' : 'Active'}`,
+        view: 'students',
+        tab: 'representatives',
+        keywords: `student representative ${rep.name} ${rep.role} ${rep.department} ${rep.batch || ''} council`,
+        details: {
+          overview: `${rep.name} serves as ${rep.role} for the Department of ${rep.department} at MDRC, Nagaland University.`,
+          highlights: [
+            { label: 'Role', value: rep.role },
+            { label: 'Department', value: rep.department },
+            { label: 'Batch', value: rep.batch || rep.batchOrSemester || 'N/A' },
+            { label: 'Status', value: rep.status === 'former' ? 'Former' : 'Active' }
+          ],
+          keyPoints: [
+            rep.bio || `${rep.name} represents students of Department of ${rep.department}.`,
+            rep.email ? `Email: ${rep.email}` : 'Contact through student representative desk.',
+            rep.phone ? `Phone: ${rep.phone}` : 'Available during academic consultation hours.'
+          ],
+          actionLabel: 'View Student Representative'
+        }
+      });
+    });
+
     // Assign sequential serial numbers
     return items.map((item, idx) => ({
       ...item,
       serial: idx + 1
     }));
-  }, [staticPortalItems, departments, facultyList, newsItems, syllabusDocs, downloads, admissions]);
+  }, [staticPortalItems, departments, facultyList, newsItems, syllabusDocs, downloads, admissions, studentRepresentatives]);
 
   // Execute Search on submit
   const handleSearchSubmit = (e?: React.FormEvent) => {

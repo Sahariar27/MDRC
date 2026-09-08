@@ -204,15 +204,27 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const [navCategories, setNavCategories] = useState<NavCategory[]>(() => {
     const cached = getCachedState<NavCategory[]>('navCategories', initialNavCategories);
-    if (!cached || !Array.isArray(cached) || cached.length === 0) {
-      return initialNavCategories;
-    }
-    const hasStudents = cached.some(c => c.id === 'students');
-    if (!hasStudents) {
-      const studentCat = initialNavCategories.find(c => c.id === 'students');
-      return studentCat ? [...cached, studentCat] : cached;
-    }
-    return cached;
+    const baseCats = (!cached || !Array.isArray(cached) || cached.length === 0) ? initialNavCategories : cached;
+    const hasStudents = baseCats.some(c => c.id === 'students');
+    const fullCats = hasStudents ? baseCats : [...baseCats, initialNavCategories.find(c => c.id === 'students')!];
+
+    return fullCats.map(c => {
+      if (c.id === 'students' && c.items) {
+        return {
+          ...c,
+          items: c.items.map(item => {
+            if (item.id === 'stu-sub-1' || item.label.toLowerCase().includes('representative')) {
+              return { ...item, view: 'student-representative' as ActiveView, tab: 'representative' };
+            }
+            if (item.id === 'stu-sub-2' || item.label.toLowerCase().includes('info')) {
+              return { ...item, view: 'student-info' as ActiveView, tab: 'info' };
+            }
+            return item;
+          })
+        };
+      }
+      return c;
+    });
   });
 
   const [studentRepresentatives, setStudentRepresentatives] = useState<StudentRepresentative[]>(() => 
@@ -256,6 +268,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     'how-to-apply',
     'privacy-policy',
     'students',
+    'student-representative',
+    'student-info',
     'admin'
   ])).current;
 
@@ -364,6 +378,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (view === 'departments') {
         setSelectedDepartment(tab);
       }
+    } else if (view === 'students') {
+      setAcademicTab('representatives');
     }
 
     historyDepthRef.current += 1;
@@ -602,7 +618,24 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (data.navigationCategories || data.navCategories) {
               const cats: NavCategory[] = data.navigationCategories || data.navCategories;
               const hasStudents = cats.some((c: NavCategory) => c.id === 'students');
-              const finalCats = hasStudents ? cats : [...cats, initialNavCategories.find(c => c.id === 'students')!];
+              const baseCats = hasStudents ? cats : [...cats, initialNavCategories.find(c => c.id === 'students')!];
+              const finalCats = baseCats.map((c: NavCategory) => {
+                if (c.id === 'students' && c.items) {
+                  return {
+                    ...c,
+                    items: c.items.map(item => {
+                      if (item.id === 'stu-sub-1' || item.label.toLowerCase().includes('representative')) {
+                        return { ...item, view: 'student-representative' as ActiveView, tab: 'representative' };
+                      }
+                      if (item.id === 'stu-sub-2' || item.label.toLowerCase().includes('info')) {
+                        return { ...item, view: 'student-info' as ActiveView, tab: 'info' };
+                      }
+                      return item;
+                    })
+                  };
+                }
+                return c;
+              });
               setNavCategories(finalCats);
               setCachedState('navCategories', finalCats);
             }

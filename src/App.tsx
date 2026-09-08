@@ -90,6 +90,8 @@ const AppContent: React.FC = () => {
         {activeView === 'vision' && <VisionMissionView />}
         {activeView === 'coordinator' && <CoordinatorView />}
         {activeView === 'faculty' && <FacultyView />}
+        {activeView === 'student-representative' && <StudentsView mode="representative" />}
+        {activeView === 'student-info' && <StudentsView mode="info" />}
         {activeView === 'students' && <StudentsView />}
         {activeView === 'grievances' && <GrievanceView />}
         {activeView === 'library' && <LibraryView />}

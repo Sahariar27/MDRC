@@ -327,5 +327,7 @@ export type ActiveView =
   | 'how-to-apply'
   | 'privacy-policy'
   | 'students'
+  | 'student-representative'
+  | 'student-info'
   | 'admin';
 

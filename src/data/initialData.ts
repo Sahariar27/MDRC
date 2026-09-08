@@ -1000,8 +1000,8 @@ export const initialNavCategories: NavCategory[] = [
     iconName: 'UserCheck',
     isHidden: true, // Keep hidden from main website as requested!
     items: [
-      { id: 'stu-sub-1', label: 'Student Representative', view: 'students', tab: 'representative', isHidden: false },
-      { id: 'stu-sub-2', label: 'Student Info', view: 'students', tab: 'info', isHidden: false },
+      { id: 'stu-sub-1', label: 'Student Representative', view: 'student-representative', tab: 'representative', isHidden: false },
+      { id: 'stu-sub-2', label: 'Student Info', view: 'student-info', tab: 'info', isHidden: false },
     ]
   }
 ];
