@@ -16,7 +16,10 @@ import {
   ResearchProject,
   GalleryItem,
   DownloadDocument,
-  OfficialFormItem
+  OfficialFormItem,
+  NavCategory,
+  StudentRepresentative,
+  StudentInfo
 } from '../types';
 
 export const initialSiteConfig: SiteConfig = {
@@ -901,3 +904,192 @@ export const initialDownloads: DownloadDocument[] = [
     date: "June 2026"
   }
 ];
+
+export const initialNavCategories: NavCategory[] = [
+  {
+    id: 'about',
+    title: 'ABOUT MDRC',
+    iconName: 'Building2',
+    isHidden: false,
+    items: [
+      { id: 'about-1', label: 'About MDRC', view: 'about', isHidden: false },
+      { id: 'about-2', label: 'Vision and Mission', view: 'vision', isHidden: false },
+      { id: 'about-3', label: 'Centre Overview', view: 'departments', isHidden: false },
+      { id: 'about-4', label: 'About Coordinator', view: 'coordinator', isHidden: false },
+    ]
+  },
+  {
+    id: 'academics',
+    title: 'ACADEMICS',
+    iconName: 'GraduationCap',
+    isHidden: false,
+    items: [
+      { id: 'acad-1', label: 'Undergraduate Programmes', view: 'undergraduate', isHidden: false },
+      { id: 'acad-2', label: 'B.Sc. (Honours)', view: 'academics', tab: 'bsc-honours', isHidden: false },
+      { id: 'acad-3', label: 'B.Sc. (Honours with Research)', view: 'academics', tab: 'bsc-research', isHidden: false },
+      { id: 'acad-4', label: 'Academic Structure & Exit Options', view: 'academics', tab: 'exit-options', isHidden: false },
+      { id: 'acad-5', label: 'Curriculum & Syllabi', view: 'syllabus', isHidden: false },
+      { id: 'acad-6', label: 'Academic Overview', view: 'academics', tab: 'all', isHidden: false },
+      { id: 'acad-7', label: 'Official Syllabus Portal', externalUrl: 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus', isHidden: false },
+    ]
+  },
+  {
+    id: 'faculty',
+    title: 'FACULTY & STAFF',
+    iconName: 'Users',
+    isHidden: false,
+    items: [
+      { id: 'fac-1', label: 'Coordinator', view: 'coordinator', isHidden: false },
+      { id: 'fac-2', label: 'Teaching Faculty', view: 'faculty', isHidden: false },
+    ]
+  },
+  {
+    id: 'departments',
+    title: 'DEPARTMENTS & DISCIPLINES',
+    iconName: 'Layers',
+    isHidden: false,
+    items: [
+      { id: 'dept-1', label: 'Botany', view: 'departments', tab: 'Botany', isHidden: false },
+      { id: 'dept-2', label: 'Chemistry', view: 'departments', tab: 'Chemistry', isHidden: false },
+      { id: 'dept-3', label: 'Mathematics', view: 'departments', tab: 'Mathematics', isHidden: false },
+      { id: 'dept-4', label: 'Physics', view: 'departments', tab: 'Physics', isHidden: false },
+      { id: 'dept-5', label: 'Zoology', view: 'departments', tab: 'Zoology', isHidden: false },
+      { id: 'dept-6', label: 'English', view: 'departments', tab: 'English', isHidden: false },
+    ]
+  },
+  {
+    id: 'admissions',
+    title: 'ADMISSIONS',
+    iconName: 'FileText',
+    isHidden: false,
+    items: [
+      { id: 'adm-1', label: 'Admission Guidelines & Eligibility', view: 'admission-guidelines', isHidden: false },
+      { id: 'adm-2', label: 'Seat Matrix & Intake', view: 'seat-matrix', isHidden: false },
+      { id: 'adm-3', label: 'Fee Structures', view: 'fee-structure', isHidden: false },
+      { id: 'adm-4', label: 'Online Fee Payment Gateway', view: 'payment-portal', isHidden: false },
+      { id: 'adm-5', label: 'How to Apply', view: 'how-to-apply', isHidden: false },
+    ]
+  },
+  {
+    id: 'downloads',
+    title: 'NOTICES & DOWNLOADS',
+    iconName: 'FolderDown',
+    isHidden: false,
+    items: [
+      { id: 'down-1', label: 'News & Official Notices', view: 'news', isHidden: false },
+      { id: 'down-2', label: 'Academic Calendar', view: 'academic-calendar', isHidden: false },
+      { id: 'down-3', label: 'Prospectus & Brochures', view: 'prospectus', isHidden: false },
+      { id: 'down-4', label: 'Application Forms & Proformas', view: 'downloads', isHidden: false },
+    ]
+  },
+  {
+    id: 'contact',
+    title: 'CONTACT & HELP',
+    iconName: 'Phone',
+    isHidden: false,
+    items: [
+      { id: 'cnt-1', label: 'Contact MDRC', view: 'contact', isHidden: false },
+      { id: 'cnt-2', label: 'Location', view: 'location', isHidden: false },
+      { id: 'cnt-3', label: 'Important Contacts', view: 'important-contacts', isHidden: false },
+      { id: 'cnt-4', label: 'Feedback & Grievance', view: 'grievances', isHidden: false },
+    ]
+  },
+  {
+    id: 'students',
+    title: 'STUDENTS',
+    iconName: 'UserCheck',
+    isHidden: true, // Keep hidden from main website as requested!
+    items: [
+      { id: 'stu-sub-1', label: 'Student Representative', view: 'students', tab: 'representative', isHidden: false },
+      { id: 'stu-sub-2', label: 'Student Info', view: 'students', tab: 'info', isHidden: false },
+    ]
+  }
+];
+
+export const initialStudentRepresentatives: StudentRepresentative[] = [
+  {
+    id: "rep-01",
+    name: "Toshitemjen Jamir",
+    role: "General Student Secretary",
+    department: "Physics",
+    batchOrSemester: "FYUGP 2024–2028 (Semester 4)",
+    email: "toshi.jamir@mdrc.ac.in",
+    phone: "+91 94361 22890",
+    status: "active",
+    bio: "Liaison between undergraduate science cohorts, administrative bodies, and laboratory scheduling committees."
+  },
+  {
+    id: "rep-02",
+    name: "Arenla Aier",
+    role: "Academic & Laboratory Representative",
+    department: "Chemistry",
+    batchOrSemester: "FYUGP 2024–2028 (Semester 4)",
+    email: "arenla.aier@mdrc.ac.in",
+    phone: "+91 94362 88412",
+    status: "active",
+    bio: "Coordinates Central Instrumentation Facility slot bookings, seminar presentations, and student peer tutorials."
+  },
+  {
+    id: "rep-03",
+    name: "Kuvetho Vero",
+    role: "Department Representative (Life Sciences)",
+    department: "Botany",
+    batchOrSemester: "FYUGP 2025–2029 (Semester 2)",
+    email: "kuvetho.vero@mdrc.ac.in",
+    phone: "+91 94360 41578",
+    status: "active",
+    bio: "Represents field biology, herbarium expeditions, and interdisciplinary botanical research student groups."
+  }
+];
+
+export const initialStudentInfo: StudentInfo[] = [
+  {
+    id: "stu-info-01",
+    name: "Imnalong Longkumer",
+    rollNumber: "NU/MDRC/2024/001",
+    department: "Physics",
+    programme: "FYUGP - B.Sc. (Honours)",
+    semester: "Semester 4",
+    email: "imnalong.nu24@mdrc.ac.in",
+    phone: "+91 98620 11204",
+    status: "enrolled",
+    notes: "Specialization in Condensed Matter & Renewable Materials"
+  },
+  {
+    id: "stu-info-02",
+    name: "Sentila Pongen",
+    rollNumber: "NU/MDRC/2024/002",
+    department: "Chemistry",
+    programme: "FYUGP - B.Sc. (Honours with Research)",
+    semester: "Semester 4",
+    email: "sentila.chem24@mdrc.ac.in",
+    phone: "+91 98622 33419",
+    status: "enrolled",
+    notes: "Junior Research Fellow project on Green Synthesis"
+  },
+  {
+    id: "stu-info-03",
+    name: "Kevisenuo Rutsa",
+    rollNumber: "NU/MDRC/2025/015",
+    department: "Botany",
+    programme: "FYUGP - B.Sc. (Honours)",
+    semester: "Semester 2",
+    email: "kevisenuo.bot25@mdrc.ac.in",
+    phone: "+91 94363 77290",
+    status: "enrolled",
+    notes: "Northeast Biodiversity and Taxonomy Minor"
+  },
+  {
+    id: "stu-info-04",
+    name: "Vikas Sharma",
+    rollNumber: "NU/MDRC/2025/028",
+    department: "Mathematics",
+    programme: "FYUGP - B.Sc. (Honours)",
+    semester: "Semester 2",
+    email: "vikas.math25@mdrc.ac.in",
+    phone: "+91 98625 90124",
+    status: "enrolled",
+    notes: "Computational Modeling and Statistical Physics Minor"
+  }
+];
+

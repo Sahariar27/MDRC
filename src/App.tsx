@@ -34,6 +34,7 @@ import { FeeStructureView } from './components/views/FeeStructureView';
 import { HowToApplyView } from './components/views/HowToApplyView';
 import { PrivacyPolicyView } from './components/views/PrivacyPolicyView';
 import { GeneralPageView } from './components/views/GeneralPageView';
+import { StudentsView } from './components/views/StudentsView';
 import { AdminCMS } from './components/admin/AdminCMS';
 import { SeoHead } from './components/SeoHead';
 
@@ -89,6 +90,7 @@ const AppContent: React.FC = () => {
         {activeView === 'vision' && <VisionMissionView />}
         {activeView === 'coordinator' && <CoordinatorView />}
         {activeView === 'faculty' && <FacultyView />}
+        {activeView === 'students' && <StudentsView />}
         {activeView === 'grievances' && <GrievanceView />}
         {activeView === 'library' && <LibraryView />}
         {activeView === 'payment-portal' && <PaymentPortalView />}

@@ -224,6 +224,13 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     h1: 'Privacy Policy & Institutional Terms',
     breadcrumbName: 'Privacy Policy'
   },
+  students: {
+    title: 'Students Portal & Representatives | MDRC | NAGALAND UNIVERSITY',
+    description: 'Student representatives, council leadership, and student directory at Multidisciplinary Research Centre (MDRC), Nagaland University.',
+    path: '/students',
+    h1: 'Students Portal & Directory',
+    breadcrumbName: 'Students'
+  },
   admin: {
     title: 'Administration Portal | MDRC | NAGALAND UNIVERSITY',
     description: 'Administrative Content Management System for MDRC Nagaland University.',

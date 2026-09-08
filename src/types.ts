@@ -251,6 +251,50 @@ export interface SiteConfig {
   };
 }
 
+export interface NavSubItem {
+  id: string;
+  label: string;
+  view?: ActiveView | string;
+  tab?: string;
+  externalUrl?: string;
+  isHidden?: boolean;
+}
+
+export interface NavCategory {
+  id: string;
+  title: string;
+  iconName?: string; // 'Building2', 'GraduationCap', 'Users', 'Layers', 'FileText', 'FolderDown', 'Phone', 'UserCheck', 'BookOpen', etc.
+  isHidden?: boolean;
+  items: NavSubItem[];
+}
+
+export interface StudentRepresentative {
+  id: string;
+  name: string;
+  role: string; // e.g., "Student Representative", "Council Secretary", "Batch Representative"
+  department: string;
+  batch?: string;
+  batchOrSemester?: string;
+  email?: string;
+  phone?: string;
+  photoUrl?: string;
+  bio?: string;
+  status: 'active' | 'former' | 'alumni' | 'inactive';
+}
+
+export interface StudentInfo {
+  id: string;
+  name: string;
+  rollNumber: string;
+  department: string;
+  programme: string; // e.g. "FYUGP - B.Sc. (Honours)", "Ph.D."
+  semester: string; // e.g. "Semester 1", "Semester 3"
+  email?: string;
+  phone?: string;
+  status: 'enrolled' | 'graduated' | 'on-leave';
+  notes?: string;
+}
+
 export type ActiveView = 
   | 'home'
   | 'about'
@@ -282,4 +326,6 @@ export type ActiveView =
   | 'fee-structure'
   | 'how-to-apply'
   | 'privacy-policy'
+  | 'students'
   | 'admin';
+

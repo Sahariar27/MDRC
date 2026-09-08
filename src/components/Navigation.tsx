@@ -18,11 +18,25 @@ import {
   CreditCard,
   Building2,
   FolderDown,
-  Layers
+  Layers,
+  UserCheck,
+  BookOpen,
+  Award,
+  Sparkles
 } from 'lucide-react';
 
 export const Navigation: React.FC = () => {
-  const { isMenuOpen, setIsMenuOpen, activeView, navigateTo, navigateBack, setAcademicTab, paymentPortal, siteConfig } = useData();
+  const { 
+    isMenuOpen, 
+    setIsMenuOpen, 
+    activeView, 
+    navigateTo, 
+    navigateBack, 
+    setAcademicTab, 
+    paymentPortal, 
+    siteConfig,
+    navCategories = []
+  } = useData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -84,89 +98,60 @@ export const Navigation: React.FC = () => {
     }
   };
 
-  const navCategories = [
-    {
-      id: 'about',
-      title: 'ABOUT MDRC',
-      icon: <Building2 className="w-4 h-4 text-blue-400" />,
-      items: [
-        { label: 'About MDRC', action: () => handleNavClick('about') },
-        { label: 'Vision and Mission', action: () => handleNavClick('vision') },
-        { label: 'Centre Overview', action: () => handleNavClick('departments') },
-        { label: 'About Coordinator', action: () => handleNavClick('coordinator') },
-      ]
-    },
-    {
-      id: 'academics',
-      title: 'ACADEMICS',
-      icon: <GraduationCap className="w-4 h-4 text-emerald-400" />,
-      items: [
-        { label: 'Undergraduate Programmes', action: () => handleNavClick('undergraduate') },
-        { label: 'B.Sc. (Honours)', action: () => handleNavClick('academics', 'bsc-honours') },
-        { label: 'B.Sc. (Honours with Research)', action: () => handleNavClick('academics', 'bsc-research') },
-        { label: 'Academic Structure & Exit Options', action: () => handleNavClick('academics', 'exit-options') },
-        { label: 'Curriculum & Syllabi', action: () => handleNavClick('syllabus') },
-        { label: 'Academic Overview', action: () => handleNavClick('academics', 'all') },
-        { label: 'Official Syllabus Portal', action: () => window.open(syllabusUrl, '_blank', 'noopener,noreferrer') },
-      ]
-    },
-    {
-      id: 'faculty',
-      title: 'FACULTY & STAFF',
-      icon: <Users className="w-4 h-4 text-amber-400" />,
-      items: [
-        { label: 'Coordinator', action: () => handleNavClick('coordinator') },
-        { label: 'Teaching Faculty', action: () => handleNavClick('faculty') },
-      ]
-    },
-    {
-      id: 'departments',
-      title: 'DEPARTMENTS & DISCIPLINES',
-      icon: <Layers className="w-4 h-4 text-purple-400" />,
-      items: [
-        { label: 'Botany', action: () => handleNavClick('departments', 'Botany') },
-        { label: 'Chemistry', action: () => handleNavClick('departments', 'Chemistry') },
-        { label: 'Mathematics', action: () => handleNavClick('departments', 'Mathematics') },
-        { label: 'Physics', action: () => handleNavClick('departments', 'Physics') },
-        { label: 'Zoology', action: () => handleNavClick('departments', 'Zoology') },
-        { label: 'English', action: () => handleNavClick('departments', 'English') },
-      ]
-    },
-    {
-      id: 'admissions',
-      title: 'ADMISSIONS',
-      icon: <FileText className="w-4 h-4 text-rose-400" />,
-      items: [
-        { label: 'Admission Guidelines & Eligibility', action: () => handleNavClick('admission-guidelines') },
-        { label: 'Seat Matrix & Intake', action: () => handleNavClick('seat-matrix') },
-        { label: 'Fee Structures', action: () => handleNavClick('fee-structure') },
-        { label: 'Online Fee Payment Gateway', action: () => handleNavClick('payment-portal') },
-        { label: 'How to Apply', action: () => handleNavClick('how-to-apply') },
-      ]
-    },
-    {
-      id: 'downloads',
-      title: 'NOTICES & DOWNLOADS',
-      icon: <FolderDown className="w-4 h-4 text-orange-400" />,
-      items: [
-        { label: 'News & Official Notices', action: () => handleNavClick('news') },
-        { label: 'Academic Calendar', action: () => handleNavClick('academic-calendar') },
-        { label: 'Prospectus & Brochures', action: () => handleNavClick('prospectus') },
-        { label: 'Application Forms & Proformas', action: () => handleNavClick('downloads') },
-      ]
-    },
-    {
-      id: 'contact',
-      title: 'CONTACT & HELP',
-      icon: <Phone className="w-4 h-4 text-teal-400" />,
-      items: [
-        { label: 'Contact MDRC', action: () => handleNavClick('contact') },
-        { label: 'Location', action: () => handleNavClick('location') },
-        { label: 'Important Contacts', action: () => handleNavClick('important-contacts') },
-        { label: 'Feedback & Grievance', action: () => handleNavClick('grievances') },
-      ]
+  const getCategoryIcon = (iconName?: string, catId?: string) => {
+    switch (iconName || catId) {
+      case 'Building2':
+      case 'about':
+        return <Building2 className="w-4 h-4 text-blue-400" />;
+      case 'GraduationCap':
+      case 'academics':
+        return <GraduationCap className="w-4 h-4 text-emerald-400" />;
+      case 'Users':
+      case 'faculty':
+        return <Users className="w-4 h-4 text-amber-400" />;
+      case 'Layers':
+      case 'departments':
+        return <Layers className="w-4 h-4 text-purple-400" />;
+      case 'FileText':
+      case 'admissions':
+        return <FileText className="w-4 h-4 text-rose-400" />;
+      case 'FolderDown':
+      case 'downloads':
+        return <FolderDown className="w-4 h-4 text-orange-400" />;
+      case 'Phone':
+      case 'contact':
+        return <Phone className="w-4 h-4 text-teal-400" />;
+      case 'UserCheck':
+      case 'students':
+        return <UserCheck className="w-4 h-4 text-indigo-400" />;
+      case 'BookOpen':
+        return <BookOpen className="w-4 h-4 text-cyan-400" />;
+      case 'Award':
+        return <Award className="w-4 h-4 text-yellow-400" />;
+      case 'Sparkles':
+        return <Sparkles className="w-4 h-4 text-pink-400" />;
+      default:
+        return <Layers className="w-4 h-4 text-sky-400" />;
     }
-  ];
+  };
+
+  const handleSubItemClick = (item: { view?: string; tab?: string; externalUrl?: string }) => {
+    if (item.externalUrl) {
+      window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
+    } else if (item.view) {
+      handleNavClick(item.view as ActiveView, item.tab);
+    }
+  };
+
+  // Filter out hidden categories and hidden subcategories for the public website
+  const activeNavCategories = (navCategories || [])
+    .filter(cat => !cat.isHidden)
+    .map(cat => ({
+      ...cat,
+      icon: getCategoryIcon(cat.iconName, cat.id),
+      visibleItems: (cat.items || []).filter(item => !item.isHidden)
+    }))
+    .filter(cat => cat.visibleItems.length > 0);
 
   return (
     <>
@@ -389,7 +374,7 @@ export const Navigation: React.FC = () => {
           {/* Categories Grid */}
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {navCategories.map((cat) => (
+              {activeNavCategories.map((cat) => (
                 <div 
                   key={cat.id} 
                   className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-white/[0.12] transition-all space-y-3"
@@ -404,10 +389,10 @@ export const Navigation: React.FC = () => {
                   </div>
 
                   <ul className="space-y-1.5">
-                    {cat.items.map((item, idx) => (
-                      <li key={idx}>
+                    {cat.visibleItems.map((item, idx) => (
+                      <li key={item.id || idx}>
                         <button
-                          onClick={item.action}
+                          onClick={() => handleSubItemClick(item)}
                           className="w-full text-left py-1.5 px-2.5 rounded-lg text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center justify-between group transition-colors cursor-pointer"
                         >
                           <span className="group-hover:translate-x-1 transition-transform">

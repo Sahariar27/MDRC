@@ -72,6 +72,18 @@
           "type": "array",
           "description": "Public grievance submissions and redressal tickets"
         },
+        "navigationCategories": {
+          "type": "array",
+          "description": "Dynamic main categories and subcategories for site navigation with hide/show/reorder control"
+        },
+        "studentRepresentatives": {
+          "type": "array",
+          "description": "Student representatives, office bearers, and council members"
+        },
+        "studentInfoList": {
+          "type": "array",
+          "description": "Student information directory, enrollment details, and academic profiles"
+        },
         "updatedAt": {
           "type": "string",
           "description": "ISO timestamp of last modification"

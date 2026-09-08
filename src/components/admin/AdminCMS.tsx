@@ -23,7 +23,9 @@ import {
   EyeOff,
   LogOut,
   Lock,
-  UserCheck
+  UserCheck,
+  Compass,
+  ListTree
 } from 'lucide-react';
 
 import { NewsNoticeManager } from './NewsNoticeManager';
@@ -38,6 +40,8 @@ import { DownloadsGalleryManager } from './DownloadsGalleryManager';
 import { ContactsManager } from './ContactsManager';
 import { GeneralSettingsManager } from './GeneralSettingsManager';
 import { GrievancesManager } from './GrievancesManager';
+import { NavigationCategoriesManager } from './NavigationCategoriesManager';
+import { StudentsManager } from './StudentsManager';
 
 export const AdminCMS: React.FC = () => {
   const {
@@ -54,6 +58,9 @@ export const AdminCMS: React.FC = () => {
     galleryItems,
     grievances,
     siteConfig,
+    navCategories = [],
+    studentRepresentatives = [],
+    studentInfoList = [],
     resetAllToDefault,
     setActiveView,
     isFirebaseConnected,
@@ -71,6 +78,8 @@ export const AdminCMS: React.FC = () => {
 
   type AdminTab =
     | 'news'
+    | 'navigation'
+    | 'students'
     | 'media'
     | 'slider'
     | 'events'
@@ -211,6 +220,8 @@ export const AdminCMS: React.FC = () => {
 
   const navItems: { id: AdminTab; label: string; icon: React.FC<{ className?: string }>; count?: number }[] = [
     { id: 'news', label: 'News & Notices', icon: FileText, count: newsItems.length },
+    { id: 'navigation', label: 'Navigation & Categories', icon: Compass, count: navCategories.length },
+    { id: 'students', label: 'Students (Reps & Directory)', icon: UserCheck, count: studentRepresentatives.length + studentInfoList.length },
     { id: 'media', label: 'Media Manager', icon: FolderOpen, count: mediaItems.length },
     { id: 'slider', label: 'Slider Images (IMG 01–05)', icon: Sliders, count: sliderImages.length },
     { id: 'events', label: 'Events & Seminars', icon: Calendar, count: events.length },
@@ -335,6 +346,17 @@ export const AdminCMS: React.FC = () => {
       <div>
         {activeTab === 'news' && (
           <NewsNoticeManager showNotification={showNotification} />
+        )}
+
+        {activeTab === 'navigation' && (
+          <NavigationCategoriesManager 
+            showNotification={showNotification}
+            onNavigateToStudents={() => setActiveTab('students')}
+          />
+        )}
+
+        {activeTab === 'students' && (
+          <StudentsManager showNotification={showNotification} />
         )}
 
         {activeTab === 'media' && (

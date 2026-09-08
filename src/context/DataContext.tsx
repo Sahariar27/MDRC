@@ -17,7 +17,11 @@ import {
   AdmissionNotification,
   ResearchProject,
   GalleryItem,
-  DownloadDocument
+  DownloadDocument,
+  NavCategory,
+  NavSubItem,
+  StudentRepresentative,
+  StudentInfo
 } from '../types';
 import {
   initialSiteConfig,
@@ -36,7 +40,10 @@ import {
   initialAdmissions,
   initialResearchProjects,
   initialGalleryItems,
-  initialDownloads
+  initialDownloads,
+  initialNavCategories,
+  initialStudentRepresentatives,
+  initialStudentInfo
 } from '../data/initialData';
 import { db } from '../lib/firebase';
 import { cleanForFirestore } from '../lib/sanitize';
@@ -111,6 +118,25 @@ interface DataContextType {
   updateGrievanceStatus: (id: string, status: 'Pending' | 'Under Review' | 'Resolved') => Promise<void>;
   updateGrievance: (id: string, updates: Partial<GrievanceSubmission>) => Promise<void>;
   deleteGrievance: (id: string) => Promise<void>;
+  navCategories: NavCategory[];
+  updateNavCategory: (id: string, updates: Partial<NavCategory>) => Promise<void>;
+  addNavCategory: (category: Omit<NavCategory, 'id'>) => Promise<void>;
+  deleteNavCategory: (id: string) => Promise<void>;
+  toggleHideNavCategory: (id: string) => Promise<void>;
+  reorderNavCategories: (newOrder: NavCategory[]) => Promise<void>;
+  addNavSubItem: (categoryId: string, subItem: Omit<NavSubItem, 'id'>) => Promise<void>;
+  updateNavSubItem: (categoryId: string, subItemId: string, updates: Partial<NavSubItem>) => Promise<void>;
+  deleteNavSubItem: (categoryId: string, subItemId: string) => Promise<void>;
+  toggleHideNavSubItem: (categoryId: string, subItemId: string) => Promise<void>;
+  reorderNavSubItems: (categoryId: string, newOrder: NavSubItem[]) => Promise<void>;
+  studentRepresentatives: StudentRepresentative[];
+  addStudentRepresentative: (rep: Omit<StudentRepresentative, 'id'>) => Promise<void>;
+  updateStudentRepresentative: (id: string, updates: Partial<StudentRepresentative>) => Promise<void>;
+  deleteStudentRepresentative: (id: string) => Promise<void>;
+  studentInfoList: StudentInfo[];
+  addStudentInfo: (info: Omit<StudentInfo, 'id'>) => Promise<void>;
+  updateStudentInfo: (id: string, updates: Partial<StudentInfo>) => Promise<void>;
+  deleteStudentInfo: (id: string) => Promise<void>;
   activeView: ActiveView;
   setActiveView: (view: ActiveView) => void;
   navigateTo: (view: ActiveView, tab?: string, sourceElementId?: string) => void;
@@ -176,6 +202,27 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(() => getCachedState('galleryItems', initialGalleryItems));
   const [downloads, setDownloads] = useState<DownloadDocument[]>(() => getCachedState('downloads', initialDownloads));
 
+  const [navCategories, setNavCategories] = useState<NavCategory[]>(() => {
+    const cached = getCachedState<NavCategory[]>('navCategories', initialNavCategories);
+    if (!cached || !Array.isArray(cached) || cached.length === 0) {
+      return initialNavCategories;
+    }
+    const hasStudents = cached.some(c => c.id === 'students');
+    if (!hasStudents) {
+      const studentCat = initialNavCategories.find(c => c.id === 'students');
+      return studentCat ? [...cached, studentCat] : cached;
+    }
+    return cached;
+  });
+
+  const [studentRepresentatives, setStudentRepresentatives] = useState<StudentRepresentative[]>(() => 
+    getCachedState('studentRepresentatives', initialStudentRepresentatives)
+  );
+
+  const [studentInfoList, setStudentInfoList] = useState<StudentInfo[]>(() => 
+    getCachedState('studentInfoList', initialStudentInfo)
+  );
+
   // Recognized views for URL routing and browser history navigation
   const VALID_VIEWS = useRef(new Set<ActiveView>([
     'home',
@@ -208,6 +255,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     'fee-structure',
     'how-to-apply',
     'privacy-policy',
+    'students',
     'admin'
   ])).current;
 
@@ -515,6 +563,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           if (fieldName === 'researchProjects') { setResearchProjects(value); setCachedState('researchProjects', value); }
           if (fieldName === 'galleryItems') { setGalleryItems(value); setCachedState('galleryItems', value); }
           if (fieldName === 'downloads') { setDownloads(value); setCachedState('downloads', value); }
+          if (fieldName === 'navCategories' || fieldName === 'navigationCategories') { setNavCategories(value); setCachedState('navCategories', value); }
+          if (fieldName === 'studentRepresentatives') { setStudentRepresentatives(value); setCachedState('studentRepresentatives', value); }
+          if (fieldName === 'studentInfoList') { setStudentInfoList(value); setCachedState('studentInfoList', value); }
         };
       }
     } catch (bcErr) {
@@ -548,6 +599,21 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (data.researchProjects) { setResearchProjects(data.researchProjects); setCachedState('researchProjects', data.researchProjects); }
             if (data.galleryItems) { setGalleryItems(data.galleryItems); setCachedState('galleryItems', data.galleryItems); }
             if (data.downloads) { setDownloads(data.downloads); setCachedState('downloads', data.downloads); }
+            if (data.navigationCategories || data.navCategories) {
+              const cats: NavCategory[] = data.navigationCategories || data.navCategories;
+              const hasStudents = cats.some((c: NavCategory) => c.id === 'students');
+              const finalCats = hasStudents ? cats : [...cats, initialNavCategories.find(c => c.id === 'students')!];
+              setNavCategories(finalCats);
+              setCachedState('navCategories', finalCats);
+            }
+            if (data.studentRepresentatives) {
+              setStudentRepresentatives(data.studentRepresentatives);
+              setCachedState('studentRepresentatives', data.studentRepresentatives);
+            }
+            if (data.studentInfoList) {
+              setStudentInfoList(data.studentInfoList);
+              setCachedState('studentInfoList', data.studentInfoList);
+            }
 
             setHasLocalCache(true);
             setIsFirebaseConnected(true);
@@ -574,6 +640,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 researchProjects: initialResearchProjects,
                 galleryItems: initialGalleryItems,
                 downloads: initialDownloads,
+                navigationCategories: initialNavCategories,
+                studentRepresentatives: initialStudentRepresentatives,
+                studentInfoList: initialStudentInfo,
                 updatedAt: new Date().toISOString()
               };
               await setDoc(docRef, cleanForFirestore(initialData));
@@ -1000,6 +1069,164 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await updateFirestoreField('grievances', updated);
   };
 
+  // --- Dynamic Navigation Category Management ---
+  const updateNavCategory = async (id: string, updates: Partial<NavCategory>) => {
+    const updated = navCategories.map(cat => cat.id === id ? { ...cat, ...updates } : cat);
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const addNavCategory = async (category: Omit<NavCategory, 'id'>) => {
+    const newCat: NavCategory = {
+      ...category,
+      id: `cat-${Date.now()}`
+    };
+    const updated = [...navCategories, newCat];
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const deleteNavCategory = async (id: string) => {
+    const updated = navCategories.filter(cat => cat.id !== id);
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const toggleHideNavCategory = async (id: string) => {
+    const updated = navCategories.map(cat => cat.id === id ? { ...cat, isHidden: !cat.isHidden } : cat);
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const reorderNavCategories = async (newOrder: NavCategory[]) => {
+    setNavCategories(newOrder);
+    setCachedState('navCategories', newOrder);
+    await updateFirestoreField('navigationCategories', newOrder);
+  };
+
+  const addNavSubItem = async (categoryId: string, subItem: Omit<NavSubItem, 'id'>) => {
+    const newSub: NavSubItem = {
+      ...subItem,
+      id: `sub-${Date.now()}`
+    };
+    const updated = navCategories.map(cat => {
+      if (cat.id === categoryId) {
+        return { ...cat, items: [...(cat.items || []), newSub] };
+      }
+      return cat;
+    });
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const updateNavSubItem = async (categoryId: string, subItemId: string, updates: Partial<NavSubItem>) => {
+    const updated = navCategories.map(cat => {
+      if (cat.id === categoryId) {
+        const items = (cat.items || []).map(item => item.id === subItemId ? { ...item, ...updates } : item);
+        return { ...cat, items };
+      }
+      return cat;
+    });
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const deleteNavSubItem = async (categoryId: string, subItemId: string) => {
+    const updated = navCategories.map(cat => {
+      if (cat.id === categoryId) {
+        const items = (cat.items || []).filter(item => item.id !== subItemId);
+        return { ...cat, items };
+      }
+      return cat;
+    });
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const toggleHideNavSubItem = async (categoryId: string, subItemId: string) => {
+    const updated = navCategories.map(cat => {
+      if (cat.id === categoryId) {
+        const items = (cat.items || []).map(item => item.id === subItemId ? { ...item, isHidden: !item.isHidden } : item);
+        return { ...cat, items };
+      }
+      return cat;
+    });
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  const reorderNavSubItems = async (categoryId: string, newOrder: NavSubItem[]) => {
+    const updated = navCategories.map(cat => {
+      if (cat.id === categoryId) {
+        return { ...cat, items: newOrder };
+      }
+      return cat;
+    });
+    setNavCategories(updated);
+    setCachedState('navCategories', updated);
+    await updateFirestoreField('navigationCategories', updated);
+  };
+
+  // --- Student Representative Management ---
+  const addStudentRepresentative = async (rep: Omit<StudentRepresentative, 'id'>) => {
+    const newRep: StudentRepresentative = {
+      ...rep,
+      id: `rep-${Date.now()}`
+    };
+    const updated = [newRep, ...studentRepresentatives];
+    setStudentRepresentatives(updated);
+    setCachedState('studentRepresentatives', updated);
+    await updateFirestoreField('studentRepresentatives', updated);
+  };
+
+  const updateStudentRepresentative = async (id: string, updates: Partial<StudentRepresentative>) => {
+    const updated = studentRepresentatives.map(r => r.id === id ? { ...r, ...updates } : r);
+    setStudentRepresentatives(updated);
+    setCachedState('studentRepresentatives', updated);
+    await updateFirestoreField('studentRepresentatives', updated);
+  };
+
+  const deleteStudentRepresentative = async (id: string) => {
+    const updated = studentRepresentatives.filter(r => r.id !== id);
+    setStudentRepresentatives(updated);
+    setCachedState('studentRepresentatives', updated);
+    await updateFirestoreField('studentRepresentatives', updated);
+  };
+
+  // --- Student Information Management ---
+  const addStudentInfo = async (info: Omit<StudentInfo, 'id'>) => {
+    const newInfo: StudentInfo = {
+      ...info,
+      id: `stu-${Date.now()}`
+    };
+    const updated = [newInfo, ...studentInfoList];
+    setStudentInfoList(updated);
+    setCachedState('studentInfoList', updated);
+    await updateFirestoreField('studentInfoList', updated);
+  };
+
+  const updateStudentInfo = async (id: string, updates: Partial<StudentInfo>) => {
+    const updated = studentInfoList.map(s => s.id === id ? { ...s, ...updates } : s);
+    setStudentInfoList(updated);
+    setCachedState('studentInfoList', updated);
+    await updateFirestoreField('studentInfoList', updated);
+  };
+
+  const deleteStudentInfo = async (id: string) => {
+    const updated = studentInfoList.filter(s => s.id !== id);
+    setStudentInfoList(updated);
+    setCachedState('studentInfoList', updated);
+    await updateFirestoreField('studentInfoList', updated);
+  };
+
   const resetAllToDefault = async () => {
     const defaults = {
       siteConfig: initialSiteConfig,
@@ -1019,6 +1246,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       library: initialLibrary,
       paymentPortal: initialPaymentPortal,
       grievances: initialGrievances,
+      navigationCategories: initialNavCategories,
+      studentRepresentatives: initialStudentRepresentatives,
+      studentInfoList: initialStudentInfo,
       updatedAt: new Date().toISOString()
     };
     const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
@@ -1091,6 +1321,25 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updateGrievanceStatus,
         updateGrievance,
         deleteGrievance,
+        navCategories,
+        updateNavCategory,
+        addNavCategory,
+        deleteNavCategory,
+        toggleHideNavCategory,
+        reorderNavCategories,
+        addNavSubItem,
+        updateNavSubItem,
+        deleteNavSubItem,
+        toggleHideNavSubItem,
+        reorderNavSubItems,
+        studentRepresentatives,
+        addStudentRepresentative,
+        updateStudentRepresentative,
+        deleteStudentRepresentative,
+        studentInfoList,
+        addStudentInfo,
+        updateStudentInfo,
+        deleteStudentInfo,
         activeView,
         setActiveView,
         navigateTo,
