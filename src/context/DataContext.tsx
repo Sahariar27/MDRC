@@ -47,6 +47,7 @@ import {
 } from '../data/initialData';
 import { db } from '../lib/firebase';
 import { cleanForFirestore } from '../lib/sanitize';
+import { isSearchBotOrCrawler } from '../lib/botDetector';
 import {
   doc,
   getDoc,
@@ -713,63 +714,88 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const setupFirestoreSync = () => {
       try {
         const docRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
+        const isBot = isSearchBotOrCrawler();
 
-        // Setup real-time listener for instant bidirectional sync
+        const applyFirestoreData = (data: any) => {
+          if (data.siteConfig) { setSiteConfig(data.siteConfig); setCachedState('siteConfig', data.siteConfig); }
+          if (data.sliderImages) { setSliderImages(data.sliderImages); setCachedState('sliderImages', data.sliderImages); }
+          if (data.newsItems) { setNewsItems(data.newsItems); setCachedState('newsItems', data.newsItems); }
+          if (data.coordinator) { setCoordinator(data.coordinator); setCachedState('coordinator', data.coordinator); }
+          if (data.facultyList) { setFacultyList(data.facultyList); setCachedState('facultyList', data.facultyList); }
+          if (data.departments) { setDepartments(data.departments); setCachedState('departments', data.departments); }
+          if (data.library) { setLibrary(data.library); setCachedState('library', data.library); }
+          if (data.paymentPortal) { setPaymentPortal(data.paymentPortal); setCachedState('paymentPortal', data.paymentPortal); }
+          if (data.grievances) { setGrievances(data.grievances); setCachedState('grievances', data.grievances); }
+          if (data.events) { setEvents(data.events); setCachedState('events', data.events); }
+          if (data.mediaItems) { setMediaItems(data.mediaItems); setCachedState('mediaItems', data.mediaItems); }
+          if (data.syllabusDocs) { setSyllabusDocs(data.syllabusDocs); setCachedState('syllabusDocs', data.syllabusDocs); }
+          if (data.calendarItems) { setCalendarItems(data.calendarItems); setCachedState('calendarItems', data.calendarItems); }
+          if (data.admissions) { setAdmissions(data.admissions); setCachedState('admissions', data.admissions); }
+          if (data.researchProjects) { setResearchProjects(data.researchProjects); setCachedState('researchProjects', data.researchProjects); }
+          if (data.galleryItems) { setGalleryItems(data.galleryItems); setCachedState('galleryItems', data.galleryItems); }
+          if (data.downloads) { setDownloads(data.downloads); setCachedState('downloads', data.downloads); }
+          if (data.navigationCategories || data.navCategories) {
+            const cats: NavCategory[] = data.navigationCategories || data.navCategories;
+            const hasStudents = cats.some((c: NavCategory) => c.id === 'students');
+            const baseCats = hasStudents ? cats : [...cats, initialNavCategories.find(c => c.id === 'students')!];
+            const finalCats = baseCats.map((c: NavCategory) => {
+              if (c.id === 'students' && c.items) {
+                return {
+                  ...c,
+                  items: c.items.map(item => {
+                    if (item.id === 'stu-sub-1' || item.label.toLowerCase().includes('representative')) {
+                      return { ...item, view: 'student-representative' as ActiveView, tab: 'representative' };
+                    }
+                    if (item.id === 'stu-sub-2' || item.label.toLowerCase().includes('info')) {
+                      return { ...item, view: 'student-info' as ActiveView, tab: 'info' };
+                    }
+                    return item;
+                  })
+                };
+              }
+              return c;
+            });
+            setNavCategories(finalCats);
+            setCachedState('navCategories', finalCats);
+          }
+          if (data.studentRepresentatives) {
+            setStudentRepresentatives(data.studentRepresentatives);
+            setCachedState('studentRepresentatives', data.studentRepresentatives);
+          }
+          if (data.studentInfoList) {
+            setStudentInfoList(data.studentInfoList);
+            setCachedState('studentInfoList', data.studentInfoList);
+          }
+        };
+
+        // For search engine crawlers, execute a fast one-time getDoc to prevent persistent /Listen/channel warnings in GSC
+        if (isBot) {
+          getDoc(docRef)
+            .then((snap) => {
+              clearTimeout(safetyTimeout);
+              hasReceivedFirestoreData = true;
+              if (snap.exists()) {
+                applyFirestoreData(snap.data());
+              }
+              setHasLocalCache(true);
+              setIsFirebaseConnected(true);
+              finishLoading(true);
+              setSyncStatus('Static Indexing Mode');
+            })
+            .catch((err) => {
+              clearTimeout(safetyTimeout);
+              setIsFirebaseConnected(false);
+              finishLoading(true);
+            });
+          return;
+        }
+
+        // For real users: Setup real-time listener for instant bidirectional sync
         unsubscribe = onSnapshot(docRef, async (snap) => {
           clearTimeout(safetyTimeout);
           hasReceivedFirestoreData = true;
           if (snap.exists()) {
-            const data = snap.data();
-            if (data.siteConfig) { setSiteConfig(data.siteConfig); setCachedState('siteConfig', data.siteConfig); }
-            if (data.sliderImages) { setSliderImages(data.sliderImages); setCachedState('sliderImages', data.sliderImages); }
-            if (data.newsItems) { setNewsItems(data.newsItems); setCachedState('newsItems', data.newsItems); }
-            if (data.coordinator) { setCoordinator(data.coordinator); setCachedState('coordinator', data.coordinator); }
-            if (data.facultyList) { setFacultyList(data.facultyList); setCachedState('facultyList', data.facultyList); }
-            if (data.departments) { setDepartments(data.departments); setCachedState('departments', data.departments); }
-            if (data.library) { setLibrary(data.library); setCachedState('library', data.library); }
-            if (data.paymentPortal) { setPaymentPortal(data.paymentPortal); setCachedState('paymentPortal', data.paymentPortal); }
-            if (data.grievances) { setGrievances(data.grievances); setCachedState('grievances', data.grievances); }
-            if (data.events) { setEvents(data.events); setCachedState('events', data.events); }
-            if (data.mediaItems) { setMediaItems(data.mediaItems); setCachedState('mediaItems', data.mediaItems); }
-            if (data.syllabusDocs) { setSyllabusDocs(data.syllabusDocs); setCachedState('syllabusDocs', data.syllabusDocs); }
-            if (data.calendarItems) { setCalendarItems(data.calendarItems); setCachedState('calendarItems', data.calendarItems); }
-            if (data.admissions) { setAdmissions(data.admissions); setCachedState('admissions', data.admissions); }
-            if (data.researchProjects) { setResearchProjects(data.researchProjects); setCachedState('researchProjects', data.researchProjects); }
-            if (data.galleryItems) { setGalleryItems(data.galleryItems); setCachedState('galleryItems', data.galleryItems); }
-            if (data.downloads) { setDownloads(data.downloads); setCachedState('downloads', data.downloads); }
-            if (data.navigationCategories || data.navCategories) {
-              const cats: NavCategory[] = data.navigationCategories || data.navCategories;
-              const hasStudents = cats.some((c: NavCategory) => c.id === 'students');
-              const baseCats = hasStudents ? cats : [...cats, initialNavCategories.find(c => c.id === 'students')!];
-              const finalCats = baseCats.map((c: NavCategory) => {
-                if (c.id === 'students' && c.items) {
-                  return {
-                    ...c,
-                    items: c.items.map(item => {
-                      if (item.id === 'stu-sub-1' || item.label.toLowerCase().includes('representative')) {
-                        return { ...item, view: 'student-representative' as ActiveView, tab: 'representative' };
-                      }
-                      if (item.id === 'stu-sub-2' || item.label.toLowerCase().includes('info')) {
-                        return { ...item, view: 'student-info' as ActiveView, tab: 'info' };
-                      }
-                      return item;
-                    })
-                  };
-                }
-                return c;
-              });
-              setNavCategories(finalCats);
-              setCachedState('navCategories', finalCats);
-            }
-            if (data.studentRepresentatives) {
-              setStudentRepresentatives(data.studentRepresentatives);
-              setCachedState('studentRepresentatives', data.studentRepresentatives);
-            }
-            if (data.studentInfoList) {
-              setStudentInfoList(data.studentInfoList);
-              setCachedState('studentInfoList', data.studentInfoList);
-            }
-
+            applyFirestoreData(snap.data());
             setHasLocalCache(true);
             setIsFirebaseConnected(true);
             finishLoading();
