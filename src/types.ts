@@ -4,6 +4,7 @@ export interface SliderImage {
   title: string;
   caption?: string;
   imageUrl?: string; // empty means placeholder
+  showcaseText?: string; // Custom showcase label below image in bottom status bar
 }
 
 export interface NewsAttachment {

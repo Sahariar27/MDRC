@@ -11,27 +11,30 @@ Allow: /departments
 Allow: /research
 Allow: /news
 Allow: /notices
-Allow: /syllabus
-Allow: /downloads
-Allow: /forms
-Allow: /contact
-Allow: /facilities
+Allow: /academics
 Allow: /admissions
 Allow: /admission-guidelines
 Allow: /seat-matrix
 Allow: /fee-structure
+Allow: /payment-portal
 Allow: /how-to-apply
 Allow: /academic-calendar
 Allow: /prospectus
 Allow: /undergraduate
+Allow: /syllabus
+Allow: /facilities
 Allow: /library
 Allow: /vision
+Allow: /gallery
+Allow: /downloads
+Allow: /forms
+Allow: /contact
 Allow: /location
 Allow: /important-contacts
 Allow: /grievances
 Allow: /privacy-policy
 
-# Protect administrative areas from indexing
+# Protect administrative and private management areas from indexing
 Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard

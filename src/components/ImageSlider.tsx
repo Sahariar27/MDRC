@@ -218,10 +218,29 @@ export const ImageSlider: React.FC = () => {
             ))}
           </div>
 
-          {/* Institutional Highlights Badge */}
-          <div className="text-[11px] sm:text-xs text-slate-400 font-medium select-none">
-            <span className="hidden sm:inline">Research & Academic Showcase</span>
-            <span className="sm:hidden">MDRC Showcase</span>
+          {/* Institutional Highlights Badge / Dynamic per-image showcase text */}
+          <div className="text-[11px] sm:text-xs text-slate-400 font-medium select-none min-h-[1.25rem] flex items-center justify-end">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentImage.id + (currentImage.showcaseText || 'default')}
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={{ duration: 0.25 }}
+                className="truncate max-w-[180px] sm:max-w-xs md:max-w-sm text-right"
+              >
+                {currentImage.showcaseText ? (
+                  <span className="text-slate-300 font-medium tracking-wide">
+                    {currentImage.showcaseText}
+                  </span>
+                ) : (
+                  <>
+                    <span className="hidden sm:inline">Research & Academic Showcase</span>
+                    <span className="sm:hidden">MDRC Showcase</span>
+                  </>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>
