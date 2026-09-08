@@ -157,7 +157,7 @@ interface DataContextType {
   syncStatus: string;
   isAdminLoggedIn: boolean;
   setIsAdminLoggedIn: (logged: boolean) => void;
-  checkViewVisibility: (view: ActiveView, tab?: string) => {
+  checkViewVisibility: (view: ActiveView) => {
     isHidden: boolean;
     categoryId?: string;
     categoryTitle?: string;
@@ -361,7 +361,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  const checkViewVisibility = useCallback((view: ActiveView, tab?: string): {
+  const checkViewVisibility = useCallback((view: ActiveView): {
     isHidden: boolean;
     categoryId?: string;
     categoryTitle?: string;
@@ -383,13 +383,37 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       };
     }
 
-    // 2. Find any category containing items matching this view (and optional tab)
+    // 2. Specific mapping for student views:
+    if (view === 'student-info' || view === 'student-representative' || view === 'students') {
+      const studentsCat = (navCategories || []).find(c => c.id === 'students' || c.title.toLowerCase() === 'students');
+      if (studentsCat && studentsCat.isHidden) {
+        return {
+          isHidden: true,
+          categoryId: studentsCat.id,
+          categoryTitle: studentsCat.title,
+          itemLabel: view === 'student-info' ? 'Student Info' : view === 'student-representative' ? 'Student Representative' : 'Students'
+        };
+      }
+      if (studentsCat && !studentsCat.isHidden) {
+        const subItem = (studentsCat.items || []).find(item => 
+          item.view === view || 
+          (view === 'student-info' && (item.id === 'stu-sub-2' || item.label.toLowerCase().includes('info'))) ||
+          (view === 'student-representative' && (item.id === 'stu-sub-1' || item.label.toLowerCase().includes('representative')))
+        );
+        if (subItem && subItem.isHidden) {
+          return {
+            isHidden: true,
+            categoryId: studentsCat.id,
+            categoryTitle: studentsCat.title,
+            itemLabel: subItem.label
+          };
+        }
+      }
+    }
+
+    // 3. Find any category containing items matching this view
     const categoriesWithView = (navCategories || []).filter(cat =>
-      (cat.items || []).some(item => {
-        if (item.view !== view) return false;
-        if (tab && item.tab && item.tab !== tab) return false;
-        return true;
-      })
+      (cat.items || []).some(item => item.view === view)
     );
 
     if (categoriesWithView.length > 0) {
@@ -405,11 +429,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Even if parent category is visible, check if this specific item is visible in at least one unhidden parent category
       const hasVisibleItemInVisibleCategory = categoriesWithView.some(cat =>
-        !cat.isHidden && (cat.items || []).some(item => {
-          if (item.view !== view) return false;
-          if (tab && item.tab && item.tab !== tab) return false;
-          return !item.isHidden;
-        })
+        !cat.isHidden && (cat.items || []).some(item => item.view === view && !item.isHidden)
       );
 
       if (!hasVisibleItemInVisibleCategory) {

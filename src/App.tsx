@@ -47,11 +47,10 @@ const AppContent: React.FC = () => {
     checkViewVisibility, 
     isAdminLoggedIn, 
     toggleHideNavCategory, 
-    navigateTo,
-    academicTab 
+    navigateTo 
   } = useData();
 
-  const visibility = checkViewVisibility(activeView, academicTab);
+  const visibility = checkViewVisibility(activeView);
   const isHiddenRoute = visibility.isHidden;
 
   return (

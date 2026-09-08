@@ -13,12 +13,30 @@ import {
   ArrowLeft,
   ShieldCheck
 } from 'lucide-react';
+import { PageUnavailableView } from './PageUnavailableView';
 
-export const StudentsView: React.FC = () => {
-  const { studentRepresentatives = [], studentInfoList = [], navigateBack, academicTab } = useData();
+interface StudentsViewProps {
+  mode?: 'representative' | 'info';
+}
+
+export const StudentsView: React.FC<StudentsViewProps> = ({ mode }) => {
+  const { 
+    studentRepresentatives = [], 
+    studentInfoList = [], 
+    navigateBack, 
+    academicTab, 
+    activeView, 
+    checkViewVisibility, 
+    isAdminLoggedIn 
+  } = useData();
+
+  const visibility = checkViewVisibility(activeView);
+  if (visibility.isHidden && !isAdminLoggedIn) {
+    return <PageUnavailableView categoryTitle={visibility.categoryTitle} itemLabel={visibility.itemLabel} />;
+  }
 
   // Determine whether this is explicitly the student directory or the student representatives view
-  const isInfoView = academicTab === 'info';
+  const isInfoView = mode === 'info' || activeView === 'student-info' || academicTab === 'info';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('All');
