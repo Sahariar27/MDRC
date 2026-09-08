@@ -155,6 +155,14 @@ interface DataContextType {
   isInitialLoading: boolean;
   hasLocalCache: boolean;
   syncStatus: string;
+  isAdminLoggedIn: boolean;
+  setIsAdminLoggedIn: (logged: boolean) => void;
+  checkViewVisibility: (view: ActiveView, tab?: string) => {
+    isHidden: boolean;
+    categoryId?: string;
+    categoryTitle?: string;
+    itemLabel?: string;
+  };
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -227,9 +235,19 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   });
 
-  const [studentRepresentatives, setStudentRepresentatives] = useState<StudentRepresentative[]>(() => 
-    getCachedState('studentRepresentatives', initialStudentRepresentatives)
-  );
+  const [studentRepresentatives, setStudentRepresentatives] = useState<StudentRepresentative[]>(() => {
+    const cached = getCachedState<StudentRepresentative[]>('studentRepresentatives', initialStudentRepresentatives);
+    const list = (!cached || !Array.isArray(cached) || cached.length === 0) ? initialStudentRepresentatives : cached;
+    const legacyMockBios = new Set([
+      "Liaison between undergraduate science cohorts, administrative bodies, and laboratory scheduling committees.",
+      "Coordinates Central Instrumentation Facility slot bookings, seminar presentations, and student peer tutorials.",
+      "Represents field biology, herbarium expeditions, and interdisciplinary botanical research student groups."
+    ]);
+    return list.map(r => {
+      const bio = r.bio && legacyMockBios.has(r.bio) ? undefined : r.bio;
+      return { ...r, bio };
+    });
+  });
 
   const [studentInfoList, setStudentInfoList] = useState<StudentInfo[]>(() => 
     getCachedState('studentInfoList', initialStudentInfo)
@@ -324,6 +342,90 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   );
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return sessionStorage.getItem('isAdminLoggedIn') === 'true';
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const updateAuth = () => {
+      setIsAdminLoggedIn(sessionStorage.getItem('isAdminLoggedIn') === 'true');
+    };
+    window.addEventListener('storage', updateAuth);
+    window.addEventListener('adminAuthChange', updateAuth);
+    return () => {
+      window.removeEventListener('storage', updateAuth);
+      window.removeEventListener('adminAuthChange', updateAuth);
+    };
+  }, []);
+
+  const checkViewVisibility = useCallback((view: ActiveView, tab?: string): {
+    isHidden: boolean;
+    categoryId?: string;
+    categoryTitle?: string;
+    itemLabel?: string;
+  } => {
+    if (view === 'home' || view === 'admin' || view === 'privacy-policy') {
+      return { isHidden: false };
+    }
+
+    // 1. Direct match with a category ID or title (e.g. view === 'students')
+    const directCat = (navCategories || []).find(
+      c => c.id.toLowerCase() === view.toLowerCase() || c.title.toLowerCase() === view.toLowerCase()
+    );
+    if (directCat && directCat.isHidden) {
+      return {
+        isHidden: true,
+        categoryId: directCat.id,
+        categoryTitle: directCat.title
+      };
+    }
+
+    // 2. Find any category containing items matching this view (and optional tab)
+    const categoriesWithView = (navCategories || []).filter(cat =>
+      (cat.items || []).some(item => {
+        if (item.view !== view) return false;
+        if (tab && item.tab && item.tab !== tab) return false;
+        return true;
+      })
+    );
+
+    if (categoriesWithView.length > 0) {
+      // If every parent category containing this view is marked hidden, the view is hidden
+      const allParentCategoriesHidden = categoriesWithView.every(cat => Boolean(cat.isHidden));
+      if (allParentCategoriesHidden) {
+        return {
+          isHidden: true,
+          categoryId: categoriesWithView[0]?.id,
+          categoryTitle: categoriesWithView[0]?.title
+        };
+      }
+
+      // Even if parent category is visible, check if this specific item is visible in at least one unhidden parent category
+      const hasVisibleItemInVisibleCategory = categoriesWithView.some(cat =>
+        !cat.isHidden && (cat.items || []).some(item => {
+          if (item.view !== view) return false;
+          if (tab && item.tab && item.tab !== tab) return false;
+          return !item.isHidden;
+        })
+      );
+
+      if (!hasVisibleItemInVisibleCategory) {
+        const parentCat = categoriesWithView[0];
+        const item = parentCat?.items?.find(i => i.view === view);
+        return {
+          isHidden: true,
+          categoryId: parentCat?.id,
+          categoryTitle: parentCat?.title,
+          itemLabel: item?.label
+        };
+      }
+    }
+
+    return { isHidden: false };
+  }, [navCategories]);
 
   // Scroll restoration tracking refs
   const savedHomeScrollYRef = useRef<number>(0);
@@ -1390,7 +1492,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isLoadingData,
         isInitialLoading: isLoadingData,
         hasLocalCache,
-        syncStatus
+        syncStatus,
+        isAdminLoggedIn,
+        setIsAdminLoggedIn,
+        checkViewVisibility
       }}
     >
       {children}

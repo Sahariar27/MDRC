@@ -37,9 +37,22 @@ import { GeneralPageView } from './components/views/GeneralPageView';
 import { StudentsView } from './components/views/StudentsView';
 import { AdminCMS } from './components/admin/AdminCMS';
 import { SeoHead } from './components/SeoHead';
+import { PageUnavailableView } from './components/views/PageUnavailableView';
+import { EyeOff, Eye } from 'lucide-react';
 
 const AppContent: React.FC = () => {
-  const { activeView, siteConfig } = useData();
+  const { 
+    activeView, 
+    siteConfig, 
+    checkViewVisibility, 
+    isAdminLoggedIn, 
+    toggleHideNavCategory, 
+    navigateTo,
+    academicTab 
+  } = useData();
+
+  const visibility = checkViewVisibility(activeView, academicTab);
+  const isHiddenRoute = visibility.isHidden;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#06090e] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200 relative overflow-x-hidden font-sans">
@@ -67,7 +80,51 @@ const AppContent: React.FC = () => {
 
       {/* Main Content Area based on Active View */}
       <main className="flex-1">
-        {activeView === 'home' && (
+        {/* Hidden Route Guard: Block public access if route is hidden in Navigation & Categories */}
+        {isHiddenRoute && !isAdminLoggedIn ? (
+          <PageUnavailableView 
+            categoryTitle={visibility.categoryTitle} 
+            itemLabel={visibility.itemLabel} 
+          />
+        ) : (
+          <>
+            {/* Admin Preview Banner: Shown when a logged-in admin views a hidden route */}
+            {isHiddenRoute && isAdminLoggedIn && (
+              <div 
+                id="admin-hidden-preview-banner" 
+                className="bg-amber-950/90 border-b border-amber-500/40 px-4 py-2.5 backdrop-blur-md text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-lg z-30 sticky top-0 sm:top-16"
+              >
+                <div className="flex items-center gap-2">
+                  <EyeOff className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                  <span>
+                    <strong>Admin Preview Mode:</strong> This section {visibility.itemLabel ? `("${visibility.itemLabel}")` : visibility.categoryTitle ? `(Category: "${visibility.categoryTitle}")` : ''} is currently <strong>HIDDEN</strong> from public visitors.
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {visibility.categoryId && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await toggleHideNavCategory(visibility.categoryId!);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Unhide Category</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('admin')}
+                    className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 font-bold text-[11px] transition-all cursor-pointer"
+                  >
+                    Admin CMS
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeView === 'home' && (
           <>
             {/* SECTION 1, 2, 3: MDRC INTRO, UNIVERSITY DETAILS, ABOUT MDRC */}
             {siteConfig.sections?.showHeroIntro !== false && <HeroIntro />}
@@ -124,6 +181,8 @@ const AppContent: React.FC = () => {
 
         {/* CMS / Admin View */}
         {activeView === 'admin' && <AdminCMS />}
+          </>
+        )}
       </main>
 
       {/* Footer is visible on all views */}

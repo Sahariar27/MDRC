@@ -110,6 +110,7 @@ export const AdminCMS: React.FC = () => {
 
     if (user === 'admin1' && pass === 'admin2711') {
       sessionStorage.setItem('isAdminLoggedIn', 'true');
+      window.dispatchEvent(new Event('adminAuthChange'));
       setIsAuthenticated(true);
       setLoginError('');
       showNotification('Signed in successfully as Administrator.');
@@ -121,6 +122,7 @@ export const AdminCMS: React.FC = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem('isAdminLoggedIn');
+    window.dispatchEvent(new Event('adminAuthChange'));
     setIsAuthenticated(false);
     setLoginUser('');
     setLoginPass('');

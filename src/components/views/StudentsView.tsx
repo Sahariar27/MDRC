@@ -10,7 +10,8 @@ import {
   Phone,
   Calendar,
   Search,
-  ArrowLeft
+  ArrowLeft,
+  ShieldCheck
 } from 'lucide-react';
 
 export const StudentsView: React.FC = () => {
@@ -32,7 +33,8 @@ export const StudentsView: React.FC = () => {
       rep.name.toLowerCase().includes(q) ||
       rep.role.toLowerCase().includes(q) ||
       rep.department.toLowerCase().includes(q) ||
-      (rep.batch && rep.batch.toLowerCase().includes(q));
+      (rep.batch && rep.batch.toLowerCase().includes(q)) ||
+      (rep.batchOrSemester && rep.batchOrSemester.toLowerCase().includes(q));
     return matchesDept && matchesQuery;
   });
 
@@ -60,7 +62,7 @@ export const StudentsView: React.FC = () => {
       {/* Header Section */}
       <div className="mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold mb-3">
             {isInfoView ? (
               <>
                 <GraduationCap className="w-3.5 h-3.5" />
@@ -68,8 +70,8 @@ export const StudentsView: React.FC = () => {
               </>
             ) : (
               <>
-                <Award className="w-3.5 h-3.5" />
-                <span>Student Representative & Leadership</span>
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Student Representation & Council</span>
               </>
             )}
           </div>
@@ -131,9 +133,9 @@ export const StudentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* STUDENT REPRESENTATIVE VIEW: Render Only Representative Data, Nothing Else */}
+      {/* STUDENT REPRESENTATIVE VIEW: Render Only Representative Data with Centre Incharge Styling */}
       {!isInfoView && (
-        <div>
+        <div className="space-y-8">
           {filteredReps.length === 0 ? (
             <div className="text-center py-16 rounded-3xl bg-white/[0.02] border border-white/[0.06]">
               <Award className="w-10 h-10 text-slate-600 mx-auto mb-3" />
@@ -141,69 +143,132 @@ export const StudentsView: React.FC = () => {
               <p className="text-xs text-slate-500 mt-1">Try resetting your search query or department filter.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredReps.map((rep) => (
+            filteredReps.map((rep) => {
+              const hasPhoto = Boolean(rep.photoUrl && rep.photoUrl.trim().length > 0);
+              const messageText = (rep.message || rep.bio || '').trim();
+              const hasMessage = messageText.length > 0;
+              const batchValue = rep.batch || rep.batchOrSemester;
+
+              return (
                 <div
                   key={rep.id}
-                  className="p-6 rounded-3xl bg-white/[0.02] border border-white/[0.08] hover:border-indigo-500/40 transition-all flex flex-col justify-between space-y-4"
+                  id={`rep-card-${rep.id}`}
+                  className="p-6 sm:p-8 rounded-3xl bg-slate-900/50 border border-white/[0.09] backdrop-blur-xl shadow-2xl flex flex-col md:flex-row items-center md:items-start gap-8 transition-all hover:border-blue-500/30"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-[11px] font-bold uppercase tracking-wider">
-                        {rep.role}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  {/* Photo Container - ONLY SHOWN IF photoUrl IS PRESENT; NO BLANK SPACE OR PLACEHOLDER IF NOT PRESENT */}
+                  {hasPhoto && (
+                    <div className="w-44 h-52 sm:w-52 sm:h-60 rounded-2xl bg-slate-950/80 border border-white/10 overflow-hidden flex-shrink-0 relative shadow-inner">
+                      <img
+                        src={rep.photoUrl}
+                        alt={`${rep.name} - ${rep.role}`}
+                        width="208"
+                        height="240"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
+
+                  {/* Details Container - takes full width when no photo! */}
+                  <div className="flex-1 w-full space-y-4 text-center md:text-left">
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-semibold">
+                        <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                        <span>{rep.role || 'Designated Student Representative'}</span>
+                      </div>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                         rep.status === 'former'
-                          ? 'bg-slate-700 text-slate-300'
+                          ? 'bg-slate-800 text-slate-400 border border-slate-700'
                           : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                       }`}>
-                        {rep.status === 'former' ? 'Former' : 'Active'}
+                        {rep.status === 'former' ? 'Former Representative' : 'Active Representative'}
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-white">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                         {rep.name}
-                      </h3>
-                      <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-1">
-                        <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Department of {rep.department}</span>
+                      </h2>
+                      <p className="text-sm font-semibold text-emerald-400 tracking-wide mt-1">
+                        Department of {rep.department}
                       </p>
+                      {batchValue && (
+                        <div className="inline-flex items-center gap-2 text-xs text-slate-400 mt-1">
+                          <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                          <span>Academic Session / Batch: <strong className="text-slate-200">{batchValue}</strong></span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="pt-2 border-t border-white/[0.06] space-y-1.5 text-xs text-slate-400">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Batch: <strong className="text-slate-200">{rep.batch || rep.batchOrSemester || 'N/A'}</strong></span>
+                    {/* Detailed Metadata Grid (Engaging institutional facts mirroring Centre Incharge) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                      <div className="p-3 rounded-2xl bg-white/[0.025] border border-white/[0.05] flex items-center gap-3">
+                        <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex-shrink-0">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Academic Entity</div>
+                          <div className="text-slate-200 font-semibold mt-0.5">{rep.department} • MDRC NU</div>
+                        </div>
                       </div>
-                      {rep.email && (
-                        <div className="flex items-center gap-2 truncate">
-                          <Mail className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-                          <span className="truncate text-slate-300">{rep.email}</span>
+
+                      <div className="p-3 rounded-2xl bg-white/[0.025] border border-white/[0.05] flex items-center gap-3">
+                        <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex-shrink-0">
+                          <Award className="w-4 h-4" />
                         </div>
-                      )}
-                      {rep.phone && (
-                        <div className="flex items-center gap-2">
-                          <Phone className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-                          <span>{rep.phone}</span>
+                        <div>
+                          <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Council Mandate</div>
+                          <div className="text-slate-200 font-semibold mt-0.5">{rep.role}</div>
                         </div>
-                      )}
+                      </div>
                     </div>
 
-                    {rep.bio && (
-                      <p className="text-xs text-slate-400 italic bg-black/20 p-3 rounded-xl border border-white/[0.04]">
-                        "{rep.bio}"
-                      </p>
+                    {/* Message / Statement - ONLY SHOWN IF message/bio IS PRESENT; NO BLANK SPACE OR EMPTY BOX IF NOT PRESENT */}
+                    {hasMessage && (
+                      <div className="pt-2 text-sm text-slate-300 leading-relaxed max-w-2xl">
+                        <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/[0.05]">
+                          <p className="italic text-slate-300">
+                            "{messageText}"
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Official Contacts */}
+                    {(rep.email || rep.phone) && (
+                      <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-slate-300">
+                        {rep.email && (
+                          <a
+                            href={`mailto:${rep.email}`}
+                            className="flex items-center gap-2 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition-colors"
+                          >
+                            <Mail className="w-4 h-4 text-blue-400" />
+                            <span>{rep.email}</span>
+                          </a>
+                        )}
+
+                        {rep.phone && (
+                          <a
+                            href={`tel:${rep.phone}`}
+                            className="flex items-center gap-2 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition-colors"
+                          >
+                            <Phone className="w-4 h-4 text-emerald-400" />
+                            <span>{rep.phone}</span>
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })
           )}
         </div>
       )}
 
-      {/* STUDENT INFO DIRECTORY VIEW: Render Only Info Directory When Explicitly Navigated */}
+      {/* STUDENT INFO DIRECTORY VIEW: Kept Unchanged */}
       {isInfoView && (
         <div>
           {filteredInfo.length === 0 ? (

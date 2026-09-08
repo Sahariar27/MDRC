@@ -20,7 +20,10 @@ import {
   Building2,
   FileSpreadsheet,
   BadgeCheck,
-  Award
+  Award,
+  Image as ImageIcon,
+  MessageSquare,
+  Upload
 } from 'lucide-react';
 
 interface StudentsManagerProps {
@@ -81,7 +84,8 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
   const [repBatch, setRepBatch] = useState('2024 - 2028');
   const [repEmail, setRepEmail] = useState('');
   const [repPhone, setRepPhone] = useState('');
-  const [repBio, setRepBio] = useState('');
+  const [repPhotoUrl, setRepPhotoUrl] = useState('');
+  const [repMessage, setRepMessage] = useState('');
   const [repStatus, setRepStatus] = useState<'active' | 'former'>('active');
   const [repToDelete, setRepToDelete] = useState<StudentRepresentative | null>(null);
 
@@ -108,7 +112,8 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
     setRepBatch('2024 - 2028');
     setRepEmail('');
     setRepPhone('');
-    setRepBio('');
+    setRepPhotoUrl('');
+    setRepMessage('');
     setRepStatus('active');
     setIsRepModalOpen(true);
   };
@@ -118,12 +123,30 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
     setRepName(rep.name);
     setRepRole(rep.role);
     setRepDepartment(rep.department);
-    setRepBatch(rep.batch);
+    setRepBatch(rep.batch || rep.batchOrSemester || '');
     setRepEmail(rep.email || '');
     setRepPhone(rep.phone || '');
-    setRepBio(rep.bio || '');
+    setRepPhotoUrl(rep.photoUrl || '');
+    setRepMessage(rep.message || rep.bio || '');
     setRepStatus(rep.status || 'active');
     setIsRepModalOpen(true);
+  };
+
+  const handlePhotoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showNotification('Image size exceeds 2MB limit. Please choose a smaller image.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setRepPhotoUrl(reader.result);
+        showNotification('Photo loaded successfully.');
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveRep = async (e: React.FormEvent) => {
@@ -136,9 +159,12 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
         role: repRole.trim(),
         department: repDepartment,
         batch: repBatch.trim(),
+        batchOrSemester: repBatch.trim(),
         email: repEmail.trim() || undefined,
         phone: repPhone.trim() || undefined,
-        bio: repBio.trim() || undefined,
+        photoUrl: repPhotoUrl.trim() || undefined,
+        message: repMessage.trim() || undefined,
+        bio: repMessage.trim() || undefined,
         status: repStatus
       };
 
@@ -405,7 +431,7 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
                       </p>
                       <p className="flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-                        <span>Batch: {rep.batch}</span>
+                        <span>Batch: {rep.batch || rep.batchOrSemester || 'N/A'}</span>
                       </p>
                       {rep.email && (
                         <p className="flex items-center gap-1.5 truncate">
@@ -421,9 +447,30 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
                       )}
                     </div>
 
-                    {rep.bio && (
-                      <p className="text-xs text-slate-400 italic bg-black/20 p-2 rounded-lg border border-white/[0.04]">
-                        "{rep.bio}"
+                    {/* Photo & Message Status Indicators */}
+                    <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                      {rep.photoUrl ? (
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                          <ImageIcon className="w-3 h-3 text-blue-400" />
+                          <span>Photo set</span>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-500 italic">No photo (clean full-width layout)</span>
+                      )}
+
+                      {(rep.message || rep.bio) ? (
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                          <MessageSquare className="w-3 h-3 text-emerald-400" />
+                          <span>Message set</span>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-500 italic">• No message</span>
+                      )}
+                    </div>
+
+                    {(rep.message || rep.bio) && (
+                      <p className="text-xs text-slate-400 italic bg-black/20 p-2.5 rounded-xl border border-white/[0.04]">
+                        "{(rep.message || rep.bio)}"
                       </p>
                     )}
                   </div>
@@ -727,17 +774,98 @@ export const StudentsManager: React.FC<StudentsManagerProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
-                  Responsibilities / Bio (Optional)
-                </label>
+              {/* Representative Photograph (Optional) */}
+              <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Official Photograph (Optional)</span>
+                  </label>
+                  {repPhotoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setRepPhotoUrl('')}
+                      className="text-[11px] font-bold text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                    >
+                      Remove Photo
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {repPhotoUrl ? (
+                    <div className="w-14 h-16 rounded-xl bg-slate-950 border border-white/20 overflow-hidden flex-shrink-0 relative shadow-md">
+                      <img
+                        src={repPhotoUrl}
+                        alt="Representative Preview"
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-14 h-16 rounded-xl bg-black/40 border border-dashed border-white/20 flex flex-col items-center justify-center text-slate-500 flex-shrink-0">
+                      <ImageIcon className="w-4 h-4 text-slate-600 mb-1" />
+                      <span className="text-[9px]">No photo</span>
+                    </div>
+                  )}
+
+                  <div className="flex-1 space-y-2">
+                    <input
+                      type="url"
+                      placeholder="Paste image URL (https://...)"
+                      value={repPhotoUrl}
+                      onChange={(e) => setRepPhotoUrl(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                    />
+
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] text-slate-300 hover:text-white cursor-pointer transition-colors">
+                      <Upload className="w-3 h-3 text-blue-400" />
+                      <span>Upload local image file</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400">
+                  {repPhotoUrl
+                    ? 'Photo is set and will display in the card on the main page.'
+                    : 'No photo set. The main page will automatically adjust and display NO photo or blank spaces.'}
+                </p>
+              </div>
+
+              {/* Official Statement / Message (Optional) */}
+              <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Official Message / Statement (Optional)</span>
+                  </label>
+                  {repMessage && (
+                    <button
+                      type="button"
+                      onClick={() => setRepMessage('')}
+                      className="text-[11px] font-bold text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                    >
+                      Clear Message
+                    </button>
+                  )}
+                </div>
                 <textarea
                   rows={2}
-                  placeholder="Key student council representation, focus areas..."
-                  value={repBio}
-                  onChange={(e) => setRepBio(e.target.value)}
+                  placeholder="e.g. Committed to academic collaboration, student rights, and research innovation..."
+                  value={repMessage}
+                  onChange={(e) => setRepMessage(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
                 />
+                <p className="text-[10px] text-slate-400">
+                  {repMessage.trim()
+                    ? 'Message will be displayed in an italic statement box like Centre Incharge.'
+                    : 'No message set. The main page will render NO quote box or blank space.'}
+                </p>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">

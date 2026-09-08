@@ -1015,8 +1015,7 @@ export const initialStudentRepresentatives: StudentRepresentative[] = [
     batchOrSemester: "FYUGP 2024–2028 (Semester 4)",
     email: "toshi.jamir@mdrc.ac.in",
     phone: "+91 94361 22890",
-    status: "active",
-    bio: "Liaison between undergraduate science cohorts, administrative bodies, and laboratory scheduling committees."
+    status: "active"
   },
   {
     id: "rep-02",
@@ -1026,8 +1025,7 @@ export const initialStudentRepresentatives: StudentRepresentative[] = [
     batchOrSemester: "FYUGP 2024–2028 (Semester 4)",
     email: "arenla.aier@mdrc.ac.in",
     phone: "+91 94362 88412",
-    status: "active",
-    bio: "Coordinates Central Instrumentation Facility slot bookings, seminar presentations, and student peer tutorials."
+    status: "active"
   },
   {
     id: "rep-03",
@@ -1037,8 +1035,7 @@ export const initialStudentRepresentatives: StudentRepresentative[] = [
     batchOrSemester: "FYUGP 2025–2029 (Semester 2)",
     email: "kuvetho.vero@mdrc.ac.in",
     phone: "+91 94360 41578",
-    status: "active",
-    bio: "Represents field biology, herbarium expeditions, and interdisciplinary botanical research student groups."
+    status: "active"
   }
 ];
 

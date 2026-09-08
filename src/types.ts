@@ -278,6 +278,7 @@ export interface StudentRepresentative {
   email?: string;
   phone?: string;
   photoUrl?: string;
+  message?: string;
   bio?: string;
   status: 'active' | 'former' | 'alumni' | 'inactive';
 }
