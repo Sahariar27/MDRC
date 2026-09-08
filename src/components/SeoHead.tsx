@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useData } from '../context/DataContext';
-import { ActiveView } from '../types';
+import { ActiveView, NewsItem, EventItem, DepartmentItem } from '../types';
 
 interface PageSeoMeta {
   title: string;
@@ -8,10 +8,14 @@ interface PageSeoMeta {
   path: string;
   h1: string;
   breadcrumbName: string;
+  image?: string;
+  imageAlt?: string;
   isNoIndex?: boolean;
 }
 
 const BASE_URL = 'https://mdrc.in';
+const DEFAULT_OG_IMAGE = `${BASE_URL}/assets/img/mdrc-og-image.jpg`;
+const DEFAULT_OG_ALT = 'Multidisciplinary Research Centre (MDRC), Nagaland University';
 
 const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
   home: {
@@ -36,7 +40,7 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Coordinator'
   },
   faculty: {
-    title: 'Faculty Directory | MDRC | NAGALAND UNIVERSITY',
+    title: 'Faculty Directory & Mentors | MDRC | NAGALAND UNIVERSITY',
     description: 'Meet the distinguished faculty members and research mentors at MDRC, Nagaland University, guiding multidisciplinary investigations and academic programmes.',
     path: '/faculty',
     h1: 'Faculty Profiles & Academic Mentors',
@@ -50,7 +54,7 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Departments'
   },
   research: {
-    title: 'Research & Development | MDRC | NAGALAND UNIVERSITY',
+    title: 'Research & Central Instrumentation Facility | MDRC | NAGALAND UNIVERSITY',
     description: 'Discover ongoing research initiatives, Central Instrumentation Facility (CIF), scientific publications, and interdisciplinary grant projects at MDRC Nagaland University.',
     path: '/research',
     h1: 'Research Initiatives & Facilities',
@@ -99,7 +103,7 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Contact'
   },
   location: {
-    title: 'Campus Location & How to Reach | MDRC | NAGALAND UNIVERSITY',
+    title: 'Campus Location & Directions | MDRC | NAGALAND UNIVERSITY',
     description: 'Directions, transit routes, and geographic coordinates for MDRC at Nagaland University Headquarters, Lumami, Nagaland.',
     path: '/location',
     h1: 'Campus Location & Directions',
@@ -113,14 +117,14 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Important Contacts'
   },
   facilities: {
-    title: 'Infrastructure & Central Instrumentation Facility | MDRC | NAGALAND UNIVERSITY',
+    title: 'Infrastructure & CIF Laboratory | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore state-of-the-art laboratory infrastructure, Central Instrumentation Facility (CIF), computing clusters, and library at MDRC Nagaland University.',
     path: '/facilities',
     h1: 'MDRC Infrastructure & Facilities',
     breadcrumbName: 'Facilities'
   },
   academics: {
-    title: 'Academic Programmes & FYUGP | MDRC | NAGALAND UNIVERSITY',
+    title: 'Academic Programmes & Framework | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore the Four-Year Undergraduate Programme (FYUGP), multidisciplinary credit framework, and academic curriculum at MDRC Nagaland University.',
     path: '/academics',
     h1: 'Academic Programmes & Academic Framework',
@@ -148,7 +152,7 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Seat Matrix'
   },
   'fee-structure': {
-    title: 'Fee Structure | MDRC | NAGALAND UNIVERSITY',
+    title: 'Official Fee Structure | MDRC | NAGALAND UNIVERSITY',
     description: 'Detailed fee schedule, tuition, laboratory fees, and payment instructions for academic programmes at MDRC Nagaland University.',
     path: '/fee-structure',
     h1: 'Official Academic Fee Structure',
@@ -183,7 +187,7 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Undergraduate'
   },
   library: {
-    title: 'MDRC Central Library & E-Resources | MDRC | NAGALAND UNIVERSITY',
+    title: 'Central Library & E-Resources | MDRC | NAGALAND UNIVERSITY',
     description: 'Explore reading rooms, national library consortia, INFLIBNET access, and academic resources available at MDRC Nagaland University.',
     path: '/library',
     h1: 'MDRC Central Library & Digital Reading Room',
@@ -225,21 +229,21 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     breadcrumbName: 'Privacy Policy'
   },
   students: {
-    title: 'Students Portal & Representatives | MDRC | NAGALAND UNIVERSITY',
+    title: 'Students Portal & Council Leadership | MDRC | NAGALAND UNIVERSITY',
     description: 'Student representatives, council leadership, and student directory at Multidisciplinary Research Centre (MDRC), Nagaland University.',
     path: '/students',
     h1: 'Students Portal & Directory',
     breadcrumbName: 'Students'
   },
   'student-representative': {
-    title: 'Student Representatives | MDRC | NAGALAND UNIVERSITY',
+    title: 'Student Representatives & Leadership | MDRC | NAGALAND UNIVERSITY',
     description: 'Official student leadership, batch coordinators, and academic cohort representatives at Multidisciplinary Research Centre (MDRC), Nagaland University.',
     path: '/student-representative',
     h1: 'Student Representatives & Council Leadership',
     breadcrumbName: 'Student Representatives'
   },
   'student-info': {
-    title: 'Student Info Directory | MDRC | NAGALAND UNIVERSITY',
+    title: 'Student Info Directory & Registry | MDRC | NAGALAND UNIVERSITY',
     description: 'Official student enrollment registry and academic directory at Multidisciplinary Research Centre (MDRC), Nagaland University.',
     path: '/student-info',
     h1: 'Student Information Directory & Registry',
@@ -255,34 +259,158 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
   }
 };
 
+/**
+ * Clean plain text string for SEO description by stripping HTML, markdown and normalizing whitespace.
+ */
+function cleanTextForMeta(text?: string, maxLength = 160): string {
+  if (!text) return '';
+  const plain = text
+    .replace(/<[^>]*>?/gm, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_#`~>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (plain.length <= maxLength) return plain;
+  return `${plain.substring(0, maxLength - 3).trim()}...`;
+}
+
+/**
+ * Resolves absolute URL for any relative or external image path
+ */
+function toAbsoluteImageUrl(url?: string): string {
+  if (!url || url.trim() === '') {
+    return DEFAULT_OG_IMAGE;
+  }
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  return `${BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
 export const SeoHead: React.FC = () => {
-  const { activeView, selectedNewsItem } = useData();
+  const { 
+    activeView, 
+    selectedNewsItem, 
+    newsList, 
+    newsItems, 
+    events, 
+    departments, 
+    selectedDepartment, 
+    academicTab, 
+    coordinator 
+  } = useData();
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    // Determine current metadata
-    let currentConfig: PageSeoMeta = PAGE_SEO_CONFIG[activeView] || PAGE_SEO_CONFIG.home;
-    let canonicalUrl = `${BASE_URL}${currentConfig.path === '/' ? '/' : currentConfig.path}`;
+    // 1. Determine base metadata from current active view
+    const currentConfig: PageSeoMeta = PAGE_SEO_CONFIG[activeView] || PAGE_SEO_CONFIG.home;
     let pageTitle = currentConfig.title;
     let metaDescription = currentConfig.description;
+    let canonicalUrl = `${BASE_URL}${currentConfig.path === '/' ? '/' : currentConfig.path}`;
     let ogType = 'website';
+    let ogImage = DEFAULT_OG_IMAGE;
+    let ogImageAlt = DEFAULT_OG_ALT;
+    let publishedDate: string | undefined = undefined;
 
-    // If viewing an individual news or notice item
-    if (selectedNewsItem && (activeView === 'news' || activeView === 'notices')) {
-      const cleanSnippet = selectedNewsItem.snippet || selectedNewsItem.description || '';
-      pageTitle = `${selectedNewsItem.title} | MDRC | NAGALAND UNIVERSITY`;
-      metaDescription = cleanSnippet.length > 155
-        ? `${cleanSnippet.substring(0, 152).trim()}...`
-        : (cleanSnippet || metaDescription);
-      canonicalUrl = `${BASE_URL}/news?id=${encodeURIComponent(selectedNewsItem.id)}`;
-      ogType = 'article';
+    // Check query params for deep-linked items
+    const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+    const queryId = searchParams.get('id');
+    const queryTab = searchParams.get('tab') || academicTab;
+
+    // 2. DYNAMIC NEWS & NOTICES METADATA
+    let activeNews: NewsItem | null = selectedNewsItem;
+    if (!activeNews && queryId && (activeView === 'news' || activeView === 'notices')) {
+      const allNews = Array.isArray(newsList) && newsList.length > 0 ? newsList : newsItems;
+      activeNews = allNews.find(n => n.id === queryId || String(n.serialNumber) === queryId) || null;
     }
 
-    // 1. Update Title
+    if (activeNews && (activeView === 'news' || activeView === 'notices')) {
+      pageTitle = `${activeNews.title} | MDRC | NAGALAND UNIVERSITY`;
+      const descSnippet = cleanTextForMeta(activeNews.shortDescription || activeNews.fullContent || '');
+      if (descSnippet) {
+        metaDescription = descSnippet;
+      }
+      canonicalUrl = `${BASE_URL}/${activeView === 'notices' ? 'notices' : 'news'}?id=${encodeURIComponent(activeNews.id)}`;
+      ogType = 'article';
+      ogImageAlt = `${activeNews.title} - MDRC Nagaland University`;
+      publishedDate = activeNews.date;
+
+      // Check if news item has an image attachment or explicit image
+      if (activeNews.attachments && activeNews.attachments.length > 0) {
+        const imageAtt = activeNews.attachments.find(a => a.type?.startsWith('image/') || a.url?.match(/\.(jpeg|jpg|png|webp|gif)$/i));
+        if (imageAtt?.url) {
+          ogImage = toAbsoluteImageUrl(imageAtt.url);
+        }
+      }
+    }
+
+    // 3. DYNAMIC EVENTS METADATA
+    if (activeView === 'academic-calendar' || activeView === 'news') {
+      const activeEvent: EventItem | undefined = queryId 
+        ? events.find(e => e.id === queryId) 
+        : undefined;
+
+      if (activeEvent) {
+        pageTitle = `${activeEvent.title} | MDRC Academic Event | NAGALAND UNIVERSITY`;
+        const eventDesc = cleanTextForMeta(
+          `${activeEvent.category || 'Event'} — ${activeEvent.title}. Date: ${activeEvent.date}${activeEvent.venue ? `, Venue: ${activeEvent.venue}` : ''}. ${activeEvent.description || ''}`
+        );
+        if (eventDesc) {
+          metaDescription = eventDesc;
+        }
+        canonicalUrl = `${BASE_URL}/academic-calendar?id=${encodeURIComponent(activeEvent.id)}`;
+        ogType = 'article';
+        ogImageAlt = `${activeEvent.title} - MDRC Nagaland University Event`;
+        publishedDate = activeEvent.date;
+      }
+    }
+
+    // 4. DYNAMIC DEPARTMENTS METADATA
+    if (activeView === 'departments') {
+      const deptKey = selectedDepartment || queryTab;
+      if (deptKey && deptKey !== 'all') {
+        const matchedDept = departments.find(
+          d => d.name.toLowerCase() === deptKey.toLowerCase() || 
+               d.name.toLowerCase().includes(deptKey.toLowerCase()) || 
+               d.id.toLowerCase() === deptKey.toLowerCase()
+        );
+        if (matchedDept) {
+          const deptCleanName = matchedDept.name.replace(/^Department of\s*/i, '');
+          pageTitle = `Department of ${deptCleanName} | MDRC | NAGALAND UNIVERSITY`;
+          const disciplines = (matchedDept.disciplines || []).join(', ');
+          const deptDesc = cleanTextForMeta(
+            `${matchedDept.overview || ''} Disciplines: ${disciplines}.`
+          );
+          if (deptDesc) {
+            metaDescription = deptDesc;
+          }
+          canonicalUrl = `${BASE_URL}/departments?tab=${encodeURIComponent(matchedDept.name)}`;
+          ogImageAlt = `Department of ${deptCleanName} - MDRC Nagaland University`;
+        }
+      }
+    }
+
+    // 5. DYNAMIC COORDINATOR METADATA
+    if (activeView === 'coordinator' && coordinator) {
+      pageTitle = `${coordinator.name} (${coordinator.designation}) | MDRC | NAGALAND UNIVERSITY`;
+      if (coordinator.shortIntroduction) {
+        metaDescription = cleanTextForMeta(coordinator.shortIntroduction);
+      }
+      if (coordinator.photoUrl) {
+        ogImage = toAbsoluteImageUrl(coordinator.photoUrl);
+        ogImageAlt = `${coordinator.name} - ${coordinator.designation}`;
+      }
+    }
+
+    // Determine image mime type
+    const isPng = ogImage.toLowerCase().endsWith('.png');
+    const ogImageType = isPng ? 'image/png' : 'image/jpeg';
+
+    // 6. UPDATE DOCUMENT TITLE
     document.title = pageTitle;
 
-    // Helper to safely set or create a meta tag
+    // Helper to safely set, update or create a meta tag
     const setMetaTag = (attributeName: string, attributeValue: string, content: string) => {
       let meta = document.querySelector(`meta[${attributeName}="${attributeValue}"]`);
       if (!meta) {
@@ -293,7 +421,7 @@ export const SeoHead: React.FC = () => {
       meta.setAttribute('content', content);
     };
 
-    // 2. Meta description & keywords
+    // 7. CORE STANDARD META TAGS
     setMetaTag('name', 'description', metaDescription);
     setMetaTag(
       'name',
@@ -301,14 +429,14 @@ export const SeoHead: React.FC = () => {
       'mdrc, MDRC, mdrc nu, nu mdrc, mdrc nagaland university, MDRC Nagaland University, NU MDRC, MDRC NU, Multidisciplinary Research Centre, Multidisciplinary Research Centre Nagaland University, Nagaland University MDRC, MDRC Lumami, Nagaland University Lumami, MDRC official portal'
     );
 
-    // 3. Meta robots: Noindex for admin, index & follow for public pages
+    // Robots: Noindex for admin, index & follow for public pages
     if (currentConfig.isNoIndex) {
       setMetaTag('name', 'robots', 'noindex, nofollow');
     } else {
       setMetaTag('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     }
 
-    // 4. Canonical URL link
+    // 8. CANONICAL LINK
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');
@@ -317,21 +445,29 @@ export const SeoHead: React.FC = () => {
     }
     canonicalLink.setAttribute('href', canonicalUrl);
 
-    // 5. Open Graph Meta Tags
+    // 9. COMPLETE OPEN GRAPH META TAGS (WhatsApp, Facebook, LinkedIn, Discord)
     setMetaTag('property', 'og:title', pageTitle);
     setMetaTag('property', 'og:description', metaDescription);
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:type', ogType);
     setMetaTag('property', 'og:site_name', 'MDRC | NAGALAND UNIVERSITY');
-    setMetaTag('property', 'og:image', `${BASE_URL}/assets/img/mdrc-logo.png`);
+    setMetaTag('property', 'og:image', ogImage);
+    setMetaTag('property', 'og:image:secure_url', ogImage);
+    setMetaTag('property', 'og:image:type', ogImageType);
+    setMetaTag('property', 'og:image:width', '1200');
+    setMetaTag('property', 'og:image:height', '630');
+    setMetaTag('property', 'og:image:alt', ogImageAlt);
+    setMetaTag('property', 'og:locale', 'en_IN');
 
-    // 6. Twitter Card Meta Tags
+    // 10. COMPLETE TWITTER CARD META TAGS (X / Twitter)
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', pageTitle);
     setMetaTag('name', 'twitter:description', metaDescription);
-    setMetaTag('name', 'twitter:image', `${BASE_URL}/assets/img/mdrc-logo.png`);
+    setMetaTag('name', 'twitter:image', ogImage);
+    setMetaTag('name', 'twitter:image:alt', ogImageAlt);
+    setMetaTag('name', 'twitter:site', '@NagalandUniv');
 
-    // 7. Structured Data (Schema.org) injection
+    // 11. STRUCTURED DATA (Schema.org JSON-LD graph)
     let dynamicScript = document.getElementById('dynamic-structured-data');
     if (!dynamicScript) {
       dynamicScript = document.createElement('script');
@@ -361,18 +497,18 @@ export const SeoHead: React.FC = () => {
       }))
     };
 
-    // Build schemas graph
     const schemaGraph: any[] = [breadcrumbListSchema];
 
-    // If individual news item, add NewsArticle schema
-    if (selectedNewsItem && (activeView === 'news' || activeView === 'notices')) {
+    // If individual news/notice article
+    if (activeNews && (activeView === 'news' || activeView === 'notices')) {
       schemaGraph.push({
         '@type': 'NewsArticle',
         '@id': canonicalUrl,
-        'headline': selectedNewsItem.title,
+        'headline': activeNews.title,
         'description': metaDescription,
-        'datePublished': selectedNewsItem.date || new Date().toISOString(),
-        'dateModified': selectedNewsItem.date || new Date().toISOString(),
+        'image': ogImage,
+        'datePublished': publishedDate || new Date().toISOString(),
+        'dateModified': publishedDate || new Date().toISOString(),
         'mainEntityOfPage': {
           '@type': 'WebPage',
           '@id': canonicalUrl
@@ -393,7 +529,18 @@ export const SeoHead: React.FC = () => {
       '@context': 'https://schema.org',
       '@graph': schemaGraph
     });
-  }, [activeView, selectedNewsItem]);
+  }, [
+    activeView, 
+    selectedNewsItem, 
+    newsList, 
+    newsItems, 
+    events, 
+    departments, 
+    selectedDepartment, 
+    academicTab, 
+    coordinator
+  ]);
 
   return null;
 };
+

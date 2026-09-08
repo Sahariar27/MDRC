@@ -344,6 +344,19 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [selectedNewsItem, setSelectedNewsItem] = useState<NewsItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  // Sync selectedNewsItem if query parameter ?id= is present in URL
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const searchParams = new URLSearchParams(window.location.search);
+    const id = searchParams.get('id');
+    if (id && (activeView === 'news' || activeView === 'notices')) {
+      const found = newsItems.find(n => n.id === id || String(n.serialNumber) === id);
+      if (found && (!selectedNewsItem || selectedNewsItem.id !== found.id)) {
+        setSelectedNewsItem(found);
+      }
+    }
+  }, [activeView, newsItems, selectedNewsItem]);
+
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return sessionStorage.getItem('isAdminLoggedIn') === 'true';
