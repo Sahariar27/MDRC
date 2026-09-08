@@ -46,11 +46,25 @@ export const Navigation: React.FC = () => {
     };
   }, [isMenuOpen]);
 
+  const [isLogoGlowing, setIsLogoGlowing] = useState(false);
+
   const handleNavClick = (view: ActiveView, tab?: string) => {
     if (view === 'home') {
       navigateBack();
     } else {
       navigateTo(view, tab);
+    }
+  };
+
+  const handleBrandClick = () => {
+    if (activeView === 'home') {
+      // If already on homepage, page remains the same and scrolls smoothly to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      // Glow when clicked and land directly on the homepage without refreshing
+      setIsLogoGlowing(true);
+      setTimeout(() => setIsLogoGlowing(false), 500);
+      navigateBack();
     }
   };
 
@@ -153,8 +167,16 @@ export const Navigation: React.FC = () => {
           {/* Brand / Logo */}
           <button 
             id="brand-logo-btn"
-            onClick={() => handleNavClick('home')}
-            className="flex items-center space-x-3 text-left group focus:outline-none focus:ring-2 focus:ring-blue-500/50 rounded-xl p-1"
+            onClick={handleBrandClick}
+            className={`flex items-center space-x-3 text-left group focus:outline-none rounded-xl p-1.5 transition-all duration-300 relative cursor-pointer ${
+              isLogoGlowing
+                ? 'border border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.75),inset_0_0_12px_rgba(59,130,246,0.25)] ring-1 ring-blue-400/80 bg-blue-500/20 scale-[0.99]'
+                : activeView !== 'home'
+                  ? 'border border-transparent hover:border-white/10 hover:bg-white/[0.05] active:border-blue-400 active:shadow-[0_0_18px_rgba(59,130,246,0.7)] active:ring-1 active:ring-blue-400/80 active:bg-blue-500/20'
+                  : 'border border-transparent shadow-none ring-0 hover:bg-white/[0.04]'
+            }`}
+            title={activeView !== 'home' ? 'Return to homepage' : 'MDRC — Nagaland University'}
+            aria-label="MDRC Nagaland University Home"
           >
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 shadow-md ring-1 ring-white/20 group-hover:ring-blue-400 transition-all flex-shrink-0 overflow-hidden flex items-center justify-center">
               <img
