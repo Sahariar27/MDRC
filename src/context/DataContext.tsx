@@ -158,7 +158,7 @@ interface DataContextType {
   syncStatus: string;
   isAdminLoggedIn: boolean;
   setIsAdminLoggedIn: (logged: boolean) => void;
-  checkViewVisibility: (view: ActiveView) => {
+  checkViewVisibility: (view: ActiveView, tab?: string) => {
     isHidden: boolean;
     categoryId?: string;
     categoryTitle?: string;
@@ -268,6 +268,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     'library',
     'payment-portal',
     'academics',
+    'academic-structure',
+    'bsc-honours',
+    'bsc-research',
+    'academic-overview',
     'research',
     'facilities',
     'admissions',
@@ -307,17 +311,46 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { view: 'admin' };
       }
 
-      // 1. Primary: Clean path routing (e.g. /downloads, /academics, /coordinator)
+      // 1. Department specific sub-routes (e.g. /departments/botany, /departments/chemistry)
+      if (pathname.startsWith('departments/')) {
+        const sub = pathname.replace(/^departments\//, '').trim();
+        const formattedTab = sub.charAt(0).toUpperCase() + sub.slice(1);
+        return { view: 'departments', tab: formattedTab };
+      }
+
+      // 2. Specific Academic direct subcategory URLs
+      if (pathname === 'academic-structure' || pathname === 'exit-options' || hash === 'academic-structure' || hash === 'exit-options') {
+        return { view: 'academic-structure', tab: 'exit-options' };
+      }
+      if (pathname === 'bsc-honours' || hash === 'bsc-honours') {
+        return { view: 'bsc-honours', tab: 'bsc-honours' };
+      }
+      if (pathname === 'bsc-research' || hash === 'bsc-research') {
+        return { view: 'bsc-research', tab: 'bsc-research' };
+      }
+      if (pathname === 'academic-overview' || hash === 'academic-overview') {
+        return { view: 'academic-overview', tab: 'all' };
+      }
+
+      // 3. Student specific aliases
+      if (pathname === 'student-representative' || hash === 'student-representative') {
+        return { view: 'student-representative', tab: 'representative' };
+      }
+      if (pathname === 'student-info' || hash === 'student-info') {
+        return { view: 'student-info', tab: 'info' };
+      }
+
+      // 4. Primary: Clean path routing (e.g. /downloads, /academics, /coordinator)
       if (pathname && VALID_VIEWS.has(pathname as ActiveView)) {
         return { view: pathname as ActiveView, tab: tabParam };
       }
 
-      // 2. Backward compatibility: hash routing (e.g. #downloads, #academics)
+      // 5. Backward compatibility: hash routing (e.g. #downloads, #academics)
       if (hash && VALID_VIEWS.has(hash as ActiveView)) {
         return { view: hash as ActiveView, tab: tabParam };
       }
 
-      // 3. Fallback: query parameter
+      // 6. Fallback: query parameter
       if (viewParam && VALID_VIEWS.has(viewParam as ActiveView)) {
         return { view: viewParam as ActiveView, tab: tabParam };
       }
@@ -327,11 +360,42 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return { view: 'home' };
   }, [VALID_VIEWS]);
 
-  // Generates clean HTML5 path without hashes (e.g., /downloads, /academics, or / for home)
-  const getCleanPathForView = useCallback((view: ActiveView): string => {
+  // Generates clean HTML5 path without hashes for each unique view and subcategory
+  const getCleanPathForView = useCallback((view: ActiveView, tab?: string): string => {
     if (view === 'home') {
       return '/' + (window.location.search ? window.location.search : '');
     }
+
+    // Dedicated unique routes for Academics:
+    if (view === 'academic-structure' || (view === 'academics' && (tab === 'exit-options' || tab === 'academic-structure'))) {
+      return '/academic-structure';
+    }
+    if (view === 'bsc-honours' || (view === 'academics' && tab === 'bsc-honours')) {
+      return '/bsc-honours';
+    }
+    if (view === 'bsc-research' || (view === 'academics' && tab === 'bsc-research')) {
+      return '/bsc-research';
+    }
+    if (view === 'academic-overview' || (view === 'academics' && (tab === 'all' || tab === 'overview'))) {
+      return '/academics';
+    }
+
+    // Dedicated unique routes for Departments:
+    if (view === 'departments') {
+      if (tab && tab.toLowerCase() !== 'all' && tab.toLowerCase() !== 'overview') {
+        return `/departments/${tab.toLowerCase()}`;
+      }
+      return '/departments';
+    }
+
+    // Dedicated unique routes for Students:
+    if (view === 'student-representative' || (view === 'students' && (tab === 'representative' || tab === 'representatives'))) {
+      return '/student-representative';
+    }
+    if (view === 'student-info' || (view === 'students' && (tab === 'info' || tab === 'directory'))) {
+      return '/student-info';
+    }
+
     return `/${view}` + (window.location.search ? window.location.search : '');
   }, []);
 
@@ -375,7 +439,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  const checkViewVisibility = useCallback((view: ActiveView): {
+  const checkViewVisibility = useCallback((view: ActiveView, tab?: string): {
     isHidden: boolean;
     categoryId?: string;
     categoryTitle?: string;
@@ -385,8 +449,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return { isHidden: false };
     }
 
+    const allCategories = navCategories || [];
+
     // 1. Direct match with a category ID or title (e.g. view === 'students')
-    const directCat = (navCategories || []).find(
+    const directCat = allCategories.find(
       c => c.id.toLowerCase() === view.toLowerCase() || c.title.toLowerCase() === view.toLowerCase()
     );
     if (directCat && directCat.isHidden) {
@@ -399,7 +465,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // 2. Specific mapping for student views:
     if (view === 'student-info' || view === 'student-representative' || view === 'students') {
-      const studentsCat = (navCategories || []).find(c => c.id === 'students' || c.title.toLowerCase() === 'students');
+      const studentsCat = allCategories.find(c => c.id === 'students' || c.title.toLowerCase() === 'students');
       if (studentsCat && studentsCat.isHidden) {
         return {
           isHidden: true,
@@ -425,8 +491,37 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     }
 
-    // 3. Find any category containing items matching this view
-    const categoriesWithView = (navCategories || []).filter(cat =>
+    // 3. Specific mapping for academic subcategory views:
+    if (view === 'academic-structure' || view === 'bsc-honours' || view === 'bsc-research' || view === 'academic-overview' || view === 'academics') {
+      const acadCat = allCategories.find(c => c.id === 'academics' || c.title.toLowerCase() === 'academics');
+      if (acadCat && acadCat.isHidden) {
+        return {
+          isHidden: true,
+          categoryId: acadCat.id,
+          categoryTitle: acadCat.title
+        };
+      }
+      if (acadCat && !acadCat.isHidden) {
+        const subItem = (acadCat.items || []).find(item => 
+          item.view === view ||
+          (view === 'academic-structure' && (item.tab === 'exit-options' || item.id === 'acad-4' || item.label.toLowerCase().includes('exit'))) ||
+          (view === 'bsc-honours' && (item.tab === 'bsc-honours' || item.id === 'acad-2' || (item.label.toLowerCase().includes('honours') && !item.label.toLowerCase().includes('research')))) ||
+          (view === 'bsc-research' && (item.tab === 'bsc-research' || item.id === 'acad-3' || item.label.toLowerCase().includes('research'))) ||
+          (view === 'academic-overview' && (item.tab === 'all' || item.id === 'acad-6' || item.label.toLowerCase().includes('overview')))
+        );
+        if (subItem && subItem.isHidden) {
+          return {
+            isHidden: true,
+            categoryId: acadCat.id,
+            categoryTitle: acadCat.title,
+            itemLabel: subItem.label
+          };
+        }
+      }
+    }
+
+    // 4. Find any category containing items matching this view (and optional tab)
+    const categoriesWithView = allCategories.filter(cat =>
       (cat.items || []).some(item => item.view === view)
     );
 
@@ -441,7 +536,30 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         };
       }
 
-      // Even if parent category is visible, check if this specific item is visible in at least one unhidden parent category
+      // If a specific tab is passed and that tab matches sub-items, check specific tab visibility
+      if (tab && tab !== 'all') {
+        const normalizedTab = tab.toLowerCase();
+        const matchingTabEntries = categoriesWithView.flatMap(cat =>
+          (cat.items || [])
+            .filter(item => item.view === view && item.tab && (item.tab.toLowerCase() === normalizedTab || item.id.toLowerCase() === normalizedTab))
+            .map(item => ({ cat, item }))
+        );
+
+        if (matchingTabEntries.length > 0) {
+          const hasVisibleTab = matchingTabEntries.some(({ cat, item }) => !cat.isHidden && !item.isHidden);
+          if (!hasVisibleTab) {
+            const first = matchingTabEntries[0];
+            return {
+              isHidden: true,
+              categoryId: first.cat.id,
+              categoryTitle: first.cat.title,
+              itemLabel: first.item.label
+            };
+          }
+        }
+      }
+
+      // General view check: is there at least one visible item in a visible category?
       const hasVisibleItemInVisibleCategory = categoriesWithView.some(cat =>
         !cat.isHidden && (cat.items || []).some(item => item.view === view && !item.isHidden)
       );
@@ -472,7 +590,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (typeof window === 'undefined') return;
 
     const current = parseRouteFromUrl();
-    const cleanUrl = getCleanPathForView(current.view);
+    const cleanUrl = getCleanPathForView(current.view, current.tab);
 
     try {
       window.history.replaceState(
@@ -509,10 +627,21 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       savedSourceElementIdRef.current = sourceElementId || null;
     }
 
-    if (tab) {
-      setAcademicTab(tab);
+    let resolvedTab = tab;
+    if (view === 'academic-structure') {
+      resolvedTab = 'exit-options';
+    } else if (view === 'bsc-honours') {
+      resolvedTab = 'bsc-honours';
+    } else if (view === 'bsc-research') {
+      resolvedTab = 'bsc-research';
+    } else if (view === 'academic-overview') {
+      resolvedTab = 'all';
+    }
+
+    if (resolvedTab) {
+      setAcademicTab(resolvedTab);
       if (view === 'departments') {
-        setSelectedDepartment(tab);
+        setSelectedDepartment(resolvedTab);
       }
     } else if (view === 'students') {
       setAcademicTab('representatives');
@@ -520,7 +649,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     historyDepthRef.current += 1;
     const nextDepth = historyDepthRef.current;
-    const targetUrl = getCleanPathForView(view);
+    const targetUrl = getCleanPathForView(view, resolvedTab);
 
     try {
       window.history.pushState(

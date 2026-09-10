@@ -18,13 +18,19 @@ import {
 } from 'lucide-react';
 
 export const AcademicsView: React.FC = () => {
-  const { navigateBack, academicTab, siteConfig } = useData();
+  const { navigateBack, academicTab, activeView, siteConfig } = useData();
+
+  const effectiveTab = activeView === 'academic-structure' ? 'exit-options'
+    : activeView === 'bsc-honours' ? 'bsc-honours'
+    : activeView === 'bsc-research' ? 'bsc-research'
+    : activeView === 'academic-overview' ? 'all'
+    : (academicTab || 'all');
 
   const syllabusPortalUrl = siteConfig?.syllabusUrl || 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus';
 
   // Dynamic header metadata per active tab
   const getHeaderMeta = () => {
-    switch (academicTab) {
+    switch (effectiveTab) {
       case 'bsc-honours':
         return {
           badge: '3-Year Degree Track • NEP 2020 FYUGP',
@@ -207,7 +213,7 @@ export const AcademicsView: React.FC = () => {
 
       <div className="space-y-10">
         {/* SECTION 1: NEP MULTIPLE EXIT OPTIONS */}
-        {(academicTab === 'all' || academicTab === 'exit-options') && (
+        {(effectiveTab === 'all' || effectiveTab === 'exit-options') && (
           <section id="nep-exit-options" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/[0.06]">
               <div>
@@ -286,7 +292,7 @@ export const AcademicsView: React.FC = () => {
         )}
 
         {/* SECTION 2: B.Sc. (HONOURS) — 3 YEARS ONLY */}
-        {(academicTab === 'all' || academicTab === 'bsc-honours') && (
+        {(effectiveTab === 'all' || effectiveTab === 'bsc-honours') && (
           <section id="bsc-honours-section" className="p-6 sm:p-7 rounded-2xl bg-slate-900/50 border border-blue-500/20 space-y-5 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
               <div>
@@ -369,7 +375,7 @@ export const AcademicsView: React.FC = () => {
         )}
 
         {/* SECTION 3: B.Sc. (HONOURS WITH RESEARCH) — 4 YEARS & Ph.D. ONLY */}
-        {(academicTab === 'all' || academicTab === 'bsc-research') && (
+        {(effectiveTab === 'all' || effectiveTab === 'bsc-research') && (
           <section id="bsc-research-section" className="p-6 sm:p-7 rounded-2xl bg-slate-900/50 border border-emerald-500/30 space-y-5 shadow-xl relative overflow-hidden">
             {/* Background Glow */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/[0.03] blur-3xl pointer-events-none -z-10" />
@@ -458,7 +464,7 @@ export const AcademicsView: React.FC = () => {
         )}
 
         {/* SECTION 4: ALL 5 DISCIPLINARY PROGRAMMES */}
-        {(academicTab === 'all' || academicTab === 'programmes') && (
+        {(effectiveTab === 'all' || effectiveTab === 'programmes') && (
           <section id="programmes-section" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/[0.06]">
               <div>

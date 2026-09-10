@@ -925,9 +925,9 @@ export const initialNavCategories: NavCategory[] = [
     isHidden: false,
     items: [
       { id: 'acad-1', label: 'Undergraduate Programmes', view: 'undergraduate', isHidden: false },
-      { id: 'acad-2', label: 'B.Sc. (Honours)', view: 'academics', tab: 'bsc-honours', isHidden: false },
-      { id: 'acad-3', label: 'B.Sc. (Honours with Research)', view: 'academics', tab: 'bsc-research', isHidden: false },
-      { id: 'acad-4', label: 'Academic Structure & Exit Options', view: 'academics', tab: 'exit-options', isHidden: false },
+      { id: 'acad-2', label: 'B.Sc. (Honours)', view: 'bsc-honours', tab: 'bsc-honours', isHidden: false },
+      { id: 'acad-3', label: 'B.Sc. (Honours with Research)', view: 'bsc-research', tab: 'bsc-research', isHidden: false },
+      { id: 'acad-4', label: 'Academic Structure & Exit Options', view: 'academic-structure', tab: 'exit-options', isHidden: false },
       { id: 'acad-5', label: 'Curriculum & Syllabi', view: 'syllabus', isHidden: false },
       { id: 'acad-6', label: 'Academic Overview', view: 'academics', tab: 'all', isHidden: false },
       { id: 'acad-7', label: 'Official Syllabus Portal', externalUrl: 'https://nagalanduniversity.ac.in/links/page/dynp-nep-fyugp-syllabus', isHidden: false },

@@ -43,6 +43,7 @@ import { EyeOff, Eye } from 'lucide-react';
 const AppContent: React.FC = () => {
   const { 
     activeView, 
+    academicTab,
     siteConfig, 
     checkViewVisibility, 
     isAdminLoggedIn, 
@@ -50,7 +51,7 @@ const AppContent: React.FC = () => {
     navigateTo 
   } = useData();
 
-  const visibility = checkViewVisibility(activeView);
+  const visibility = checkViewVisibility(activeView, academicTab);
   const isHiddenRoute = visibility.isHidden;
 
   return (
@@ -152,7 +153,11 @@ const AppContent: React.FC = () => {
         {activeView === 'departments' && <DepartmentsView />}
         {activeView === 'syllabus' && <SyllabusView />}
         {activeView === 'undergraduate' && <UndergraduateView />}
-        {activeView === 'academics' && <AcademicsView />}
+        {(activeView === 'academics' || 
+          activeView === 'academic-structure' || 
+          activeView === 'bsc-honours' || 
+          activeView === 'bsc-research' || 
+          activeView === 'academic-overview') && <AcademicsView />}
         {activeView === 'contact' && <ContactView mode="contact" />}
         {activeView === 'location' && <ContactView mode="location" />}
         {activeView === 'important-contacts' && <ContactView mode="important-contacts" />}

@@ -12,6 +12,9 @@ Allow: /research
 Allow: /news
 Allow: /notices
 Allow: /academics
+Allow: /academic-structure
+Allow: /bsc-honours
+Allow: /bsc-research
 Allow: /admissions
 Allow: /admission-guidelines
 Allow: /seat-matrix
@@ -22,6 +25,15 @@ Allow: /academic-calendar
 Allow: /prospectus
 Allow: /undergraduate
 Allow: /syllabus
+Allow: /departments
+Allow: /departments/botany
+Allow: /departments/chemistry
+Allow: /departments/mathematics
+Allow: /departments/physics
+Allow: /departments/zoology
+Allow: /departments/english
+Allow: /student-representative
+Allow: /student-info
 Allow: /facilities
 Allow: /library
 Allow: /vision

@@ -130,6 +130,34 @@ const PAGE_SEO_CONFIG: Record<ActiveView, PageSeoMeta> = {
     h1: 'Academic Programmes & Academic Framework',
     breadcrumbName: 'Academics'
   },
+  'academic-structure': {
+    title: 'Academic Structure & NEP Exit Options | MDRC | NAGALAND UNIVERSITY',
+    description: 'National Education Policy (NEP 2020) multi-entry and multi-exit structure, certificate, diploma, and degree exit rules at MDRC Nagaland University.',
+    path: '/academic-structure',
+    h1: 'Academic Structure & NEP Multiple Exit Options',
+    breadcrumbName: 'Academic Structure'
+  },
+  'bsc-honours': {
+    title: 'B.Sc. (Honours) — 3 Years Degree | MDRC | NAGALAND UNIVERSITY',
+    description: 'Comprehensive 3-year (6 semesters, 120 credits) undergraduate science degree with foundational core disciplines at MDRC Nagaland University.',
+    path: '/bsc-honours',
+    h1: 'B.Sc. (Honours) 3-Year Degree Programme',
+    breadcrumbName: 'B.Sc. Honours'
+  },
+  'bsc-research': {
+    title: 'B.Sc. (Honours with Research) — 4 Years & Direct Ph.D. | MDRC | NAGALAND UNIVERSITY',
+    description: 'Four-year 160-credit undergraduate research stream with supervised dissertation and direct eligibility for Ph.D. programmes under UGC regulations.',
+    path: '/bsc-research',
+    h1: 'B.Sc. (Honours with Research) 4-Year & Direct Ph.D.',
+    breadcrumbName: 'B.Sc. Honours with Research'
+  },
+  'academic-overview': {
+    title: 'Academic Overview & FYUGP Structure | MDRC | NAGALAND UNIVERSITY',
+    description: 'Comprehensive overview of all academic pathways, NEP 2020 multiple exit options, and departmental science disciplines at MDRC Nagaland University.',
+    path: '/academics',
+    h1: 'Academic Overview & Pathways',
+    breadcrumbName: 'Academic Overview'
+  },
   admissions: {
     title: 'Admissions 2026–2027 Guidelines | MDRC | NAGALAND UNIVERSITY',
     description: 'Admission guidelines, eligibility criteria, application process, and key dates for multidisciplinary programmes at Nagaland University.',
@@ -385,7 +413,7 @@ export const SeoHead: React.FC = () => {
           if (deptDesc) {
             metaDescription = deptDesc;
           }
-          canonicalUrl = `${BASE_URL}/departments?tab=${encodeURIComponent(matchedDept.name)}`;
+          canonicalUrl = `${BASE_URL}/departments/${encodeURIComponent(matchedDept.name.toLowerCase())}`;
           ogImageAlt = `Department of ${deptCleanName} - MDRC Nagaland University`;
         }
       }
