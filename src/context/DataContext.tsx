@@ -311,10 +311,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { view: 'admin' };
       }
 
-      // 1. Department specific sub-routes (e.g. /departments/botany, /departments/chemistry)
+      // 1. Department specific sub-routes (e.g. /departments/botany, /departments/chemistry, /departments/department of chemistry)
       if (pathname.startsWith('departments/')) {
-        const sub = pathname.replace(/^departments\//, '').trim();
-        const formattedTab = sub.charAt(0).toUpperCase() + sub.slice(1);
+        const rawSub = decodeURIComponent(pathname.replace(/^departments\//, ''))
+          .replace(/^department(\s+of\s+|-of-)?/i, '')
+          .trim();
+        const formattedTab = rawSub.charAt(0).toUpperCase() + rawSub.slice(1);
         return { view: 'departments', tab: formattedTab };
       }
 

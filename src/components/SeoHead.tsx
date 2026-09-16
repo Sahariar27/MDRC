@@ -413,7 +413,7 @@ export const SeoHead: React.FC = () => {
           if (deptDesc) {
             metaDescription = deptDesc;
           }
-          canonicalUrl = `${BASE_URL}/departments/${encodeURIComponent(matchedDept.name.toLowerCase())}`;
+          canonicalUrl = `${BASE_URL}/departments/${encodeURIComponent(deptCleanName.toLowerCase())}`;
           ogImageAlt = `Department of ${deptCleanName} - MDRC Nagaland University`;
         }
       }
